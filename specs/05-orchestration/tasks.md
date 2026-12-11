@@ -13,7 +13,7 @@
 - [x] T05-06 Graph skeleton with routing for four routes (AC-M05-02, AC-M05-03): `tests/workflow/test_graph.py` (`test_ac_m05_02_bug_fix_route_makes_at_most_two_calls`, `test_ac_m05_03_feature_route_uses_exactly_one_spec_call`)
 - [x] T05-07 Task worker subgraph with safety scan and task checks: `tests/workflow/test_task_worker.py`
 - [x] T05-08 Dispatch with `Send`, concurrency cap, QA criteria task in parallel (AC-M05-04): `tests/workflow/test_dispatch.py` (`test_ac_m05_04_parallel_tasks_overlap_and_qa_runs_alongside`, `test_ac_m05_04_never_more_than_the_cap`)
-- [ ] T05-09 Merge queue without bisect; conflicts; regression guard (AC-M05-08)
+- [x] T05-09 Merge queue without bisect; conflicts; regression guard (AC-M05-08): `tests/workflow/test_merge_queue.py` (`test_ac_m05_08_unfixable_regression_discards_the_patch`)
 - [ ] T05-10 Fix loop with fingerprint early stop and parking (AC-M05-06)
 - [ ] T05-11 Review node and blocking-issue handling
 - [ ] T05-12 Deliver node calling M07; pass rate; run status (AC-M05-01)
