@@ -9,7 +9,7 @@
 
 ## Agents
 
-- [ ] T04-05 Classifier rules + 20 labelled samples + LLM fallback (AC-M04-02)
+- [x] T04-05 Classifier rules + 20 labelled samples + LLM fallback (AC-M04-02). Proved by `tests/unit/m04/test_classifier.py` (`test_ac_m04_02_rules_alone_route_at_least_17_of_20`: all 20 samples are routed by rules with no LLM call; `test_ac_m04_02_llm_called_once_only_below_threshold`; unusable LLM answer keeps the rules choice after one repair; complexity from words, entities, integrations and repository size). Decisions: the 20 labelled samples live in `tests/unit/m04/data/classifier_requests.yaml` (the plan named `fixtures/agents/`; kept with the tests to stay inside the M04 folders); ties go bug_fix > refactor > feature > new_app; an LLM `new_app` answer for a project with code becomes `feature`; the mock answer is `fixtures/mock_llm/classifier/classify.yaml` (the default fixture still returns a full `TaskProfile` for the M01 test)
 - [ ] T04-06 Planner deterministic split + LLM edge fallback (AC-M04-05)
 - [ ] T04-07 Developer: build mode, file and edit blocks, handoff, scope checks (AC-M04-06)
 - [ ] T04-08 Developer fix mode with minimal context (AC-M04-07)

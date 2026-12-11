@@ -1,0 +1,6 @@
+# The classifier's cheap call (only when its rules disagree): task type and complexity only.
+match: "Classify the request."
+response: |
+  ```json
+  {"task_type": "feature", "complexity": "medium"}
+  ```

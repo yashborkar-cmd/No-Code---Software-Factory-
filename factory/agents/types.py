@@ -11,7 +11,7 @@ from pydantic import Field
 from factory.core.errors import ParseError
 from factory.onboarding.index import CodeIndex, CodeRef
 from factory.schemas.code import FileBlock
-from factory.schemas.common import Complexity, StrictModel
+from factory.schemas.common import Complexity, StrictModel, TaskType
 from factory.schemas.plan import DevTask, ImplementationPlan
 from factory.schemas.project import ProjectProfile, SourceKind
 from factory.schemas.reports import ReviewIssue, TestFailure
@@ -38,8 +38,8 @@ class ClassifierInput(StrictModel):
 class ClassifierLLMOutput(StrictModel):
     """The only fields the cheap fallback call returns."""
 
-    task_type: str
-    complexity: str
+    task_type: TaskType
+    complexity: Complexity
 
 
 # ---- analyst, architect, combined ----------------------------------------------------
