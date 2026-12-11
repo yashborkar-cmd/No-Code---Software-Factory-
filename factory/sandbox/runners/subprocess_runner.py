@@ -106,11 +106,10 @@ class SubprocessRunner:
         except subprocess.TimeoutExpired:
             process.kill()
 
-    def run(self, spec: RunSpec, workspace: Path, out_dir: Path,
-            tools: list[str] | None = None) -> RunResult:
+    def run(self, spec: RunSpec, workspace: Path, out_dir: Path) -> RunResult:
         workspace = Path(workspace)
         out_dir.mkdir(parents=True, exist_ok=True)
-        env = self.scrubbed_env(workspace, spec.env, tools or [])
+        env = self.scrubbed_env(workspace, spec.env, spec.tools)
         options: dict = {}
         if _WINDOWS:
             options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP

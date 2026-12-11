@@ -33,6 +33,7 @@ class RunSpec(BaseModel):
     cache_volume: str | None = None         # Docker: named volume for the package cache
     cache_dir: str | None = None            # where the cache volume is mounted
     install: bool = False                   # the install step (writable root, may use network)
+    tools: list[str] = []                   # host tools the subprocess fallback needs on PATH
 
 
 @dataclass(frozen=True)

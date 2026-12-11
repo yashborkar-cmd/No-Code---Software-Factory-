@@ -25,8 +25,8 @@ def ws(tmp_path):
 
 
 def _run(runner, ws, code, **spec):
-    return runner.run(RunSpec(command=PY.format(code), **spec), ws, ws.parent / "out",
-                      tools=["python"])
+    return runner.run(RunSpec(command=PY.format(code), tools=["python"], **spec), ws,
+                      ws.parent / "out")
 
 
 def test_ac_m02_08_subprocess_runner_is_a_runner(runner):
