@@ -36,4 +36,9 @@ def write_deploy_files(main: Path, app_name: str) -> list[str]:
     return created
 
 
-__all__ = ["write_deploy_files"]
+def present_deploy_files(main: Path) -> list[str]:
+    """The deployment files that exist in `main` (created now or shipped by the template)."""
+    return [relative for relative in FILES if safe_join(main, relative).is_file()]
+
+
+__all__ = ["FILES", "present_deploy_files", "write_deploy_files"]

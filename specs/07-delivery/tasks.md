@@ -5,7 +5,7 @@
 - [x] T07-01 Report generator (markdown and HTML) with criteria table and metrics. Proved by `tests/unit/m07/test_report.py`
 - [x] T07-02 Zip packaging with exclusions (AC-M07-01). Proved by `tests/unit/m07/test_package.py::test_ac_m07_01_zip_has_no_env_dependencies_or_caches`
 - [x] T07-03 Deployment files for new apps (AC-M07-07). Proved by `tests/unit/m07/test_deploy_files.py::test_ac_m07_07_new_app_gets_all_deployment_files`
-- [ ] T07-04 `build_delivery`: pass rate, labels, preview + smoke, idempotent (AC-M07-02, AC-M07-03)
+- [x] T07-04 `build_delivery`: pass rate, labels, preview + smoke, idempotent (AC-M07-02, AC-M07-03). Proved by `tests/unit/m07/test_build.py::test_ac_m07_02_labels_for_full_partial_unsafe_and_unverified`, `::test_ac_m07_03_preview_failure_is_in_the_report_not_raised`, `::test_rebuilding_overwrites_files_and_row_and_replaces_the_preview`; M05 `tests/workflow` also run through it
 
 - [ ] T07-04a Sensitive-data report section and outgoing secret check before zip, push and write-back (AC-M07-08)
 

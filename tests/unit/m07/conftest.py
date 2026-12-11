@@ -43,3 +43,67 @@ def git(cwd: Path, *args: str) -> str:
                             check=True, env={**__import__("os").environ,
                                               "GIT_TERMINAL_PROMPT": "0"})
     return result.stdout.strip()
+
+
+# ---- a run with workspaces, built directly in the database ---------------------------------
+
+@pytest.fixture
+def deps(tmp_path):
+    from factory.orchestration.fakes import FakeSandbox, mock_deps
+
+    d = mock_deps(tmp_path, sandbox=FakeSandbox())
+    yield d
+    d.conn.close()
+
+
+def make_run(deps, *, route: str = "feature", base: dict | None = None, main: dict | None = None,
+             kind: str = "new", url: str | None = None, path=None, key: str = "DL",
+             mode: str = "full", findings=None):
+    """A project, onboarded profile, epic, run and workspaces. Returns (run, state)."""
+    from factory.orchestration.runner import create_run
+    from factory.orchestration.workspaces import RunWorkspace
+    from factory.schemas.common import utcnow
+    from factory.schemas.plan import DevTask, ImplementationPlan
+    from factory.schemas.project import Project, ProjectProfile, ProjectSource
+    from factory.schemas.specs import TaskProfile
+
+    project = Project(id=f"p{key.lower()}", key=key, name=f"Project {key}",
+                      source=ProjectSource(kind=kind, url=url, branch=None,
+                                           path=str(path) if path else None),
+                      created_at=utcnow())
+    deps.projects.create(project)
+    deps.projects.save_profile(ProjectProfile(
+        project_id=project.id, fingerprint="abc", language="python", framework=None,
+        package_manager=None, install_command=None, build_command=None, test_command=None,
+        start_command="python -m app", entry_points=[], file_count=1, outline="",
+        symbol_index_path="", database=None, baseline=None, mode=mode, created_at=utcnow(),
+        secret_findings=findings or []))
+    epic = deps.tickets.create_epic(project.id, "Add notes", "Add a notes page")
+    run = create_run(deps, project.id, epic.key, strategy="parallel", preset="balanced")
+    ws = RunWorkspace(deps.workspaces_root, project.id, run.id)
+    for rel, text in (base or {"app/main.py": "print(1)\n"}).items():
+        write(ws.base, rel, text)
+    main_files = main if main is not None else {"app/main.py": "print(1)\nprint(2)\n"}
+    for rel, text in main_files.items():
+        write(ws.main, rel, text)
+    state = {
+        "run_id": run.id, "project_id": project.id, "epic_key": epic.key,
+        "request": "Add a notes page", "labels": [], "run_status": "done",
+        "task_profile": TaskProfile(
+            task_type="feature", complexity="simple", route=route, needs_requirements=False,
+            needs_architecture=False, agents=[], parallel_groups=[], validation=[],
+            classified_by="rules", confidence=1.0, reasons=[]),
+        "plan": ImplementationPlan(tasks=[DevTask(
+            id="T1", title="Notes", kind="backend", files=["app/main.py"], interfaces=[],
+            depends_on=[], criteria_ids=[], ticket_key=None)]),
+    }
+    return run, state
+
+
+def passing(criteria=("AC-1", "AC-2")):
+    from factory.schemas.reports import TestReport
+
+    return TestReport(passed=len(criteria), failed=0, errors=0, skipped=0, duration_s=0.1,
+                      failures=[], level_reached="acceptance", isolation="docker",
+                      criteria_coverage={c: "pass" for c in criteria},
+                      passed_ids=[f"tests/test_a.py::test_ac_{c[3:]}" for c in criteria])
