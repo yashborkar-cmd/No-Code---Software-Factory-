@@ -10,7 +10,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Core
 
-- [ ] T00-04 `errors.py` with the full hierarchy
+- [x] T00-04 `errors.py` with the full hierarchy. Proved by `tests/unit/m00/test_errors.py`
 - [ ] T00-05 `settings.py` with secrets as `SecretStr` (AC-M00-04)
 - [ ] T00-06 `logging.py` with redacting filter (AC-M00-04)
 - [ ] T00-07 `policy.py`: model, loader, hot reload, last-known-good (AC-M00-03)
