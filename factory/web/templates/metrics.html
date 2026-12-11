@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import badge, source_badge, metric_tile, usage_cost %}
+{% set s = m.summary %}
+{% block title %}Metrics{% endblock %}
+{% block content %}
+{% if m.run %}<p class="small"><a href="/projects/{{ m.run.project_id }}">&larr; Board</a> &middot; <a href="/runs/{{ m.run.id }}/delivery">Delivery</a></p>{% endif %}
+<div class="row"><h1>{% if m.run %}Run metrics{% else %}Metrics, all runs{% endif %}</h1>
+  {% if m.run %}{{ badge(m.run.status|label, "grey") }}{% endif %}
+  {% if m.reduced_isolation %}{{ badge("reduced isolation", "red", "Checks ran in a subprocess, not in Docker") }}{% endif %}</div>
+
+{% macro srcs() %}{{ source_badge(s.source_label) }}{% if s.incomplete %} {{ badge("incomplete", "grey", s.unknown_token_calls ~ " call(s) without token counts") }}{% endif %}{% endmacro %}
+<div class="tiles" id="tiles">
+  {{ metric_tile("LLM calls", s.calls, s.errors ~ " failed") }}
+  {{ metric_tile("Tokens in", s.in_display, badges=srcs()) }}
+  {{ metric_tile("Tokens out", s.out_display, badges=srcs()) }}
+  {{ metric_tile("Cost", ("n/a" if not s.calls else (s.cost|cost)), ("some calls have no configured price" if (s.cost is none and s.calls) else ""),
+                 badges=(badge("configured price", "grey") if s.cost is not none else "")) }}
+  {{ metric_tile("Average latency", (s.avg_latency_ms|round|int ~ " ms") if s.avg_latency_ms is not none else "n/a", "calls that reached the provider") }}
+  {{ metric_tile("Retries", s.retries, "calls with attempt above 1") }}
+  {{ metric_tile("Cache", s.cache_hits ~ " hit / " ~ s.cache_misses ~ " miss") }}
+  {{ metric_tile("Agents run", m.agents_run|length, m.agents_run|join(", ")) }}
+  {% if m.run %}{{ metric_tile("Agents skipped", (m.agents_skipped|length) if m.agents_skipped is not none else "unknown", (m.agents_skipped|join(", ")) if m.agents_skipped is not none else "no route recorded yet") }}{% endif %}
+  {{ metric_tile("Run duration", m.duration_s|duration, "" if m.run else "total of all runs") }}
+  {{ metric_tile("Test pass rate", m.pass_rate|percent, m.pass_rate_note) }}
+</div>
+
+{% if not m.run %}
+<section class="panel" id="runs"><h2>Runs</h2>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Run</th><th>Status</th><th>Strategy</th><th>Duration</th><th>Calls</th><th>Tokens</th><th>Cost</th><th>Pass rate</th></tr></thead><tbody>
+  {% for r in m.runs %}<tr><td><a href="/runs/{{ r.run.id }}/metrics">{{ r.run.id[:12] }}</a></td><td>{{ r.run.status|label }}</td><td>{{ r.run.strategy.value }}</td>
+    <td>{{ r.duration_s|duration }}</td><td>{{ r.summary.calls }}</td>
+    <td>{{ r.summary.tokens_display }} {{ source_badge(r.summary.source_label) }}</td>
+    <td>{{ "n/a" if not r.summary.calls else (r.summary.cost|cost) }}</td><td>{{ r.pass_rate|percent }}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">No runs yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endif %}
+
+{% macro breakdown(title, rows, id) %}
+<section class="panel" id="{{ id }}"><h2>{{ title }}</h2>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Calls</th><th>Tokens in</th><th>Tokens out</th><th>Source</th><th>Cost</th><th>Avg latency</th><th>Retries</th><th>Cache hit / miss</th></tr></thead><tbody>
+  {% for name, u in rows %}<tr><td>{% if id == "per-ticket" and name != "(no ticket)" %}<a href="/tickets/{{ name }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</td>
+    <td>{{ u.calls }}</td><td>{{ u.in_display }}</td><td>{{ u.out_display }}</td>
+    <td>{{ source_badge(u.source_label) }}{% if u.incomplete %} {{ badge("incomplete", "grey", u.unknown_token_calls ~ " call(s) without token counts") }}{% endif %}</td>
+    <td>{{ "n/a" if not u.calls else (u.cost|cost) }}</td>
+    <td>{{ (u.avg_latency_ms|round|int ~ " ms") if u.avg_latency_ms is not none else "n/a" }}</td>
+    <td>{{ u.retries }}</td><td>{{ u.cache_hits }} / {{ u.cache_misses }}</td></tr>
+  {% else %}<tr><td colspan="9" class="muted">Nothing yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endmacro %}
+{{ breakdown("Per agent", m.per_agent, "per-agent") }}
+{{ breakdown("Per ticket", m.per_ticket, "per-ticket") }}
+{% endblock %}

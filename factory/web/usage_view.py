@@ -23,6 +23,8 @@ class UsageSummary:
     avg_latency_ms: float | None = None
     tokens_known: int = 0
     unknown_token_calls: int = 0
+    in_known: int = 0
+    out_known: int = 0
 
     @property
     def tokens_total(self) -> int | None:
@@ -40,6 +42,14 @@ class UsageSummary:
         return "unknown"
 
     @property
+    def in_display(self) -> str:
+        return _display(self.tokens_in, self.in_known)
+
+    @property
+    def out_display(self) -> str:
+        return _display(self.tokens_out, self.out_known)
+
+    @property
     def incomplete(self) -> bool:
         return self.tokens_total is None and self.tokens_known > 0
 
@@ -53,6 +63,12 @@ class UsageSummary:
         if not self.sources or self.tokens_total is None:
             return "unknown"
         return "estimated" if self.estimated else "provider"
+
+
+def _display(exact: int | None, known: int) -> str:
+    if exact is not None:
+        return f"{exact:,}"
+    return f"{known:,}+" if known else "unknown"
 
 
 def summarize(records: list[UsageRecord]) -> UsageSummary:
@@ -69,4 +85,6 @@ def summarize(records: list[UsageRecord]) -> UsageSummary:
         sources=totals["token_sources"], cost=totals["cost_usd"],
         unknown_cost_calls=totals["unknown_cost_calls"],
         avg_latency_ms=(sum(latencies) / len(latencies)) if latencies else None,
-        tokens_known=sum(known), unknown_token_calls=len(live) - len(known))
+        tokens_known=sum(known), unknown_token_calls=len(live) - len(known),
+        in_known=sum(r.input_tokens or 0 for r in live),
+        out_known=sum(r.output_tokens or 0 for r in live))

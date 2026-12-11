@@ -13,7 +13,7 @@ def guarded() -> APIRouter:
 
 
 def register(app: FastAPI) -> None:
-    from factory.web.routes import alerts, api, board, delivery, epics, home, tickets
+    from factory.web.routes import alerts, api, board, delivery, epics, home, metrics, tickets
 
-    for module in (home, board, epics, alerts, delivery, tickets, api):
+    for module in (home, board, epics, alerts, delivery, metrics, tickets, api):
         app.include_router(module.router)
