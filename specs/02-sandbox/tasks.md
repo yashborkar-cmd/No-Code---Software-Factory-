@@ -22,7 +22,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Previews
 
-- [ ] T02-13 Dockerfile generation from profile; preview start, health polling, TTL (AC-M02-11)
+- [x] T02-13 Dockerfile generation from profile; preview start, health polling, TTL (AC-M02-11). Proved by `tests/integration/m02/test_previews.py` (`test_ac_m02_11_*`, docker-marked: `fixtures/sandbox/previews/fastapi_app` and `express_app` build, start and answer `/health` on `127.0.0.1:<random>`; caps dropped and pids limited; with `max_previews: 1` the older preview is stopped; `stop_expired` past `expires_at` removes it; an app that crashes on start raises `SandboxError` with its log tail) and `tests/unit/m02/test_preview_plan.py` (Dockerfile generation). Decisions: the generated Dockerfile comes from the profile's `dockerfile` template (install, then a non-root `USER`, then `CMD ["sh","-c",<start>]`); a project `Dockerfile` wins and its `EXPOSE` gives the port; the build context leaves out `.git`, `node_modules`, `.factory` and symlinks; previews run on the `factory-preview` bridge network with IP masquerade off (published ports work, outbound traffic does not), as the image's user with a writable root (apps keep SQLite files) but caps dropped and the same limits; expiry and creation time are container labels, so the record survives a broker restart and the reaper needs no database
 - [ ] T02-14 HTTP smoke runner from endpoints (AC-M02-11)
 - [ ] T02-15 Reaper (AC-M02-13)
 

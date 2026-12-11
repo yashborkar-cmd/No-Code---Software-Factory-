@@ -31,12 +31,12 @@ class ContainerConfig:
     """Everything a sandbox container may be given. Defaults are the strict test settings."""
 
     image: str
-    command: list[str]
+    command: list[str] | None                                   # None: the image's CMD
     labels: dict[str, str]
     mounts: dict[str, str] = field(default_factory=dict)        # host path -> container path
     volumes: dict[str, str] = field(default_factory=dict)       # named volume -> path
     env: dict[str, str] = field(default_factory=dict)
-    working_dir: str = "/work"
+    working_dir: str | None = "/work"                           # None: the image's
     network: str = "none"
     user: str | None = "1000:1000"
     read_only: bool = True
@@ -213,7 +213,7 @@ class DockerBroker:
                         for name, target in config.volumes.items()})
         memory = f"{config.mem_limit_mb}m"
         kwargs: dict[str, Any] = {
-            "command": config.command, "labels": config.labels, "volumes": volumes,
+            "command": config.command or None, "labels": config.labels, "volumes": volumes,
             "environment": config.env, "working_dir": config.working_dir,
             "network_mode": config.network if config.network in {"none", "bridge"} else None,
             "network": None if config.network in {"none", "bridge"} else config.network,
