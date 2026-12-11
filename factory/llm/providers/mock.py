@@ -19,7 +19,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import Field, ValidationError
 
-from factory.core.errors import ConfigError, ProviderFatal
+from factory.core.errors import ConfigError, ProviderFatal, ProviderTimeout, RateLimited
 from factory.core.paths import safe_join
 from factory.core.settings import Settings
 from factory.llm.providers.base import BaseLLMProvider, Capabilities, ProviderRequest
@@ -125,6 +125,21 @@ class MockProvider(BaseLLMProvider):
 
     # ---- call -------------------------------------------------------------------
 
+    # ---- faults -----------------------------------------------------------------
+
+    def next_fault(self) -> FaultName:
+        """The scripted fault for this call; after the script, the seeded
+        probabilities; otherwise `ok`. Same seed, same sequence."""
+        index = self.calls - 1
+        if index < len(self.config.faults.script):
+            return self.config.faults.script[index]
+        roll = self._rng.random()
+        for fault, probability in sorted(self.config.faults.probabilities.items()):
+            if roll < probability:
+                return fault
+            roll -= probability
+        return "ok"
+
     def _latency_s(self) -> float:
         value = self.config.latency_ms
         ms = self._rng.randint(value[0], value[1]) if isinstance(value, tuple) else value
@@ -149,9 +164,21 @@ class MockProvider(BaseLLMProvider):
         self.received.append(req)
         self.calls += 1
         start = time.perf_counter()
+        fault = self.next_fault()
         delay = self._latency_s()
         if delay:
             await self._sleep(delay)
+        if fault == "rate_limit":
+            raise RateLimited("mock: rate limited", retry_after_s=self.config.faults.retry_after_s)
+        if fault == "timeout":
+            raise ProviderTimeout("mock: timeout")
+        if fault == "fatal":
+            raise ProviderFatal("mock: fatal (invalid api key)")
         text = self.response_text(req)
+        finish = "stop"
+        if fault == "truncated":
+            text, finish = text[: len(text) // 2], "length"
+        elif fault == "malformed":
+            text = "Sure, here it is:\n" + text[: len(text) // 2]
         latency_ms = int((time.perf_counter() - start) * 1000)
-        return self._response(req, text, "stop", latency_ms)
+        return self._response(req, text, finish, latency_ms)
