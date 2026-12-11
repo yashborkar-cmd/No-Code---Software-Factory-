@@ -9,7 +9,7 @@
 
 ## Graph
 
-- [ ] T05-05 State and reducers
+- [x] T05-05 State and reducers: `tests/workflow/test_state.py`
 - [ ] T05-06 Graph skeleton with routing for four routes (AC-M05-02, AC-M05-03)
 - [ ] T05-07 Task worker subgraph with safety scan and task checks
 - [ ] T05-08 Dispatch with `Send`, concurrency cap, QA criteria task in parallel (AC-M05-04)
