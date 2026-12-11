@@ -142,6 +142,19 @@ def test_ac_m02_05_coverage_from_failing_run(ws):
     assert report.criteria_coverage == {"AC-1": "pass", "AC-2": "fail"}
 
 
+def test_passed_ids_list_passing_cases_in_failure_id_format(ws):
+    """M03 contract request: passing case ids, same format as `TestFailure.test_id`."""
+    report, _ = _ladder(OK, ["acceptance"], ws)
+    assert report.passed_ids == ["tests.test_a::test_ac_1_ok"]
+    assert report.failures[0].test_id == "tests.test_a::test_ac_2_bad"
+    assert report.failures[0].test_id not in report.passed_ids
+
+
+def test_passed_ids_empty_without_a_test_level(ws):
+    report, _ = _ladder(OK, ["compile"], ws)
+    assert report.passed_ids == []
+
+
 def test_ac_m02_05_test_crash_without_report_is_an_error(ws):
     report, _ = _ladder({"--junitxml": (2, "INTERNALERROR boom", None)}, ["acceptance"], ws)
     assert report.errors == 1 and report.failures[0].test_id == "acceptance"
