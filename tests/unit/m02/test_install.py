@@ -123,3 +123,11 @@ def test_check_steps_never_get_a_network(tmp_path):
     config, network = DockerRunner(FakeBroker({"factory-egress"}))._config(
         spec, tmp_path, tmp_path / "out")
     assert network == "none" and config.network == "none" and config.read_only
+
+
+def test_install_key_covers_manifests(all_flags_registry, tmp_path):
+    csharp = all_flags_registry.get("csharp")
+    (tmp_path / "App.csproj").write_text("<Project/>", encoding="utf-8")
+    before = install_key(csharp, tmp_path, "dotnet restore")
+    (tmp_path / "App.csproj").write_text("<Project><ItemGroup/></Project>", encoding="utf-8")
+    assert install_key(csharp, tmp_path, "dotnet restore") != before

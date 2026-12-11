@@ -160,7 +160,7 @@ def test_ac_m02_05_preview_only_is_rejected(ws):
 def test_test_ids_reach_the_command(ws):
     _, runner = _ladder({"--junitxml": (0, "", PASS_XML)}, ["acceptance"], ws,
                         test_ids=["tests/test_a.py::test_ac_1_ok"])
-    assert runner.specs[0].command.endswith("tests/test_a.py::test_ac_1_ok")
+    assert runner.specs[0].command.endswith("-k test_ac_1_ok")
 
 
 def test_specs_carry_no_network_and_labels(ws):
@@ -169,3 +169,21 @@ def test_specs_carry_no_network_and_labels(ws):
     assert spec.network == "none" and spec.labels == {"factory.run": "r1"}
     assert spec.image == "python:3.12-slim"
     assert json.loads(json.dumps(spec.env))["PYTHONPATH"]
+
+
+@pytest.mark.parametrize(("output", "message", "where"), [
+    ("Build started\n/work/Leave.cs(5,37): error CS0246: The type 'DateOnly' was not found "
+     "[/work/x.csproj]\n    0 Warning(s)\n    6 Error(s)",
+     "/work/Leave.cs(5,37): error CS0246: The type 'DateOnly' was not found [/work/x.csproj]",
+     ("Leave.cs", 5)),
+    ("[INFO] Compiling 2 source files\n[ERROR] /work/src/main/java/A.java:[12,5] cannot find "
+     "symbol\n[ERROR] Failed to execute goal",
+     "[ERROR] /work/src/main/java/A.java:[12,5] cannot find symbol",
+     ("src/main/java/A.java", 12)),
+])
+def test_compiler_errors_are_located(output, message, where):
+    from factory.sandbox.ladder import step_failure
+
+    failure = step_failure("compile", output)
+    assert failure.message == message
+    assert (failure.file, failure.line) == where

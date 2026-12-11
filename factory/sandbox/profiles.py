@@ -38,6 +38,7 @@ class Cond(_ProfileModel):
 
 class CommandVariant(Cond):
     command: str
+    test_filter: str | None = None          # test variants: overrides the profile's filter
 
 
 class JUnitVariant(Cond):
@@ -52,6 +53,7 @@ class PackageManager(_ProfileModel):
     lockfile: str | None                    # None: the default when no lockfile is present
     install: str | None                     # None: nothing to install
     run: str | None = None                  # template for `{script:NAME}`, e.g. "npm run {name} --"
+    image: str | None = None                # overrides the profile image (e.g. Gradle vs Maven)
 
 
 class LintSpec(_ProfileModel):
@@ -61,6 +63,22 @@ class LintSpec(_ProfileModel):
     # Regex with named groups `path`, `line`, `code`, `message` for one finding per line.
     finding_pattern: str = (r"^(?P<path>(?:[A-Za-z]:)?[^:\s]+):(?P<line>\d+):(?:\d+:)?\s*"
                             r"(?P<code>[A-Z]+\d+)\s+(?P<message>.*)$")
+
+
+class IdRewrite(_ProfileModel):
+    """`re.sub(pattern, replace, test_id)`: turns a report's JUnit test id into the id the
+    test runner's filter understands."""
+
+    pattern: str
+    replace: str
+
+    @field_validator("pattern")
+    @classmethod
+    def _compiles(cls, value: str) -> str:
+        import re
+
+        re.compile(value)
+        return value
 
 
 class Detect(_ProfileModel):
@@ -89,8 +107,13 @@ class LanguageProfile(_ProfileModel):
     compile: list[CommandVariant] = []      # first matching variant wins
     import_: list[CommandVariant] = Field(default=[], alias="import")
     lint: LintSpec | None = None
-    test: str | None = None
-    test_filter: str | None = None          # per-id template, e.g. "{id}"
+    test: str | list[CommandVariant] | None = None
+    # `{id}`: repeated per test id (space-joined). `{ids}`: all ids, each wrapped by
+    # `test_filter_item` and joined by `test_filter_join`, quoted once as one argument.
+    test_filter: str | None = None
+    test_filter_item: str = "{id}"
+    test_filter_join: str = ","
+    test_id_map: list[IdRewrite] = []       # applied in order to every test id
     contract_filter: str | None = None      # selects contract tests for the contract level
     junit: list[JUnitVariant] = []
     ok_exit_codes: dict[str, list[int]] = {}  # per level; default [0]

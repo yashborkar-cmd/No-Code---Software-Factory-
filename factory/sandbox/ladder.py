@@ -35,6 +35,7 @@ TOOL_MISSING_CODES = {127, 9009}
 TOOL_MISSING_TEXT = re.compile(
     r"command not found|is not recognized as an internal or external command|"
     r"No module named|not found$", re.IGNORECASE | re.MULTILINE)
+_COMPILER_ERROR = re.compile(r": error\b|\berror(?: [A-Z]+\d+)?:|^\[ERROR\] \S+\.\w+:")
 _ERROR_LINE = re.compile(r"\b(?:\w*Error|error|ERROR|SyntaxError|Exception)\b")
 
 
@@ -58,6 +59,9 @@ def _tail(output: str, lines: int = junit.TRACE_LINES) -> str:
 
 def _first_error_line(output: str) -> str:
     lines = [line.strip() for line in output.splitlines() if line.strip()]
+    for line in lines:
+        if _COMPILER_ERROR.search(line):
+            return line
     for line in reversed(lines):
         if _ERROR_LINE.search(line):
             return line
@@ -104,7 +108,10 @@ class Ladder:
         for level in wanted:
             state.level_reached = level
             if level.value in TEST_LEVELS:
-                test = builder.test(test_ids, contract=level == ValidationLevel.contract)
+                contract = level == ValidationLevel.contract
+                # The contract level selects contract tests itself; test ids apply to the
+                # acceptance level.
+                test = builder.test(None if contract else test_ids, contract=contract)
                 if test is not None:
                     self._test_level(level, test, workspace, out_dir, profile, state, context)
             else:
@@ -175,6 +182,10 @@ class Ladder:
         if out_dir.exists():
             shutil.rmtree(out_dir, ignore_errors=True)
         out_dir.mkdir(parents=True, exist_ok=True)
+        if test.junit_in_workspace and test.junit_glob:
+            for stale in workspace.glob(test.junit_glob):   # reports of an earlier run
+                if stale.is_file() and not stale.is_symlink():
+                    stale.unlink()
         result = self._exec(test.command, test.env, workspace, out_dir, state, context)
         files = sorted(junit_root.glob(test.junit_glob)) if test.junit_glob else []
         parsed = junit.parse_results(files) if files else junit.JUnitResult()

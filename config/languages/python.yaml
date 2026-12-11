@@ -29,7 +29,12 @@ lint:
   command: "ruff check --output-format=concise --no-cache ."
   blocking: [E9, F63, F7, F82]
 test: "python -m pytest -q -p no:cacheprovider --junitxml={out}/junit.xml {test_filter}"
-test_filter: "{id}"
+# Report ids are JUnit ids ("tests.test_leave::test_x[1]"); select by test name.
+test_filter: "-k {ids}"
+test_filter_join: " or "
+test_id_map:
+  - {pattern: "^.*::", replace: ""}
+  - {pattern: "\\[.*\\]$", replace: ""}
 contract_filter: "-k contract"
 junit:
   - path: "junit.xml"

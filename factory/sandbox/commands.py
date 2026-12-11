@@ -129,6 +129,9 @@ def pick_version(profile: LanguageProfile, workspace: Path) -> str | None:
 
 
 def image_for(profile: LanguageProfile, workspace: Path) -> str:
+    pm = choose_package_manager(profile, workspace)
+    if pm is not None and pm.image:
+        return pm.image
     version = pick_version(profile, workspace)
     if version and profile.image_template:
         return profile.image_template.format(version=version)
@@ -242,17 +245,29 @@ class CommandBuilder:
 
     def test(self, test_ids: list[str] | None = None, *, contract: bool = False
              ) -> TestCommand | None:
-        if not self.profile.test:
+        template = self.profile.test
+        test_filter = self.profile.test_filter
+        if isinstance(template, list):
+            variant = self._variant(template)
+            template = variant.command if variant else None
+            if variant is not None and variant.test_filter:
+                test_filter = variant.test_filter
+        if not template:
             return None
         junit = self._variant(self.profile.junit)
         filters: list[str] = []
         if contract and self.profile.contract_filter:
             filters.append(self.profile.contract_filter)
-        if test_ids and self.profile.test_filter:
-            for test_id in test_ids:
-                quoted = self.target.quote(_check_test_id(test_id))
-                filters.append(self.profile.test_filter.replace("{id}", quoted))
-        command = self._render(self.profile.test, {
+        if test_ids and test_filter:
+            ids = [self.runner_id(_check_test_id(test_id)) for test_id in test_ids]
+            if "{ids}" in test_filter:
+                joined = self.profile.test_filter_join.join(
+                    self.profile.test_filter_item.replace("{id}", i) for i in ids)
+                filters.append(test_filter.replace("{ids}", self.target.quote(joined)))
+            else:
+                for test_id in ids:
+                    filters.append(test_filter.replace("{id}", self.target.quote(test_id)))
+        command = self._render(template, {
             "test_filter": " ".join(filters),
             "junit_args": self._render(junit.extra_args) if junit else "",
         })
@@ -264,6 +279,12 @@ class CommandBuilder:
         return TestCommand(command=command, env=env,
                            junit_glob=junit.path if junit else None,
                            junit_in_workspace=bool(junit and junit.workspace_path))
+
+    def runner_id(self, test_id: str) -> str:
+        """A report test id (JUnit `classname::name`) in the runner's own filter syntax."""
+        for rule in self.profile.test_id_map:
+            test_id = re.sub(rule.pattern, rule.replace, test_id)
+        return _check_test_id(test_id.strip())
 
     def start(self, port: int) -> str | None:
         if not self.profile.start:

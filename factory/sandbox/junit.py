@@ -28,6 +28,8 @@ _LOCATIONS: list[tuple[re.Pattern[str], bool]] = [
     (re.compile(r"^(?P<file>[^\s:]+\.py):(?P<line>\d+): ", re.MULTILINE), True),
     (re.compile(r'File "(?P<file>[^"]+\.py)", line (?P<line>\d+)'), True),
     (re.compile(r" in (?P<file>\S+\.cs):line (?P<line>\d+)"), False),
+    (re.compile(r"(?P<file>[^\s(\[\]]+\.(?:cs|fs|vb))\((?P<line>\d+),\d+\): error"), False),
+    (re.compile(r"(?P<file>[^\s\[\]]+\.(?:java|kt)):\[(?P<line>\d+),\d+\]"), False),
     (re.compile(r"\((?P<file>[\w$]+\.(?:java|kt)):(?P<line>\d+)\)"), False),
     (re.compile(r"\(?(?P<file>[^\s()]+\.[cm]?[jt]sx?):(?P<line>\d+):\d+\)?"), False),
 ]

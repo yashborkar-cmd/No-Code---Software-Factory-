@@ -71,9 +71,34 @@ def test_python_env_uses_host_pathsep(registry, tmp_path):
 
 def test_test_ids_are_quoted(registry, tmp_path):
     test = CommandBuilder(registry.get("python"), tmp_path, DOCKER).test(
-        ["tests/test_a.py::test_x[1 2]", "tests/test_b.py; rm -rf /"])
-    assert "'tests/test_a.py::test_x[1 2]'" in test.command
-    assert "'tests/test_b.py; rm -rf /'" in test.command
+        ["tests.test_a::test_x[1 2]", "tests/test_b.py; rm -rf /"])
+    assert test.command.endswith("-k 'test_x or tests/test_b.py; rm -rf /'")
+    node = tmp_path / "node"
+    node.mkdir()
+    _node_repo(node, scripts={"test": "node --test"})
+    test = CommandBuilder(registry.get("node"), node, DOCKER).test(["test::a; rm -rf /"])
+    assert test.command.endswith("--test-name-pattern='a; rm -rf /'")
+
+
+@pytest.mark.parametrize(("language", "junit_id", "expected"), [
+    ("python", "tests.test_leave::test_ac_2_overlap[case-1]", "test_ac_2_overlap"),
+    ("python", "tests/test_leave.py::test_ac_1", "test_ac_1"),
+    ("python", "test_plain", "test_plain"),
+    ("node", "test::AC-2 overlapping leaves", "AC-2 overlapping leaves"),
+])
+def test_report_ids_map_to_runner_ids(registry, tmp_path, language, junit_id, expected):
+    assert CommandBuilder(registry.get(language), tmp_path, DOCKER).runner_id(junit_id) == \
+        expected
+
+
+@pytest.mark.parametrize(("language", "junit_id", "expected"), [
+    ("java", "com.acme.LeaveTest::AC_2_x", "com.acme.LeaveTest#AC_2_x"),
+    ("csharp", "Leave.Tests.LeaveTests::AC_2_X", "Leave.Tests.LeaveTests.AC_2_X"),
+])
+def test_report_ids_map_for_flagged_languages(all_flags_registry, tmp_path, language,
+                                              junit_id, expected):
+    builder = CommandBuilder(all_flags_registry.get(language), tmp_path, DOCKER)
+    assert builder.runner_id(junit_id) == expected
 
 
 def test_test_ids_quoted_for_cmd(registry, tmp_path):

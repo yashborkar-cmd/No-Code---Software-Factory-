@@ -23,6 +23,8 @@ compile:
 lint: null
 test: "{script:test} {junit_args} {test_filter}"
 test_filter: "--test-name-pattern={id}"
+test_id_map:
+  - {pattern: "^[^:]*::", replace: ""}     # node --test JUnit ids are "test::<name>"
 contract_filter: "--test-name-pattern=contract"
 junit:
   - {when_dep: [jest, jest-junit], env: {JEST_JUNIT_OUTPUT_DIR: "{out}"}, extra_args: "--reporters=default --reporters=jest-junit", path: "*.xml"}

@@ -83,6 +83,10 @@ class DockerRunner:
             config.read_only = False
             config.user = None
             config.cap_add = ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETUID", "SETGID"]
+            if self.user:
+                # Hand what the install wrote back to the test user (matters on Linux hosts).
+                config.command = ["sh", "-c", f"({spec.command}); rc=$?; "
+                                  f"chown -R {self.user} /work /out 2>/dev/null; exit $rc"]
             config.env = {**env, "HOME": "/root"}
         return config, network
 

@@ -1,0 +1,46 @@
+# C# language profile (M02), behind features.csharp_profile. dotnet restore/build/test.
+# NuGet packages live in the workspace ({work}/.factory/nuget) so the no-network test step
+# builds offline. JUnit XML comes from JunitXml.TestLogger, fetched at install into
+# .factory and loaded with --test-adapter-path: the project files are never changed.
+id: csharp
+priority: 10
+detect:
+  globs_any: ["*.sln", "*.csproj"]
+image: mcr.microsoft.com/dotnet/sdk:8.0
+package_managers:
+  - name: nuget
+    lockfile: null
+    install: >-
+      dotnet restore &&
+      mkdir -p /tmp/factory-junit && cd /tmp/factory-junit &&
+      dotnet new classlib --force -o . &&
+      dotnet add package JunitXml.TestLogger --version 3.1.12
+env:
+  NUGET_PACKAGES: "{work}/.factory/nuget"
+  DOTNET_CLI_HOME: "{work}/.factory/dotnet"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+compile:
+  - command: "dotnet build --no-restore -nologo -v q"
+test: "dotnet test --no-restore --nologo {junit_args} {test_filter}"
+test_filter: "--filter {ids}"
+test_filter_item: "FullyQualifiedName~{id}"
+test_filter_join: "|"
+test_id_map:
+  - {pattern: "::", replace: "."}           # JUnit "Ns.Class::Method" -> "Ns.Class.Method"
+junit:
+  - extra_args: >-
+      --test-adapter-path:{work}/.factory/nuget/junitxml.testlogger/3.1.12/build/_common
+      --logger "junit;LogFilePath={out}/junit.xml"
+    path: "junit.xml"
+ok_exit_codes:
+  contract: [0, 1]
+  acceptance: [0, 1]
+start: null            # no generated preview for C#; a project Dockerfile still works
+default_port: 8080
+health_paths: [/health, /]
+cache_dir: null
+host_tools: [dotnet]
+feature_flag: csharp_profile

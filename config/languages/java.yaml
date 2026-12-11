@@ -1,0 +1,56 @@
+# Java language profile (M02), behind features.java_profile. Maven or Gradle.
+# Dependencies live in the workspace ({work}/.factory/m2, {work}/.factory/gradle) so the
+# no-network test step can run offline.
+id: java
+priority: 10
+detect:
+  files_any: [pom.xml, build.gradle, build.gradle.kts]
+image: maven:3.9-eclipse-temurin-21
+package_managers:
+  - name: maven
+    lockfile: pom.xml
+    image: maven:3.9-eclipse-temurin-21
+    # go-offline, then the artifacts surefire resolves only when tests run (its JUnit
+    # platform provider and the platform launcher), for the versions go-offline fetched.
+    # Nothing from the project runs while the network is open.
+    install: >-
+      M2={work}/.factory/m2 &&
+      mvn -B -Dmaven.repo.local=$M2 dependency:go-offline &&
+      for v in $(ls $M2/org/apache/maven/plugins/maven-surefire-plugin 2>/dev/null); do
+      mvn -B -Dmaven.repo.local=$M2 dependency:get -Dartifact=org.apache.maven.surefire:surefire-junit-platform:$v || exit 1; done &&
+      for v in $(ls $M2/org/junit/platform/junit-platform-commons 2>/dev/null); do
+      mvn -B -Dmaven.repo.local=$M2 dependency:get -Dartifact=org.junit.platform:junit-platform-launcher:$v || exit 1; done
+  - name: gradle
+    lockfile: build.gradle.kts
+    image: gradle:8.10-jdk21
+    install: "gradle --no-daemon --console=plain dependencies"
+  - name: gradle
+    lockfile: build.gradle
+    image: gradle:8.10-jdk21
+    install: "gradle --no-daemon --console=plain dependencies"
+env:
+  GRADLE_USER_HOME: "{work}/.factory/gradle"
+compile:
+  - {when_file: pom.xml, command: "mvn -B -q -o -Dmaven.repo.local={work}/.factory/m2 test-compile"}
+  - {command: "gradle --offline --no-daemon -q testClasses"}
+test:
+  - when_file: pom.xml
+    command: "mvn -B -o -Dmaven.repo.local={work}/.factory/m2 -Dsurefire.failIfNoSpecifiedTests=false test {test_filter}"
+    test_filter: "-Dtest={ids}"
+  - command: "gradle --offline --no-daemon test {test_filter}"
+    test_filter: "--tests {id}"
+test_filter_join: ","
+test_id_map:
+  - {pattern: "::", replace: "#"}           # JUnit "pkg.Class::method" -> "pkg.Class#method"
+junit:
+  - {when_file: pom.xml, path: "target/surefire-reports/TEST-*.xml", workspace_path: true}
+  - {path: "build/test-results/test/*.xml", workspace_path: true}
+ok_exit_codes:
+  contract: [0, 1]
+  acceptance: [0, 1]
+start: null            # no generated preview for Java; a project Dockerfile still works
+default_port: 8080
+health_paths: [/actuator/health, /health, /]
+cache_dir: /root/.m2
+host_tools: [java, mvn]
+feature_flag: java_profile

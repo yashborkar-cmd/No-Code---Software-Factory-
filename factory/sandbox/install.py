@@ -39,16 +39,24 @@ class InstallResult:
 
 
 def install_key(profile: LanguageProfile, workspace: Path, command: str) -> str:
-    """Hash of the lockfile (or manifest), the install command and the image."""
+    """Hash of the lockfile and manifests (every file the profile's detection names, such
+    as `requirements.txt`, `package.json`, `pom.xml`, `*.csproj`), the install command and
+    the image."""
     pm = choose_package_manager(profile, workspace)
+    names = {pm.lockfile} if pm and pm.lockfile else set()
+    names.update(profile.detect.files_any)
+    files = {workspace / name for name in names if (workspace / name).is_file()}
+    for pattern in profile.detect.globs_any:
+        if pattern.endswith(".py"):
+            continue                    # source files are not manifests
+        files.update(p for p in workspace.glob(pattern) if p.is_file())
+        files.update(p for p in workspace.glob(f"*/{pattern}") if p.is_file())
     digest = hashlib.sha256()
     digest.update(command.encode())
     digest.update(image_for(profile, workspace).encode())
-    for name in filter(None, [pm.lockfile if pm else None, "package.json"]):
-        path = workspace / name
-        if path.is_file():
-            digest.update(name.encode())
-            digest.update(path.read_bytes())
+    for path in sorted(files):
+        digest.update(path.relative_to(workspace).as_posix().encode())
+        digest.update(path.read_bytes())
     return digest.hexdigest()[:16]
 
 
