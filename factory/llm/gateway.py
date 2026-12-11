@@ -10,7 +10,7 @@ import asyncio
 import logging
 import random
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 
 from factory.core.errors import (
     BudgetExceeded,
@@ -20,7 +20,8 @@ from factory.core.errors import (
     ProviderTimeout,
     RateLimited,
 )
-from factory.core.policy import BudgetLimits, Policy, PolicyStore
+from factory.core.policy import BudgetLimits, Policy, PolicyStore, RedactionPolicy
+from factory.core.redaction import redact
 from factory.llm.budget import BudgetTracker
 from factory.llm.cache import ResponseCache, cache_key, is_cacheable
 from factory.llm.limiter import CallLimiter
@@ -61,6 +62,7 @@ class Gateway:
                  usage: UsageRepo | None = None,
                  events: EventLog | None = None,
                  tickets: TicketRepo | None = None,
+                 secret_values: Callable[[], Iterable[str]] | None = None,
                  sleep: Sleep | None = None,
                  clock: Callable[[], float] = time.monotonic,
                  rng: random.Random | None = None) -> None:
@@ -74,6 +76,10 @@ class Gateway:
         self.events = events
         self.tickets = tickets
         self.costs = CostCalculator(models)
+        self._secret_values = secret_values or _settings_secret_values
+        # Per run: fingerprint -> placeholder (never values), and placeholders announced.
+        self._mappings: dict[str, dict[str, str]] = {}
+        self._announced: dict[str, set[str]] = {}
         self._sleep = sleep or asyncio.sleep
         self._clock = clock
         self._rng = rng or random.Random(0)
@@ -109,6 +115,47 @@ class Gateway:
             return await asyncio.wait_for(self.provider.complete(preq), timeout=timeout_s)
         except TimeoutError:
             raise ProviderTimeout(f"{self.provider.name}: no answer within {timeout_s}s") from None
+
+    # ---- redaction (always on, the final checkpoint) --------------------------------
+
+    def _redact_request(self, request: LLMRequest,
+                        rpolicy: RedactionPolicy) -> tuple[list[Message], int]:
+        run_key = request.run_id or ""
+        mapping = self._mappings.setdefault(run_key, {})
+        announced = self._announced.setdefault(run_key, set())
+        values = list(self._secret_values())
+        messages: list[Message] = []
+        count = 0
+        for message in request.messages:
+            result = redact(message.content, "prompt", mapping=mapping, policy=rpolicy,
+                            secret_values=values)
+            count += len(result.findings)
+            for finding in result.findings:
+                if finding.placeholder in announced:
+                    continue
+                announced.add(finding.placeholder)
+                data = {"kind": finding.kind.value, "placeholder": finding.placeholder}
+                self._event(request, "redaction", data)
+                log.info("secret redacted from prompt", extra={
+                    "run_id": request.run_id, "ticket_key": request.ticket_key,
+                    "agent": request.agent.value, "fields": data})
+            messages.append(Message(role=message.role, content=result.text))
+        return messages, count
+
+    def _scan_response(self, request: LLMRequest, resp: LLMResponse,
+                       rpolicy: RedactionPolicy) -> LLMResponse:
+        """Replace any value of the factory's own secret settings in a response."""
+        mapping = self._mappings.setdefault(request.run_id or "", {})
+        content = resp.content
+        for value in self._secret_values():
+            if len(value) < rpolicy.min_secret_len or value not in content:
+                continue
+            placeholder = redact(value, "response", mapping=mapping, policy=rpolicy,
+                                 secret_values=[value]).text
+            content = content.replace(value, placeholder)
+        if content == resp.content:
+            return resp
+        return resp.model_copy(update={"content": content})
 
     # ---- usage and events ---------------------------------------------------------
 
@@ -159,8 +206,7 @@ class Gateway:
 
     async def call(self, request: LLMRequest) -> LLMResponse:
         policy = self._policy()
-        messages = request.messages
-        redactions = 0
+        messages, redactions = self._redact_request(request, policy.redaction)
         projected = estimate_messages(messages) + request.max_tokens
         self.budget.check(request.run_id, projected)
 
@@ -222,7 +268,8 @@ class Gateway:
                 continue
             break
 
-        resp = self._with_token_counts(resp, messages)
+        resp = self._scan_response(request, self._with_token_counts(resp, messages),
+                                   policy.redaction)
         cost = self.costs.compute(model, resp.input_tokens, resp.output_tokens,
                                   resp.token_source)
         if cost.estimated_cost_usd is not None:
@@ -251,6 +298,12 @@ class Gateway:
         return resp.model_copy(update={"input_tokens": tin, "output_tokens": tout,
                                        "total_tokens": tin + tout,
                                        "token_source": TokenSource.estimated})
+
+
+def _settings_secret_values() -> list[str]:
+    from factory.core.settings import get_settings
+
+    return get_settings().secret_values()
 
 
 __all__ = ["BudgetExceeded", "Gateway", "policy_getter"]
