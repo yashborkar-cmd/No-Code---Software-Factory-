@@ -53,7 +53,7 @@ include = ["factory*"]
 
 [tool.setuptools.package-data]
 factory = ["storage/migrations/*.sql", "agents/prompts/*.md", "agents/templates/*.j2",
-           "web/templates/*.html", "web/templates/*/*.html", "web/static/*", "web/static/vendor/*"]
+           "web/templates/*.html", "web/templates/*/*.html", "delivery/templates/*.j2", "web/static/*", "web/static/vendor/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

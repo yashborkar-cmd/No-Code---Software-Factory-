@@ -1,0 +1,122 @@
+# Delivery report: {{ d.title }}
+
+## Summary
+
+- Request: {{ request }}
+- Route: {{ d.route }}
+- Status: {{ d.status }}{% if d.stop_reason %} (stopped: {{ d.stop_reason | cell }}){% endif %}
+
+- Labels: {{ labels }}
+- Criteria pass rate: {{ pass_rate }}
+{% if d.preview_url %}
+- Preview: {{ d.preview_url }}{% if preview_expires %} (expires {{ preview_expires }}){% endif %}
+
+{% else %}
+- Preview: no preview{% if d.preview_note %} ({{ d.preview_note | cell }}){% endif %}
+
+{% endif %}
+{% if d.preview_url and d.preview_note %}
+- Smoke test: {{ d.preview_note | cell }}
+{% endif %}
+{% if isolation_warning %}
+- Isolation: reduced (subprocess, no Docker)
+{% endif %}
+
+## Criteria and tests
+
+{% if d.criteria %}
+| Criterion | Text | Tests | Result |
+|---|---|---|---|
+{% for c in d.criteria %}
+| {{ c.id | cell }} | {{ c.text | cell }} | {{ (c.tests | join(", ")) | cell or "none" }} | {{ c.result }} |
+{% endfor %}
+{% else %}
+No acceptance criteria were produced for this run.
+{% endif %}
+
+## Assumptions
+
+{% for a in assumptions %}
+- {{ a | cell }}
+{% else %}
+None recorded.
+{% endfor %}
+
+## Architecture
+
+{% if d.architecture %}
+- Stack: {{ d.architecture.stack }}
+- Modules: {{ (d.architecture.modules | map(attribute="name") | join(", ")) or "none" }}
+- Endpoints: {% for e in d.architecture.endpoints %}`{{ e.method }} {{ e.path }}`{{ ", " if not loop.last }}{% else %}none{% endfor %}
+
+- Tables: {{ (d.architecture.tables | map(attribute="name") | join(", ")) or "none" }}
+{% else %}
+No architecture summary was produced for this run.
+{% endif %}
+
+## Changed files
+
+{% if d.changed %}
+| File | Change | Lines |
+|---|---|---|
+{% for f in d.changed %}
+| {{ f.path | cell }} | {{ f.status }} | +{{ f.added }} -{{ f.removed }} |
+{% endfor %}
+{% else %}
+No files changed.
+{% endif %}
+
+## Parked tasks
+
+{% if parked %}
+{% for id, title, reason in parked %}
+- {{ id }} {{ title | cell }}: {{ reason | cell }}
+{% endfor %}
+{% else %}
+None.
+{% endif %}
+
+## Metrics
+
+- Calls: {{ metrics.calls }} (cache hits: {{ metrics.cache_hits }}, errors: {{ metrics.errors }})
+- Tokens: {{ metrics.tokens }}
+- Cost: {{ metrics.cost }}
+- Time: {{ metrics.time }}
+- Retries: {{ metrics.retries }}
+- Agents run: {{ metrics.run }}
+- Agents skipped: {{ metrics.skipped }}
+
+## Sensitive data
+
+Counts per kind masked before reaching the model. Values are never stored or shown.
+
+- In your request: {{ request_masked }}
+- In the repository: {{ repo_masked }}
+{% if d.sensitive.repository_findings %}
+
+Secrets already in the repository (not changed). Move them to environment variables:
+
+{% for f in d.sensitive.repository_findings %}
+- {{ f.kind }} in {{ f.path | cell }}{% if f.line %}, line {{ f.line }}{% endif %}
+
+{% endfor %}
+{% endif %}
+{% if d.sensitive.introduced %}
+
+Secrets introduced by the factory (push and write-back blocked; the zip holds placeholders):
+
+{% for f in d.sensitive.introduced %}
+- {{ f.kind }} in {{ f.path | cell }}{% if f.line %}, line {{ f.line }}{% endif %}
+
+{% endfor %}
+{% endif %}
+{% if d.is_new_app %}
+
+## Run and deploy
+
+- Setup and run instructions: `README.md`
+- API documentation: `/docs` once the app is running
+{% for name in d.deploy_files %}
+- Deployment file: `{{ name }}`
+{% endfor %}
+{% endif %}

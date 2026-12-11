@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery report: {{ d.title }}</title>
+<style>
+:root { --bg: #f4f5f7; --panel: #ffffff; --text: #172b4d; --muted: #6b778c; --border: #dfe1e6;
+  --primary: #0052cc; --danger: #de350b; --green: #36b37e; --radius: 6px; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #101826; --panel: #1b2638; --text: #e6edf7; --muted: #9fb0c8;
+    --border: #2f3e57; --primary: #4c9aff; --danger: #ff7452; }
+}
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+section { background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+h1 { font-size: 22px; } h2 { font-size: 16px; margin: 0 0 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.muted { color: var(--muted); } .pass { color: var(--green); } .fail { color: var(--danger); }
+a { color: var(--primary); }
+</style>
+</head>
+<body>
+<main>
+<h1>Delivery report: {{ d.title }}</h1>
+
+<section>
+<h2>Summary</h2>
+<ul>
+<li>Request: {{ request }}</li>
+<li>Route: {{ d.route }}</li>
+<li>Status: {{ d.status }}{% if d.stop_reason %} (stopped: {{ d.stop_reason }}){% endif %}</li>
+<li>Labels: {{ labels }}</li>
+<li>Criteria pass rate: {{ pass_rate }}</li>
+{% if d.preview_url %}
+<li>Preview: <a href="{{ d.preview_url }}">{{ d.preview_url }}</a>{% if preview_expires %} (expires {{ preview_expires }}){% endif %}</li>
+{% else %}
+<li>Preview: no preview{% if d.preview_note %} ({{ d.preview_note }}){% endif %}</li>
+{% endif %}
+{% if d.preview_url and d.preview_note %}
+<li>Smoke test: {{ d.preview_note }}</li>
+{% endif %}
+{% if isolation_warning %}
+<li>Isolation: reduced (subprocess, no Docker)</li>
+{% endif %}
+</ul>
+</section>
+
+<section>
+<h2>Criteria and tests</h2>
+{% if d.criteria %}
+<table>
+<thead><tr><th>Criterion</th><th>Text</th><th>Tests</th><th>Result</th></tr></thead>
+<tbody>
+{% for c in d.criteria %}
+<tr><td>{{ c.id }}</td><td>{{ c.text }}</td><td>{{ c.tests | join(", ") or "none" }}</td><td class="{{ c.result }}">{{ c.result }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p>No acceptance criteria were produced for this run.</p>
+{% endif %}
+</section>
+
+<section>
+<h2>Assumptions</h2>
+{% if assumptions %}
+<ul>{% for a in assumptions %}<li>{{ a }}</li>{% endfor %}</ul>
+{% else %}
+<p>None recorded.</p>
+{% endif %}
+</section>
+
+<section>
+<h2>Architecture</h2>
+{% if d.architecture %}
+<ul>
+<li>Stack: {{ d.architecture.stack }}</li>
+<li>Modules: {{ (d.architecture.modules | map(attribute="name") | join(", ")) or "none" }}</li>
+<li>Endpoints: {% for e in d.architecture.endpoints %}<code>{{ e.method }} {{ e.path }}</code>{{ ", " if not loop.last }}{% else %}none{% endfor %}</li>
+<li>Tables: {{ (d.architecture.tables | map(attribute="name") | join(", ")) or "none" }}</li>
+</ul>
+{% else %}
+<p>No architecture summary was produced for this run.</p>
+{% endif %}
+</section>
+
+<section>
+<h2>Changed files</h2>
+{% if d.changed %}
+<table>
+<thead><tr><th>File</th><th>Change</th><th>Lines</th></tr></thead>
+<tbody>
+{% for f in d.changed %}
+<tr><td>{{ f.path }}</td><td>{{ f.status }}</td><td>+{{ f.added }} -{{ f.removed }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p>No files changed.</p>
+{% endif %}
+</section>
+
+<section>
+<h2>Parked tasks</h2>
+{% if parked %}
+<ul>{% for id, title, reason in parked %}<li>{{ id }} {{ title }}: {{ reason }}</li>{% endfor %}</ul>
+{% else %}
+<p>None.</p>
+{% endif %}
+</section>
+
+<section>
+<h2>Metrics</h2>
+<ul>
+<li>Calls: {{ metrics.calls }} (cache hits: {{ metrics.cache_hits }}, errors: {{ metrics.errors }})</li>
+<li>Tokens: {{ metrics.tokens }}</li>
+<li>Cost: {{ metrics.cost }}</li>
+<li>Time: {{ metrics.time }}</li>
+<li>Retries: {{ metrics.retries }}</li>
+<li>Agents run: {{ metrics.run }}</li>
+<li>Agents skipped: {{ metrics.skipped }}</li>
+</ul>
+</section>
+
+<section>
+<h2>Sensitive data</h2>
+<p class="muted">Counts per kind masked before reaching the model. Values are never stored or shown.</p>
+<ul>
+<li>In your request: {{ request_masked }}</li>
+<li>In the repository: {{ repo_masked }}</li>
+</ul>
+{% if d.sensitive.repository_findings %}
+<p>Secrets already in the repository (not changed). Move them to environment variables:</p>
+<ul>{% for f in d.sensitive.repository_findings %}<li>{{ f.kind }} in {{ f.path }}{% if f.line %}, line {{ f.line }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+{% if d.sensitive.introduced %}
+<p>Secrets introduced by the factory (push and write-back blocked; the zip holds placeholders):</p>
+<ul>{% for f in d.sensitive.introduced %}<li>{{ f.kind }} in {{ f.path }}{% if f.line %}, line {{ f.line }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+</section>
+
+{% if d.is_new_app %}
+<section>
+<h2>Run and deploy</h2>
+<ul>
+<li>Setup and run instructions: <code>README.md</code></li>
+<li>API documentation: <code>/docs</code> once the app is running</li>
+{% for name in d.deploy_files %}
+<li>Deployment file: <code>{{ name }}</code></li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}
+</main>
+</body>
+</html>
