@@ -15,7 +15,7 @@
 - [x] T05-08 Dispatch with `Send`, concurrency cap, QA criteria task in parallel (AC-M05-04): `tests/workflow/test_dispatch.py` (`test_ac_m05_04_parallel_tasks_overlap_and_qa_runs_alongside`, `test_ac_m05_04_never_more_than_the_cap`)
 - [x] T05-09 Merge queue without bisect; conflicts; regression guard (AC-M05-08): `tests/workflow/test_merge_queue.py` (`test_ac_m05_08_unfixable_regression_discards_the_patch`)
 - [x] T05-10 Fix loop with fingerprint early stop and parking (AC-M05-06): `tests/workflow/test_fix_loop.py` (`test_ac_m05_06_*`)
-- [ ] T05-11 Review node and blocking-issue handling
+- [x] T05-11 Review node and blocking-issue handling: `tests/workflow/test_review.py`
 - [ ] T05-12 Deliver node calling M07; pass rate; run status (AC-M05-01)
 - [ ] T05-13 Budget stop and partial delivery (AC-M05-09)
 - [ ] T05-14 Agent-owned failure handling table (violation, unsafe, unverified, analysis-only)

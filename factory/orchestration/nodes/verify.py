@@ -79,7 +79,7 @@ class VerifyNodes:
             return {**patch, "next": "review"}
         blamed = self._blame(rc, report)
         requeued = [tid for tid, failures in blamed.items()
-                    if requeue(rc, rc.task(tid), failures, carry_patch=False,
+                    if requeue(rc, rc.task(tid), failures, carry_patch=False, park=False,
                                park_reason="integration tests still failing")]
         rc.event("integration_failed", failed=report.failed, requeued=requeued)
         return {**patch, "next": "fix" if requeued else "review"}

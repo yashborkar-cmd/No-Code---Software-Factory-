@@ -76,7 +76,7 @@ class ReviewNodes:
         requeued, labels, errors = [], [], []
         for tid, issues in per_task.items():
             if requeue(rc, rc.task(tid), review_failures(issues), carry_patch=False,
-                       park_reason="blocking review issues remain"):
+                       park=False, park_reason="blocking review issues remain"):
                 requeued.append(tid)
             else:
                 unowned += issues

@@ -58,16 +58,22 @@ def regressions(rc: RunContext, failures: list[TestFailure]) -> list[str]:
 
 
 def requeue(rc: RunContext, task: DevTask, failures: list[TestFailure], *,
-            carry_patch: bool, park_reason: str) -> bool:
-    """Send a blamed task back to the fix loop with the failure context, or park it when
-    the fix loop would stop. True when it was requeued."""
+            carry_patch: bool, park_reason: str, park: bool = True) -> bool:
+    """Send a blamed task back to the fix loop with the failure context. When the fix
+    loop would stop: park it (its patch was discarded) or, with `park=False`, leave its
+    merged code in place and say so on the ticket. True when it was requeued."""
     key = task.ticket_key
     memory = load_memory(rc.ws, task.id)
     attempts = rc.deps.tickets.get(key).attempts
     decision = decide(memory, failures, attempts, rc.max_fixes)
     if decision != FIX:
         save_memory(rc.ws, task.id, memory)
-        rc.ledger.park(rc.plan, task.id, f"{park_reason} ({decision})")
+        if park:
+            rc.ledger.park(rc.plan, task.id, f"{park_reason} ({decision})")
+        else:
+            rc.deps.tickets.comment(key, "orchestrator",
+                                    f"{park_reason}; fix loop stopped ({decision}), "
+                                    "merged code kept")
         return False
     rc.deps.tickets.update(key, attempts=attempts + 1)
     save_memory(rc.ws, task.id, memory.model_copy(update={
