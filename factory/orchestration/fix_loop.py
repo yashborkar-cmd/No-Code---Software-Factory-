@@ -32,6 +32,7 @@ FIX, NO_PROGRESS, EXHAUSTED = "fix", "no_progress", "exhausted"
 class TaskMemory(BaseModel):
     mode: str = "build"                       # build | fix
     carry_patch: bool = False                 # re-apply the task's reverted patch first
+    merged: bool = False                      # its code is in main/ (blamed after merge)
     failures: list[TestFailure] = []          # pending failure context for a fix
     history: list[list[str]] = []             # fingerprint sets of each failed attempt
     previous_summary: str = ""

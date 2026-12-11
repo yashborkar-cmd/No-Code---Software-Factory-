@@ -137,9 +137,22 @@ class TaskRun:
             self.rc.deps.tickets.move(self.key, TicketStatus.in_progress, "a retry starts")
 
     def _park(self, reason: str) -> dict:
+        if self.memory.merged:
+            return self._abandon(reason)
         self.rc.ledger.park(self.rc.plan, self.task.id, reason)
         save_memory(self.rc.ws, self.task.id, self.memory)
         return {"status": "parked", "reason": reason}
+
+    def _abandon(self, reason: str) -> dict:
+        """The task's code is already merged: drop this fix attempt, keep that code."""
+        rc = self.rc
+        self._ledger(L.done)
+        rc.deps.tickets.walk(self.key, TicketStatus.resolved, "fix abandoned")
+        rc.deps.tickets.comment(self.key, "orchestrator",
+                                f"{reason}; merged code kept, failing tests stay open as bugs")
+        self.memory = self.memory.model_copy(update={"mode": "build", "failures": []})
+        save_memory(rc.ws, self.task.id, self.memory)
+        return {"status": "done", "reason": reason}
 
     # ---- the loop ------------------------------------------------------------------
     async def run(self) -> dict:
@@ -158,7 +171,8 @@ class TaskRun:
             if failures is None:
                 self._ledger(L.merge_queue)
                 self.memory = self.memory.model_copy(update={
-                    "mode": "build", "failures": [], "carry_patch": False, "note": ""})
+                    "mode": "build", "failures": [], "carry_patch": False, "note": "",
+                    "merged": False})
                 save_memory(rc.ws, self.task.id, self.memory)
                 return {"status": "merge_queue"}
             decision = decide(self.memory, failures, self.attempts, rc.max_fixes)

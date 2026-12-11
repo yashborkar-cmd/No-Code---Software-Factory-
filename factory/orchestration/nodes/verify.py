@@ -30,7 +30,9 @@ def _resolve_stories(rc: RunContext, report: TestReport) -> None:
     for story in rc.deps.tickets.of_epic(rc.project_id, rc.epic_key, TicketType.story):
         if story.status in (TicketStatus.resolved, TicketStatus.closed):
             continue
-        if all(coverage.get(c) == "pass" for c in story.criteria_ids) and passed(report):
+        ok = (all(coverage.get(c) == "pass" for c in story.criteria_ids)
+              if story.criteria_ids else passed(report))
+        if ok:
             rc.deps.tickets.walk(story.key, TicketStatus.resolved,
                                  "all its criteria tests pass after the final merge")
         else:

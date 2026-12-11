@@ -77,7 +77,8 @@ def requeue(rc: RunContext, task: DevTask, failures: list[TestFailure], *,
         return False
     rc.deps.tickets.update(key, attempts=attempts + 1)
     save_memory(rc.ws, task.id, memory.model_copy(update={
-        "mode": "fix", "failures": failures, "carry_patch": carry_patch, "note": ""}))
+        "mode": "fix", "failures": failures, "carry_patch": carry_patch, "note": "",
+        "merged": not carry_patch}))
     reopen(rc, task, "checks failed after merging; fix with the failure context")
     return True
 

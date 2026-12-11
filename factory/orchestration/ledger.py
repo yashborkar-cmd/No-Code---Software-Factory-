@@ -18,8 +18,9 @@ L = LedgerState
 MOVES: dict[LedgerState, frozenset[LedgerState]] = {
     L.pending: frozenset({L.ready, L.parked}),
     L.ready: frozenset({L.running, L.pending, L.parked}),
-    L.running: frozenset({L.task_check, L.retry_queued, L.parked}),
-    L.task_check: frozenset({L.merge_queue, L.retry_queued, L.parked}),
+    # running/task_check -> done: a fix of already merged code was abandoned (code kept)
+    L.running: frozenset({L.task_check, L.retry_queued, L.parked, L.done}),
+    L.task_check: frozenset({L.merge_queue, L.retry_queued, L.parked, L.done}),
     L.retry_queued: frozenset({L.running, L.parked}),
     L.merge_queue: frozenset({L.done, L.retry_queued, L.parked}),
     L.done: frozenset({L.retry_queued, L.parked}),     # blamed after a later merge

@@ -25,7 +25,7 @@
 - [x] T05-15 Alert service with dedupe, deadlines, defaults: `tests/workflow/test_alerts.py`
 - [x] T05-16 Alert 7 interrupt and resume (AC-M05-10): `tests/workflow/test_alert7.py` (`test_ac_m05_10_*`)
 - [x] T05-17 Alert 4 pause and resume from checkpoint (AC-M05-11): `tests/workflow/test_alert4.py` (`test_ac_m05_11_*`)
-- [ ] T05-18 Alert 10 at delivery (AC-M05-12)
+- [x] T05-18 Alert 10 at delivery (AC-M05-12): `tests/workflow/test_alert10.py` (`test_ac_m05_12_low_pass_rate_raises_alert_10_and_labels_needs_review`)
 
 ## Runtime
 
