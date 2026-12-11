@@ -17,6 +17,7 @@ def register(app: FastAPI) -> None:
         alerts,
         api,
         board,
+        compare,
         delivery,
         epics,
         events,
@@ -25,5 +26,6 @@ def register(app: FastAPI) -> None:
         tickets,
     )
 
-    for module in (home, board, events, epics, alerts, delivery, metrics, tickets, api):
+    for module in (home, board, events, epics, alerts, delivery, metrics, compare, tickets,
+                   api):
         app.include_router(module.router)

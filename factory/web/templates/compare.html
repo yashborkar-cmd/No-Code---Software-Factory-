@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import badge %}
+{% block title %}Strategy comparison{% endblock %}
+{% macro tok(cell) -%}
+{%- if cell.basis == "unknown" or cell.tokens_in is none or cell.tokens_out is none -%}unknown {{ badge("unknown", "grey") }}
+{%- else -%}{{ "{:,}".format(cell.tokens_in + cell.tokens_out) }} {{ badge(cell.basis, "green" if cell.basis == "measured" else "amber", "Provider-reported" if cell.basis == "measured" else "Estimated by the factory") }}{%- endif -%}
+{%- endmacro %}
+{% block content %}
+<h1>Strategy comparison</h1>
+{% if c.files|length > 1 %}<p class="small">Results file:
+  {% for f in c.files %}<a href="/compare?file={{ f }}"{% if f == c.selected %} style="font-weight:700"{% endif %}>{{ f }}</a> {% endfor %}</p>{% endif %}
+{% if c.error %}<section class="panel"><div class="error">{{ c.error }}</div></section>
+{% elif not c.selected %}
+<section class="panel"><p>No benchmark results yet. Run <code>python -m benchmarks.run</code> to write <code>data/benchmarks/&lt;timestamp&gt;.json</code>.</p></section>
+{% else %}
+<p class="muted small">{{ c.selected }}{% for k, v in c.meta.items() %} &middot; {{ k }}: {{ v }}{% endfor %}</p>
+
+{% if c.mixed_bases %}
+<div class="warning" role="note" id="mixed-note"><strong>Not comparable.</strong> This file mixes measured (provider-reported)
+  and estimated or unknown token figures. They are shown separately and are never added or ranked together.</div>
+{% elif c.comparable %}<p class="small muted">All token figures here are on the same basis, so strategies can be ranked. The lowest total is marked.</p>{% endif %}
+
+<section class="panel" id="summary"><h2>Totals per strategy</h2>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Strategy</th><th>Tasks</th><th>Calls</th><th>Tokens (by basis)</th><th>Cost</th><th>Time</th><th>Retries</th><th>Pass rate</th></tr></thead><tbody>
+  {% for s in c.summaries %}<tr data-strategy="{{ s.strategy }}"{% if s.best %} class="best"{% endif %}>
+    <td>{{ s.strategy|label }}{% if s.best %} {{ badge("lowest tokens", "green") }}{% endif %}</td><td>{{ s.tasks }}</td><td>{{ s.calls|number }}</td>
+    <td>{% for basis, b in s.tokens.items() %}<div>{% if b.unknown %}unknown{% else %}{{ "{:,}".format(b["in"] + b["out"]) }}{% endif %}
+      {{ badge(basis, "green" if basis == "measured" else "amber" if basis == "estimated" else "grey") }} <span class="muted small">{{ b.tasks }} task(s)</span></div>{% endfor %}</td>
+    <td>{{ s.cost|cost }}</td><td>{{ s.wall_s|duration }}</td><td>{{ s.retries|number }}</td><td>{{ s.pass_rate|percent }}</td></tr>
+  {% endfor %}</tbody></table></div>
+</section>
+
+<section class="panel" id="tasks"><h2>Per task</h2>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Task</th>{% for s in c.summaries %}<th>{{ s.strategy|label }}</th>{% endfor %}</tr></thead><tbody>
+  {% for task in c.tasks %}<tr><td>{{ task }}</td>
+    {% for s in c.summaries %}{% set cell = c.cells.get((task, s.strategy)) %}<td>
+      {% if cell %}<div>Calls {{ cell.calls|number }}</div><div>Tokens {{ tok(cell) }}</div><div>Cost {{ cell.cost|cost }}</div>
+      <div>Time {{ cell.wall_s|duration }}</div><div>Pass rate {{ cell.pass_rate|percent }}</div><div class="muted small">{{ cell.status }}{% if cell.agents_skipped %} &middot; skipped {{ cell.agents_skipped|join(", ") }}{% endif %}</div>
+      {% else %}<span class="muted">not run</span>{% endif %}</td>{% endfor %}</tr>
+  {% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}
