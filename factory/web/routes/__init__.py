@@ -1,0 +1,19 @@
+"""Route modules. `register` mounts them on the app; each router carries the auth
+dependency, so adding real auth touches `factory/web/auth.py` only."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, FastAPI
+
+from factory.web.auth import current_user
+
+
+def guarded() -> APIRouter:
+    return APIRouter(dependencies=[Depends(current_user)])
+
+
+def register(app: FastAPI) -> None:
+    from factory.web.routes import api, home
+
+    for module in (home, api):
+        app.include_router(module.router)

@@ -2,8 +2,8 @@
 
 ## Base
 
-- [ ] T06-01 App factory, base layout, CSS variables (light/dark), component macros
-- [ ] T06-02 Auth hook `current_user()` with `AUTH_MODE`
+- [x] T06-01 App factory, base layout, CSS variables (light/dark), component macros — proof: tests/unit/m06/test_base.py (app, css, layout, components, lifespan)
+- [x] T06-02 Auth hook `current_user()` with `AUTH_MODE` — proof: test_auth_mode_none_gives_demo_user, test_auth_mode_potato_is_a_clear_error, test_all_routes_guarded
 
 ## Pages
 
