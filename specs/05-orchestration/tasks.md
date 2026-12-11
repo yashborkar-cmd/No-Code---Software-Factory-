@@ -29,7 +29,7 @@
 
 ## Runtime
 
-- [ ] T05-19 Strategies: sequential, adaptive, parallel (AC-M05-14)
+- [x] T05-19 Strategies: sequential, adaptive, parallel (AC-M05-14): `tests/workflow/test_strategies.py` (`test_ac_m05_14_same_task_same_validation_for_every_strategy`)
 - [ ] T05-20 Worker process with job claim, resume after restart (AC-M05-13)
 
 ## Flagged extras
