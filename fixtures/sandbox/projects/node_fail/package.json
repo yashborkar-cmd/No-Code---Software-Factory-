@@ -1,0 +1,9 @@
+{
+  "name": "leave-node-sample-fail",
+  "version": "1.0.0",
+  "private": true,
+  "main": "leave.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}

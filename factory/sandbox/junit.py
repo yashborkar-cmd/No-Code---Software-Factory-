@@ -77,6 +77,8 @@ def _short_name(test_id: str) -> str:
 
 def _relative(path: str) -> str:
     path = path.replace("\\", "/")
+    while path.startswith("./"):
+        path = path[2:]
     for root in CONTAINER_ROOTS:
         if path.startswith(root):
             return path[len(root):]
