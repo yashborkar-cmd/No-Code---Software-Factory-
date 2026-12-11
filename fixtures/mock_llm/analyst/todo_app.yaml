@@ -1,0 +1,21 @@
+# New-app flow: requirements for the to-do app ("Build a to-do app ...").
+match: "Build a to-do app"
+response: |
+  ```json
+  {"problem": "Keep a list of to-dos.",
+   "functional": [{"id": "FR-1", "text": "Create and list to-dos"},
+                  {"id": "FR-2", "text": "Delete a to-do"}],
+   "non_functional": [{"id": "NFR-1", "text": "Responses under 500 ms"}],
+   "stories": [{"id": "US-1", "as_a": "user", "i_want": "to add to-dos",
+                "so_that": "I remember tasks", "criteria_ids": ["AC-1", "AC-2"]},
+               {"id": "US-2", "as_a": "user", "i_want": "to delete to-dos",
+                "so_that": "the list stays short", "criteria_ids": ["AC-3"]}],
+   "criteria": [{"id": "AC-1", "story_id": "US-1", "given": "no to-dos",
+                 "when": "I POST /todos with a title", "then": "I get 201 and the to-do"},
+                {"id": "AC-2", "story_id": "US-1", "given": "two to-dos",
+                 "when": "I GET /todos", "then": "I get both"},
+                {"id": "AC-3", "story_id": "US-2", "given": "a to-do",
+                 "when": "I DELETE /todos/{id}", "then": "I get 204"}],
+   "assumptions": ["No login is needed."],
+   "questions": []}
+  ```

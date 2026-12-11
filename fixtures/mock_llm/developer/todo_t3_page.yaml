@@ -1,0 +1,49 @@
+# New-app flow, task T3: the web page (needs only the API contract).
+match: "TASK T3 [frontend]: Web page"
+response: |
+  ### FILE: static/index.html
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>To-dos</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; }
+      li button { margin-left: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>To-dos</h1>
+    <form id="add"><input id="title" required maxlength="200"> <button>Add</button></form>
+    <ul id="list"></ul>
+    <p><a href="/docs">API documentation</a></p>
+    <script>
+      async function load() {
+        const list = document.getElementById("list");
+        list.replaceChildren();
+        for (const todo of await (await fetch("/todos")).json()) {
+          const item = document.createElement("li");
+          item.textContent = todo.title;
+          const remove = document.createElement("button");
+          remove.textContent = "Delete";
+          remove.onclick = async () => { await fetch(`/todos/${todo.id}`, {method: "DELETE"}); load(); };
+          item.append(remove);
+          list.append(item);
+        }
+      }
+      document.getElementById("add").onsubmit = async (event) => {
+        event.preventDefault();
+        const title = document.getElementById("title");
+        await fetch("/todos", {method: "POST", headers: {"Content-Type": "application/json"},
+                               body: JSON.stringify({title: title.value})});
+        title.value = "";
+        load();
+      };
+      load();
+    </script>
+  </body>
+  </html>
+  ### END
+  ### HANDOFF
+  - static/index.html lists, adds and deletes to-dos through the API

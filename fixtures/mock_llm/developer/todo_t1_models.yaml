@@ -1,0 +1,35 @@
+# New-app flow, task T1: the todos table and the request/response models.
+match: "TASK T1 [migration]: Models and migrations"
+response: |
+  ### EDIT: app/db.py
+  <<<<<<< SEARCH
+      # "CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
+  =======
+      "CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY, title TEXT NOT NULL, "
+      "done INTEGER NOT NULL DEFAULT 0)",
+  >>>>>>> REPLACE
+  ### END
+  ### FILE: app/models.py
+  """Pydantic models for requests and responses."""
+
+  from __future__ import annotations
+
+  from pydantic import BaseModel, Field
+
+
+  class Health(BaseModel):
+      status: str
+
+
+  class TodoIn(BaseModel):
+      title: str = Field(min_length=1, max_length=200)
+
+
+  class Todo(BaseModel):
+      id: int
+      title: str
+      done: bool
+  ### END
+  ### HANDOFF
+  - table todos(id, title, done) in app/db.py SCHEMA
+  - models TodoIn(title) and Todo(id, title, done) in app/models.py

@@ -1,0 +1,33 @@
+# Feature flow, task T1: the CSV export route (declared before /leaves/{leave_id}).
+match: "TASK T1 [backend]: Module leaves"
+response: |
+  ### EDIT: app/routers/leaves.py
+  <<<<<<< SEARCH
+  from fastapi import APIRouter, HTTPException
+  =======
+  import csv
+  import io
+
+  from fastapi import APIRouter, HTTPException
+  from fastapi.responses import PlainTextResponse
+  >>>>>>> REPLACE
+  <<<<<<< SEARCH
+  @router.get("/leaves/{leave_id}")
+  =======
+  @router.get("/leaves/export", response_class=PlainTextResponse)
+  def export_leaves() -> PlainTextResponse:
+      buffer = io.StringIO()
+      writer = csv.writer(buffer, lineterminator="\n")
+      writer.writerow(["id", "employee_id", "start", "end", "status"])
+      for leave in _requests.values():
+          writer.writerow([leave["id"], leave["employee_id"], leave["start"], leave["end"],
+                           leave["status"]])
+      return PlainTextResponse(buffer.getvalue(), media_type="text/csv")
+
+
+  @router.get("/leaves/{leave_id}")
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - GET /leaves/export returns text/csv (header + one row per request)
+  - declared before /leaves/{leave_id} so "export" is not read as an id

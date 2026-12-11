@@ -1,0 +1,12 @@
+# Bug-fix flow in fix mode: a failing regression test about the negative balance.
+match: "test_balance_never_negative"
+response: |
+  ### EDIT: app/services.py
+  <<<<<<< SEARCH
+      return allowance - used
+  =======
+      return max(allowance - used, 0)
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - clamp the balance at 0 in calculate_balance

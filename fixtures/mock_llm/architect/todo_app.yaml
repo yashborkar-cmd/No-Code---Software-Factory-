@@ -1,0 +1,29 @@
+# New-app flow: architecture for the to-do app (matched on its requirements digest).
+match: "Problem: Keep a list of to-dos."
+response: |
+  ```json
+  {"stack": "FastAPI + SQLite + pytest",
+   "modules": [{"name": "models", "files": ["app/db.py", "app/models.py"], "depends_on": []},
+               {"name": "todos", "files": ["app/routers/todos.py", "app/main.py"],
+                "depends_on": ["models"]},
+               {"name": "ui", "files": ["static/index.html"], "depends_on": ["todos"]}],
+   "tables": [{"name": "todos", "primary_key": ["id"],
+               "columns": [{"name": "id", "type": "INTEGER", "nullable": false},
+                           {"name": "title", "type": "TEXT", "nullable": false},
+                           {"name": "done", "type": "INTEGER", "nullable": false}]}],
+   "endpoints": [
+     {"method": "GET", "path": "/todos", "request_schema": null,
+      "response_schema": {"type": "array"}, "status_codes": [200], "criteria_ids": ["AC-2"]},
+     {"method": "POST", "path": "/todos",
+      "request_schema": {"type": "object", "properties": {"title": {"type": "string"}},
+                         "required": ["title"]},
+      "response_schema": {"type": "object"}, "status_codes": [201, 422],
+      "criteria_ids": ["AC-1"]},
+     {"method": "GET", "path": "/todos/{todo_id}", "request_schema": null,
+      "response_schema": {"type": "object"}, "status_codes": [200, 404], "criteria_ids": []},
+     {"method": "DELETE", "path": "/todos/{todo_id}", "request_schema": null,
+      "response_schema": null, "status_codes": [204, 404], "criteria_ids": ["AC-3"]}],
+   "file_layout": ["app/main.py", "app/db.py", "app/models.py", "app/routers/todos.py",
+                   "static/index.html", "tests/test_todos.py"],
+   "security_notes": ["Titles are stored as text and rendered with textContent."]}
+  ```

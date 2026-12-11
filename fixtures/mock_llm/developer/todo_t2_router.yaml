@@ -1,0 +1,67 @@
+# New-app flow, task T2: the todos router, registered in app/main.py.
+match: "TASK T2 [backend]: Module todos"
+response: |
+  ### FILE: app/routers/todos.py
+  """To-do endpoints."""
+
+  from __future__ import annotations
+
+  import sqlite3
+
+  from fastapi import APIRouter, Depends, HTTPException, Response
+
+  from app.db import get_db
+  from app.models import Todo, TodoIn
+
+  router = APIRouter(tags=["todos"])
+
+
+  def _todo(row: sqlite3.Row) -> Todo:
+      return Todo(id=row["id"], title=row["title"], done=bool(row["done"]))
+
+
+  @router.get("/todos", response_model=list[Todo])
+  def list_todos(db: sqlite3.Connection = Depends(get_db)) -> list[Todo]:
+      rows = db.execute("SELECT id, title, done FROM todos ORDER BY id").fetchall()
+      return [_todo(row) for row in rows]
+
+
+  @router.post("/todos", response_model=Todo, status_code=201)
+  def create_todo(todo: TodoIn, db: sqlite3.Connection = Depends(get_db)) -> Todo:
+      with db:
+          cursor = db.execute("INSERT INTO todos (title, done) VALUES (?, 0)", (todo.title,))
+      return Todo(id=cursor.lastrowid, title=todo.title, done=False)
+
+
+  @router.get("/todos/{todo_id}", response_model=Todo)
+  def get_todo(todo_id: int, db: sqlite3.Connection = Depends(get_db)) -> Todo:
+      row = db.execute("SELECT id, title, done FROM todos WHERE id = ?", (todo_id,)).fetchone()
+      if row is None:
+          raise HTTPException(status_code=404, detail="to-do not found")
+      return _todo(row)
+
+
+  @router.delete("/todos/{todo_id}", status_code=204)
+  def delete_todo(todo_id: int, db: sqlite3.Connection = Depends(get_db)) -> Response:
+      with db:
+          cursor = db.execute("DELETE FROM todos WHERE id = ?", (todo_id,))
+      if cursor.rowcount == 0:
+          raise HTTPException(status_code=404, detail="to-do not found")
+      return Response(status_code=204)
+  ### END
+  ### EDIT: app/main.py
+  <<<<<<< SEARCH
+  from app.routers import health
+  =======
+  from app.routers import health, todos
+  >>>>>>> REPLACE
+  <<<<<<< SEARCH
+  app.include_router(health.router)
+  =======
+  app.include_router(health.router)
+  app.include_router(todos.router)
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - GET/POST /todos, GET/DELETE /todos/{todo_id} in app/routers/todos.py
+  - router registered in app/main.py; 404 for unknown ids, 422 for an empty title

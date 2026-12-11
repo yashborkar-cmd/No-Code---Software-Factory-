@@ -180,7 +180,8 @@ def _drafts(arch: ArchitectureSpec, route: Route) -> list[_Draft]:
             after_models=True))
     contract = [endpoint_key(e) for e in arch.endpoints]
     for module in ui_modules:
-        drafts.append(_Draft(title=f"UI {module.name}", kind="frontend",
+        title = "Web page" if module.name.lower() in _UI_NAMES else f"Web page {module.name}"
+        drafts.append(_Draft(title=title, kind="frontend",
                              files=list(module.files), interfaces=contract))
     if route == Route.new_app and not ui_modules:
         drafts.append(_Draft(title="Web page", kind="frontend", files=[UI_FILE],

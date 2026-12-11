@@ -1,0 +1,13 @@
+# Bug-fix flow (fixtures/repos/python_fastapi): "The leave balance goes negative ...".
+# Build mode on the single fix task.
+match: "TASK T1 [fix]: Fix: The leave balance goes negative"
+response: |
+  ### EDIT: app/services.py
+  <<<<<<< SEARCH
+      return allowance - used
+  =======
+      return max(allowance - used, 0)
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - calculate_balance never returns less than 0
