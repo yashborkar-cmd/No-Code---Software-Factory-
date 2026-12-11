@@ -22,7 +22,7 @@
 
 ## Alerts
 
-- [ ] T05-15 Alert service with dedupe, deadlines, defaults
+- [x] T05-15 Alert service with dedupe, deadlines, defaults: `tests/workflow/test_alerts.py`
 - [ ] T05-16 Alert 7 interrupt and resume (AC-M05-10)
 - [ ] T05-17 Alert 4 pause and resume from checkpoint (AC-M05-11)
 - [ ] T05-18 Alert 10 at delivery (AC-M05-12)
