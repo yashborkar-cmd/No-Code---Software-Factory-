@@ -29,4 +29,4 @@
 
 ## Done when
 
-- [ ] All AC-M04 tests pass; `specs/README.md` status updated
+- [x] All AC-M04 tests pass; `specs/README.md` status updated. 172 M04 tests pass (`pytest tests/unit/m04`), 1082 passed and 35 skipped in the whole suite (`pytest`, Docker 29.10 available; skips are other modules' host-dependent tests), `ruff check factory tests` clean. Every AC-M04-01 to AC-M04-13 has at least one `test_ac_m04_NN_*` test. All tests run on the mock provider; no real LLM was called. Not yet exercised: the orchestrator wiring (M05), and Jest criteria tests are checked for names only (no Node run)
