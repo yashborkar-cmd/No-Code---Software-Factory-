@@ -59,7 +59,7 @@ markers = [
     "docker: needs a running Docker daemon (skipped when unavailable)",
     "network: needs network access (never run in CI by default)",
 ]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --import-mode=importlib"
 
 [tool.ruff]
 line-length = 100

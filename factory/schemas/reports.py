@@ -1,0 +1,45 @@
+"""Test and review reports."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from factory.schemas.common import StrictModel, ValidationLevel
+
+
+class TestFailure(StrictModel):
+    __test__ = False  # not a pytest test class
+
+    test_id: str
+    file: str | None
+    line: int | None
+    message: str
+    trace_tail: str
+    fingerprint: str
+
+
+class TestReport(StrictModel):
+    __test__ = False  # not a pytest test class
+
+    passed: int
+    failed: int
+    errors: int
+    skipped: int
+    duration_s: float
+    failures: list[TestFailure]
+    level_reached: ValidationLevel
+    criteria_coverage: dict[str, Literal["pass", "fail", "untested"]]
+    isolation: Literal["docker", "subprocess"]
+
+
+class ReviewIssue(StrictModel):
+    severity: Literal["blocking", "major", "minor"]
+    category: str
+    file: str
+    line: int | None
+    message: str
+    source: Literal["static", "llm"]
+
+
+class ReviewReport(StrictModel):
+    issues: list[ReviewIssue]

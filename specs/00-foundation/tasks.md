@@ -19,7 +19,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Contracts
 
-- [ ] T00-10 All schema files with exact fields; JSON round-trip tests (AC-M00-02)
+- [x] T00-10 All schema files with exact fields; JSON round-trip tests (AC-M00-02). Proved by `tests/unit/m00/test_schemas.py` (`test_ac_m00_02_*`: exact field names, enum values, JSON round trip, extra fields forbidden). Decisions: all timestamps are `AwareDatetime` (naive rejected); `ProjectSource` requires `url` for github and `path` for local; `Project.key`, ticket keys and `FileBlock`/`EditBlock` paths are validated; `TestReport`/`TestFailure` set `__test__ = False`; pytest now uses `--import-mode=importlib` so test files with the same name in different module folders do not clash. `security.py` follows in T00-20
 - [ ] T00-11 `interfaces.py`: Protocols, `PreviewHandle`, `AgentContext`
 
 ## Storage

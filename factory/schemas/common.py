@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
@@ -79,3 +80,8 @@ class ValidationLevel(StrEnum):
     contract = "contract"
     acceptance = "acceptance"
     preview = "preview"
+
+
+def utcnow() -> datetime:
+    """Timezone-aware current UTC time (all timestamps use this)."""
+    return datetime.now(UTC)
