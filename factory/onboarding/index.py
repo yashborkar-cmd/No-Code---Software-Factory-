@@ -208,7 +208,8 @@ def _frames(traceback: str) -> list[tuple[str, int]]:
     found: list[tuple[int, str, int]] = []
     for pattern in _FRAMES:
         for m in pattern.finditer(traceback):
-            found.append((m.start(), m.group("file").replace("\\", "/"), int(m.group("line"))))
+            file = re.sub(r"/+", "/", m.group("file").replace("\\", "/"))
+            found.append((m.start(), file, int(m.group("line"))))
     return [(f, n) for _, f, n in sorted(found)]
 
 
