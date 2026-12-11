@@ -4,7 +4,7 @@
 
 - [ ] T05-01 `Deps` container and fakes (`FakeSandbox`, fixture-backed agents)
 - [ ] T05-02 Ticket service with templates and transition rules (AC-M05-05)
-- [ ] T05-03 Ledger with atomic claim
+- [x] T05-03 Ledger with atomic claim: `tests/workflow/test_ledger.py`
 - [ ] T05-04 Workspaces: run and task copies, patch sets, snapshots
 
 ## Graph

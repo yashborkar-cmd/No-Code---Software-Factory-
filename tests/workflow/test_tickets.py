@@ -113,7 +113,8 @@ def test_templates_and_idempotent_creation(svc):
     # Nodes may run again after a restart: the same template gives the same ticket.
     assert svc.create_task("p1", epic.key, _task(depends_on=["T0"])).key == task.key
     assert svc.create_story("p1", epic.key, req.stories[0], req.criteria).key == story.key
-    assert len(svc.of_epic("p1", epic.key)) == 1 + len(designs) + 1 + 1   # story, designs, task, bug
+    # story, designs, task, bug (the epic itself has no epic key)
+    assert len(svc.of_epic("p1", epic.key)) == 1 + len(designs) + 1 + 1
 
 
 def test_claim_is_atomic(svc):
