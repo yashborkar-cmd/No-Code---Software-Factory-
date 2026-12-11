@@ -34,7 +34,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Seed
 
-- [ ] T00-19 `scripts/seed_demo.py` (AC-M00-11)
+- [x] T00-19 `scripts/seed_demo.py` (AC-M00-11). Proved by `tests/unit/m00/test_seed_demo.py` (`test_ac_m00_11_*`, including running the script twice and with `--reset`); `python scripts/seed_demo.py` run by hand. Decisions: fixed ids `demo-leave` and `demo-run-1`; the run is `waiting_human` because of the open alert 7; re-running skips unless `--reset`
 
 ## Sensitive-data guard
 
