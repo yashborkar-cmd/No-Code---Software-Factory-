@@ -12,31 +12,30 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from typing import Any
 
+from factory.core.policy import RedactionPolicy
+from factory.core.redaction import redact
+
 STANDARD_FIELDS = ("run_id", "ticket_key", "agent")
-PLACEHOLDER = "[REDACTED]"
-
-
-def _default_secret_values() -> list[str]:
-    from factory.core.settings import get_settings
-
-    try:
-        return get_settings().secret_values()
-    except Exception:
-        return []
+WITHHELD = "[log text withheld: redaction failed]"
 
 
 class RedactingFilter(logging.Filter):
-    """Removes secret values from a record's message, exception text and fields."""
+    """Runs `factory.core.redaction.redact` on a record's message, exception text and
+    fields, so logs get the same patterns as prompts (plus the secret-setting values).
+    If redaction itself fails, the text is withheld (fail closed)."""
 
-    def __init__(self, secret_values: Callable[[], Iterable[str]] | None = None) -> None:
+    def __init__(self, secret_values: Callable[[], Iterable[str]] | None = None,
+                 policy: RedactionPolicy | None = None) -> None:
         super().__init__()
-        self._secret_values = secret_values or _default_secret_values
+        self._secret_values = secret_values
+        self._policy = policy
 
     def redact_text(self, text: str) -> str:
-        for value in self._secret_values():
-            if value:
-                text = text.replace(value, PLACEHOLDER)
-        return text
+        try:
+            values = None if self._secret_values is None else list(self._secret_values())
+            return redact(text, "log", policy=self._policy, secret_values=values).text
+        except Exception:
+            return WITHHELD
 
     def _clean(self, value: Any) -> Any:
         if isinstance(value, str):

@@ -68,3 +68,48 @@ def test_setup_logging_is_idempotent() -> None:
     ours = [h for h in root.handlers if getattr(h, "_factory_handler", False)]
     assert len(ours) == 1
     assert any(isinstance(f, RedactingFilter) for f in ours[0].filters)
+
+
+def test_ac_m00_04_filter_uses_redactor_patterns(capture) -> None:
+    logger, stream = capture
+    token = "ghp_FAKE0123456789abcdefghijklmnopqrstuv"
+    logger.warning("clone failed with token %s", token)
+    logger.info('config: smtp_password = "Sunset-Lake-2026"')
+    out = stream.getvalue()
+    assert token not in out and "Sunset-Lake-2026" not in out
+    assert "[REDACTED:api_key_1]" in out
+    assert "[REDACTED:password_1]" in out
+
+
+def test_ac_m00_04_settings_key_redacted_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    from factory.core import settings as settings_module
+
+    monkeypatch.setenv("LLM_API_KEY", "plain-looking-value-42")
+    settings_module.get_settings.cache_clear()
+    try:
+        stream = io.StringIO()
+        handler = logging.StreamHandler(stream)
+        handler.addFilter(RedactingFilter())
+        handler.setFormatter(KeyValueFormatter())
+        logger = logging.getLogger("test.m00.logging.default")
+        logger.handlers = [handler]
+        logger.propagate = False
+        logger.error("provider said: bad key plain-looking-value-42")
+        assert "plain-looking-value-42" not in stream.getvalue()
+    finally:
+        settings_module.get_settings.cache_clear()
+
+
+def test_ac_m00_04_redactor_failure_withholds_text(capture,
+                                                   monkeypatch: pytest.MonkeyPatch) -> None:
+    from factory.core import logging as factory_logging
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(factory_logging, "redact", broken)
+    logger, stream = capture
+    logger.info("secret %s", FAKE_KEY)
+    out = stream.getvalue()
+    assert FAKE_KEY not in out
+    assert "withheld" in out
