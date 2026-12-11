@@ -37,4 +37,4 @@
 
 ## Done when
 
-- [ ] All AC-M01 tests pass; `specs/README.md` status updated
+- [x] All AC-M01 tests pass; `specs/README.md` status updated. 220 M01 tests and 570 in total pass (`pytest`, 0 skipped) on Windows with Python 3.14; `ruff check factory tests scripts` clean. Every AC-M01-01 to AC-M01-16 has at least one `test_ac_m01_NN_*` test. All tests use the mock provider or the 127.0.0.1 stub server; no network calls. No contract change was needed. Not run on Linux yet
