@@ -11,7 +11,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 ## Core
 
 - [x] T00-04 `errors.py` with the full hierarchy. Proved by `tests/unit/m00/test_errors.py`
-- [ ] T00-05 `settings.py` with secrets as `SecretStr` (AC-M00-04)
+- [x] T00-05 `settings.py` with secrets as `SecretStr` (AC-M00-04). Proved by `tests/unit/m00/test_settings.py` (`test_ac_m00_04_*`). Decisions: `FACTORY_ALLOWED_ROOTS` is kept as a string and parsed by the `allowed_roots` property; added `FACTORY_CONFIG_DIR` (default `./config`) so tests and services can point at another config folder; `SLACK_WEBHOOK_URL`, `ALERT_EMAIL_SMTP_PASSWORD` and `DATABASE_URL_READONLY` are also `SecretStr`; `secret_values()` feeds the redactor
 - [ ] T00-06 `logging.py` with redacting filter (AC-M00-04)
 - [ ] T00-07 `policy.py`: model, loader, hot reload, last-known-good (AC-M00-03)
 - [ ] T00-08 `paths.py`: `safe_join`, `is_allowed_source`, workspace helpers (AC-M00-05)
