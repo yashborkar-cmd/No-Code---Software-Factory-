@@ -33,6 +33,9 @@ class TestReport(StrictModel):
     # Network the dependency install step had: "proxy" (allowlist), "open" (no proxy;
     # install scripts disabled), "none"; None when no install ran (M02 contract request).
     install_network: Literal["none", "proxy", "open"] | None = None
+    # Ids of the passing test cases (M03 contract request); empty when the runner did not
+    # report them, so old reports still validate.
+    passed_ids: list[str] = []
 
 
 class ReviewIssue(StrictModel):
