@@ -9,7 +9,7 @@
 
 - [x] T06-03 Projects home and Add project form (AC-M06-02, AC-M06-03) — proof: tests/unit/m06/test_home.py (test_ac_m06_02_*, test_ac_m06_03_*)
 - [x] T06-04 Board with columns, cards, markers, epic header, Needs you lane (AC-M06-01, AC-M06-10) — proof: tests/unit/m06/test_board.py (columns, cards, markers, epic header, Needs you, test_ac_m06_10_layout_is_responsive; browser check at the end)
-- [ ] T06-05 Ticket detail with history and usage
+- [x] T06-05 Ticket detail with history and usage — proof: tests/unit/m06/test_ticket.py
 - [ ] T06-06 Create epic form (AC-M06-02)
 - [ ] T06-06a Sensitive-data warning on Create epic and alert answers, `/scan` endpoint, redacted storage, "secrets masked" badge (AC-M06-11)
 - [ ] T06-07 Alert page and answer flow (AC-M06-06)

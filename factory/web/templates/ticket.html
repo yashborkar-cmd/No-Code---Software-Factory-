@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import badge, source_badge, table %}
+{% block title %}{{ t.key }} {{ t.title }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/projects/{{ t.project_id }}{% if t.epic_key %}?epic={{ t.epic_key }}{% endif %}">&larr; Board</a>
+  {% if t.epic_key %}&middot; epic <a href="/tickets/{{ t.epic_key }}">{{ t.epic_key }}</a>{% endif %}</p>
+<div class="row">
+  <h1>{{ t.key }} {{ t.title }}</h1>
+  {{ badge(t.type|label, type_class(t.type)) }} {{ badge(t.status|label, "grey") }}
+  {% for m in t.markers %}{{ badge(m|label, "marker-" ~ m.value) }}{% endfor %}
+</div>
+
+<section class="panel">
+  <h2>Description</h2>
+  <p>{{ t.description or "No description." }}</p>
+  <h3>Acceptance criteria</h3>
+  <p>{% for c in t.criteria_ids %}{{ badge(c, "grey") }} {% else %}<span class="muted">None linked.</span>{% endfor %}</p>
+</section>
+
+<div class="tiles">
+  <div class="tile"><div class="tile-title">Ledger state</div><div class="tile-value">{{ t.ledger_state|label if t.ledger_state else "n/a" }}</div></div>
+  <div class="tile"><div class="tile-title">Assignee</div><div class="tile-value">{{ t.assignee }}</div></div>
+  <div class="tile"><div class="tile-title">Attempts</div><div class="tile-value">{{ t.attempts }}</div></div>
+  <div class="tile"><div class="tile-title">Priority</div><div class="tile-value">{{ t.priority }}</div></div>
+  <div class="tile"><div class="tile-title">Tokens</div><div class="tile-value">{{ v.summary.tokens_display }}</div>
+    <div class="tile-note">{{ source_badge(v.summary.source_label) }}</div></div>
+  <div class="tile"><div class="tile-title">Cost</div><div class="tile-value">{{ v.summary.cost|cost }}</div></div>
+</div>
+
+<section class="panel">
+  <h2>Links</h2>
+  <ul>{% for l in v.links %}<li>{{ l.relation }} <a href="/tickets/{{ l.key }}">{{ l.key }}</a> {{ l.title }}</li>
+  {% else %}<li class="muted">No links.</li>{% endfor %}</ul>
+</section>
+
+<section class="panel" id="handoff">
+  <h2>Handoff notes</h2>
+  {% for c in v.handoff %}<p><strong>{{ c.author }}</strong> <span class="muted small">{{ c.created_at|ago }}</span><br>{{ c.body }}</p>
+  {% else %}<p class="muted">None.</p>{% endfor %}
+</section>
+
+<section class="panel" id="failures">
+  <h2>Failures</h2>
+  {% for c in v.failures %}<p><strong>{{ c.author }}</strong> <span class="muted small">{{ c.created_at|ago }}</span><br>{{ c.body }}</p>
+  {% else %}<p class="muted">None.</p>{% endfor %}
+</section>
+
+<section class="panel" id="comments">
+  <h2>Comments</h2>
+  {% for c in v.comments %}<p><strong>{{ c.author }}</strong> <span class="muted small">{{ c.created_at|ago }}</span><br>{{ c.body }}</p>
+  {% else %}<p class="muted">None.</p>{% endfor %}
+</section>
+
+<section class="panel" id="history">
+  <h2>History</h2>
+  {% set rows = [] %}
+  {% for e, text in v.history %}{% set _ = rows.append((e.created_at|ago, e.kind, text, e.actor)) %}{% endfor %}
+  {{ table(["When", "Event", "Detail", "By"], rows) }}
+</section>
+
+<section class="panel" id="usage">
+  <h2>Usage</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Agent</th><th>Model</th><th>Attempt</th><th>Tokens in</th><th>Tokens out</th><th>Source</th><th>Cost</th><th>Latency</th><th>Cache</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for u in v.usage %}<tr><td>{{ u.agent.value }}</td><td>{{ u.model }}</td><td>{{ u.attempt }}</td>
+      <td>{{ u.input_tokens|tokens }}</td><td>{{ u.output_tokens|tokens }}</td>
+      <td>{{ source_badge(u.token_source.value) }}</td><td>{{ u.cost_usd|cost }}</td>
+      <td>{{ u.latency_ms }} ms</td><td>{{ "hit" if u.cache_hit else "miss" }}</td><td>{{ u.status }}</td></tr>
+    {% else %}<tr><td colspan="10" class="muted">No calls recorded.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}
