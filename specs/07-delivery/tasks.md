@@ -13,7 +13,7 @@
 
 - [x] T07-05 GitHub branch push and PR (`features.github_pr`) (AC-M07-04). Proved by `tests/unit/m07/test_github.py::test_ac_m07_04_branch_pushed_and_pr_opened_with_the_expected_request`, `::test_ac_m07_04_pr_is_a_draft_when_the_delivery_has_a_label`, `::test_ac_m07_04_token_never_appears_in_logs_events_or_files` (local bare repository, mocked API)
 - [x] T07-06 Local write-back with git branch or backups (`features.local_writeback`) (AC-M07-05). Proved by `tests/unit/m07/test_writeback.py::test_ac_m07_05_git_folder_gets_a_new_branch_with_one_commit`, `::test_ac_m07_05_uncommitted_changes_refuse_and_nothing_is_touched`, `::test_ac_m07_05_plain_folder_is_backed_up_before_files_are_written`
-- [ ] T07-07 Slack and email notifier (`features.notifications`) (AC-M07-06)
+- [x] T07-07 Slack and email notifier (`features.notifications`) (AC-M07-06). Proved by `tests/unit/m07/test_notify.py::test_ac_m07_06_slack_alert_payload`, `::test_ac_m07_06_email_alert_payload`, `::test_ac_m07_06_transport_errors_are_logged_and_ignored`
 
 ## Done when
 
