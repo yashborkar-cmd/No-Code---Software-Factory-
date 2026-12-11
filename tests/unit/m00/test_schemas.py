@@ -43,7 +43,8 @@ EXPECTED_FIELDS: dict[type[BaseModel], set[str]] = {
     s.CodeChange: {"files", "edits", "handoff_note"},
     s.TestFailure: {"test_id", "file", "line", "message", "trace_tail", "fingerprint"},
     s.TestReport: {"passed", "failed", "errors", "skipped", "duration_s", "failures",
-                   "level_reached", "criteria_coverage", "isolation", "install_network"},
+                   "level_reached", "criteria_coverage", "isolation", "install_network",
+                   "passed_ids"},
     s.ReviewIssue: {"severity", "category", "file", "line", "message", "source"},
     s.ReviewReport: {"issues"},
     s.Message: {"role", "content"},
@@ -178,7 +179,7 @@ def samples() -> list[BaseModel]:
         failure,
         s.TestReport(passed=3, failed=1, errors=0, skipped=0, duration_s=2.0, failures=[failure],
                      level_reached="acceptance", criteria_coverage={"AC-1": "fail"},
-                     isolation="docker"),
+                     isolation="docker", passed_ids=["tests/test_a.py::test_ok"]),
         issue,
         s.ReviewReport(issues=[issue]),
         message,
@@ -264,3 +265,11 @@ def test_naive_datetime_rejected() -> None:
 def test_github_source_needs_url() -> None:
     with pytest.raises(ValidationError):
         s.ProjectSource(kind="github")
+
+
+def test_ac_m00_02_test_report_passed_ids_optional():
+    """M03 contract request: `passed_ids` is optional; old reports without it validate."""
+    old = {"passed": 1, "failed": 0, "errors": 0, "skipped": 0, "duration_s": 0.1,
+           "failures": [], "level_reached": "acceptance", "criteria_coverage": {},
+           "isolation": "docker"}
+    assert s.TestReport.model_validate(old).passed_ids == []

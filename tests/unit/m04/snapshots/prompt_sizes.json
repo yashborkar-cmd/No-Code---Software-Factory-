@@ -1,0 +1,38 @@
+{
+  "analyst": {
+    "system": 355,
+    "user": 25
+  },
+  "architect": {
+    "system": 366,
+    "user": 210
+  },
+  "classifier": {
+    "system": 248,
+    "user": 41
+  },
+  "developer": {
+    "system": 324,
+    "user": 409
+  },
+  "developer_fix": {
+    "system": 267,
+    "user": 193
+  },
+  "planner": {
+    "system": 213,
+    "user": 175
+  },
+  "qa": {
+    "system": 287,
+    "user": 172
+  },
+  "reviewer": {
+    "system": 253,
+    "user": 195
+  },
+  "spec_combined": {
+    "system": 320,
+    "user": 110
+  }
+}

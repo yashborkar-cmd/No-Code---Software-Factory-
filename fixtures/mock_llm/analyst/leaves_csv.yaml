@@ -1,0 +1,26 @@
+# Feature flow (fixtures/repos/python_fastapi): one combined requirements + architecture
+# call for "Add an endpoint to export leave requests as CSV".
+match: "export leave requests as CSV"
+response: |
+  ```json
+  {"requirements": {
+     "problem": "Managers need leave requests in a spreadsheet.",
+     "functional": [{"id": "FR-1", "text": "Export all leave requests as CSV"}],
+     "non_functional": [],
+     "stories": [{"id": "US-1", "as_a": "manager", "i_want": "a CSV of leave requests",
+                  "so_that": "I can open it in a spreadsheet", "criteria_ids": ["AC-1"]}],
+     "criteria": [{"id": "AC-1", "story_id": "US-1", "given": "two leave requests exist",
+                   "when": "I GET /leaves/export",
+                   "then": "I get text/csv with a header row and one row per request"}],
+     "assumptions": ["Columns: id, employee_id, start, end, status."],
+     "questions": []},
+   "architecture": {
+     "stack": "FastAPI (existing)",
+     "modules": [{"name": "leaves", "files": ["app/routers/leaves.py"], "depends_on": []}],
+     "tables": [],
+     "endpoints": [{"method": "GET", "path": "/leaves/export", "request_schema": null,
+                    "response_schema": null, "status_codes": [200],
+                    "criteria_ids": ["AC-1"]}],
+     "file_layout": ["app/routers/leaves.py", "tests/"],
+     "security_notes": []}}
+  ```

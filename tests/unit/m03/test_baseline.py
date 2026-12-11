@@ -32,6 +32,18 @@ def test_ac_m03_10_baseline_runs_contract_and_acceptance(tmp_path):
     assert result.errored == [] and result.duration_s == 1.5
 
 
+def test_baseline_passed_comes_from_passed_ids():
+    """M03 contract request: `passed` is filled from `TestReport.passed_ids`, sorted."""
+    result = to_baseline(report("tests.test_a::test_one",
+                                passing=("tests.test_b::test_z", "tests.test_a::test_ok")))
+    assert result.passed == ["tests.test_a::test_ok", "tests.test_b::test_z"]
+    assert result.failed == ["tests.test_a::test_one"]
+
+
+def test_baseline_passed_empty_when_runner_gave_no_ids():
+    assert to_baseline(report("tests.test_a::test_one")).passed == []
+
+
 def test_step_failures_are_errored():
     base = report()
     base.failures.append(failure("acceptance"))

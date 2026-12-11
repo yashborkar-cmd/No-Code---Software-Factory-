@@ -1,0 +1,24 @@
+# Feature flow: criteria test for the CSV export.
+match: "AC-1: Given two leave requests exist"
+response: |
+  ### FILE: tests/test_export_criteria.py
+  from fastapi.testclient import TestClient
+
+  from app.main import app
+
+
+  def test_ac_1_export_has_header_and_rows():
+      client = TestClient(app)
+      for employee in (7001, 7002):
+          client.post("/leaves", json={"employee_id": employee, "start": "2026-03-02",
+                                       "end": "2026-03-03"})
+      response = client.get("/leaves/export")
+      assert response.status_code == 200
+      assert response.headers["content-type"].startswith("text/csv")
+      lines = response.text.strip().splitlines()
+      assert lines[0] == "id,employee_id,start,end,status"
+      assert any(",7001," in line for line in lines[1:])
+      assert any(",7002," in line for line in lines[1:])
+  ### END
+  ### HANDOFF
+  AC-1 covered.

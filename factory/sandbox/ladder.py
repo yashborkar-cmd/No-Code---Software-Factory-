@@ -127,7 +127,8 @@ class Ladder:
             skipped=state.counts.skipped, duration_s=round(state.duration_s, 3),
             failures=state.failures, level_reached=state.level_reached,
             criteria_coverage=criteria_coverage(state.cases, criteria_ids),
-            isolation=self.runner.isolation)
+            isolation=self.runner.isolation,
+            passed_ids=[case.test_id for case in state.cases if case.status == "pass"])
 
     def _exec(self, command: str, env: dict[str, str], workspace: Path, out_dir: Path,
               state: LadderState, context: dict) -> RunResult:

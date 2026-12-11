@@ -1,0 +1,27 @@
+# New-app flow: criteria tests for the to-do app (pytest, the template's client fixture).
+match: "AC-1: Given no to-dos"
+response: |
+  ### FILE: tests/test_criteria.py
+  """Acceptance-criteria tests for the to-do app."""
+
+
+  def test_ac_1_create_todo_returns_201(client):
+      response = client.post("/todos", json={"title": "Buy milk"})
+      assert response.status_code == 201
+      assert response.json()["title"] == "Buy milk"
+
+
+  def test_ac_2_list_returns_both_todos(client):
+      client.post("/todos", json={"title": "One"})
+      client.post("/todos", json={"title": "Two"})
+      titles = [todo["title"] for todo in client.get("/todos").json()]
+      assert titles == ["One", "Two"]
+
+
+  def test_ac_3_delete_returns_204(client):
+      todo_id = client.post("/todos", json={"title": "Old"}).json()["id"]
+      assert client.delete(f"/todos/{todo_id}").status_code == 204
+      assert client.get(f"/todos/{todo_id}").status_code == 404
+  ### END
+  ### HANDOFF
+  AC-1, AC-2 and AC-3 covered.
