@@ -9,6 +9,7 @@ from pydantic import AwareDatetime, field_validator, model_validator
 
 from factory.core.ids import validate_project_key
 from factory.schemas.common import StrictModel
+from factory.schemas.security import SecretFinding
 
 
 class SourceKind(StrEnum):
@@ -116,3 +117,4 @@ class ProjectProfile(StrictModel):
     baseline: BaselineResult | None
     mode: ProjectMode
     created_at: AwareDatetime
+    secret_findings: list[SecretFinding] = []

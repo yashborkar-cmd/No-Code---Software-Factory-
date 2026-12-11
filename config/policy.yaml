@@ -101,6 +101,17 @@ routes:
     parallel_groups: []
     validation: []
 
+redaction:
+  # Always on. pii also masks emails and phone numbers.
+  pii: false
+  entropy_threshold: 4.0
+  min_secret_len: 8
+  # Extra regexes reported as kind "custom". A named group (?P<secret>...) limits
+  # the replacement to that group.
+  extra_patterns: []
+  # Regexes for known false positives; a match is never flagged.
+  allow_patterns: []
+
 features:
   bisect: false
   model_routing: false

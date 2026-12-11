@@ -38,7 +38,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Sensitive-data guard
 
-- [ ] T00-20 `schemas/security.py`, the `redaction` policy section, optional fields `ProjectProfile.secret_findings` and `UsageRecord.redactions` (AC-M00-02)
+- [x] T00-20 `schemas/security.py`, the `redaction` policy section, optional fields `ProjectProfile.secret_findings` and `UsageRecord.redactions` (AC-M00-02). Proved by `tests/unit/m00/test_security_schemas.py` (`test_ac_m00_02_security_*`, old data without the new fields still validates) and the updated `test_schemas.py`. Decisions: migration `002_usage_redactions.sql` adds the `usage_records.redactions` column; `SecretFinding.location` stays a plain `str` as specified (the logging filter uses `log`); the fingerprint must be 12 hex characters and the placeholder must look like `[REDACTED:kind_n]`; each `extra_patterns` entry is a regex reported as `custom`, and a named group `(?P<secret>...)` limits the replacement to that group; the `redaction` section is optional, and its regexes are checked when the policy loads
 - [ ] T00-21 `fixtures/redaction/secrets/` (one sample per kind, fake values only) and `fixtures/redaction/clean/`
 - [ ] T00-22 `core/redaction.py`: `scan`, `redact`, stable mapping, entropy check, allow patterns (AC-M00-12, AC-M00-13)
 - [ ] T00-23 Logging filter calls `redact` (AC-M00-04)

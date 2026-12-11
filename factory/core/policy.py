@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import Field, ValidationError, model_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 
 from factory.core.errors import ConfigError
 from factory.schemas.common import AgentName, BudgetPreset, Route, StrictModel, ValidationLevel
@@ -114,6 +115,26 @@ class RoutePolicy(StrictModel):
     validation: list[ValidationLevel] = []
 
 
+class RedactionPolicy(StrictModel):
+    """Sensitive-data guard settings. Redaction itself is always on (core, not a flag)."""
+
+    pii: bool = False
+    entropy_threshold: float = Field(default=4.0, gt=0)
+    min_secret_len: int = Field(default=8, ge=1)
+    extra_patterns: list[str] = []
+    allow_patterns: list[str] = []
+
+    @field_validator("extra_patterns", "allow_patterns")
+    @classmethod
+    def _compiles(cls, patterns: list[str]) -> list[str]:
+        for pattern in patterns:
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                raise ValueError(f"invalid regex {pattern!r}: {exc}") from exc
+        return patterns
+
+
 class Features(StrictModel):
     bisect: bool = False
     model_routing: bool = False
@@ -139,6 +160,7 @@ class Policy(StrictModel):
     agents: AgentsPolicy
     classifier: ClassifierPolicy = ClassifierPolicy()
     routes: dict[Route, RoutePolicy]
+    redaction: RedactionPolicy = RedactionPolicy()
     features: Features = Features()
 
     @model_validator(mode="after")

@@ -7,7 +7,7 @@ import yaml
 CONFIG = Path(__file__).resolve().parents[3] / "config"
 
 POLICY_SECTIONS = {"budgets", "concurrency", "timeouts", "retries", "alerts", "limits",
-                   "agents", "classifier", "routes", "features"}
+                   "redaction", "agents", "classifier", "routes", "features"}
 
 
 def load(name: str) -> dict:

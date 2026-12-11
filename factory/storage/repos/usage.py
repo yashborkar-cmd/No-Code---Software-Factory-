@@ -11,7 +11,7 @@ from factory.storage.repos.base import Repo
 
 _COLUMNS = ("id", "run_id", "ticket_key", "agent", "model", "attempt", "input_tokens",
             "output_tokens", "token_source", "cost_usd", "cost_source", "latency_ms",
-            "cache_hit", "status", "error_type", "created_at")
+            "cache_hit", "status", "error_type", "created_at", "redactions")
 
 
 def _usage(row: sqlite3.Row) -> UsageRecord:

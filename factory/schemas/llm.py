@@ -56,3 +56,4 @@ class UsageRecord(StrictModel):
     status: Literal["ok", "error"]
     error_type: str | None
     created_at: AwareDatetime
+    redactions: int = 0
