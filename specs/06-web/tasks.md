@@ -15,7 +15,7 @@
 - [x] T06-07 Alert page and answer flow (AC-M06-06) — proof: tests/unit/m06/test_alerts.py::test_ac_m06_06_answer_enqueues_resume_and_leaves_needs_you_lane
 - [x] T06-08 Delivery page with labels, preview, criteria table, diff, downloads — proof: tests/unit/m06/test_delivery.py (actions for branch/PR/write-back come in T06-15)
 - [x] T06-09 Metrics pages with honest labels (AC-M06-07) — proof: tests/unit/m06/test_metrics.py::test_ac_m06_07_estimated_tokens_and_unknown_cost_are_labelled
-- [ ] T06-10 JSON API (AC-M06-09)
+- [x] T06-10 JSON API (AC-M06-09) — proof: tests/unit/m06/test_api.py (test_ac_m06_09_*)
 
 ## Live
 

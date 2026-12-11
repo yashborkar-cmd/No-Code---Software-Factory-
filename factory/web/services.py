@@ -36,9 +36,16 @@ def valid_branch(name: str) -> bool:
     return bool(BRANCH_RE.match(name)) and ".." not in name and not name.endswith(("/", ".lock"))
 
 
-def add_project(ctx: Ctx, data: Mapping[str, str | None]) -> tuple[Project | None, dict[str, str]]:
+@dataclass
+class ProjectOutcome:
+    project: Project | None = None
+    errors: dict[str, str] = field(default_factory=dict)
+    job_id: str | None = None
+
+
+def add_project(ctx: Ctx, data: Mapping[str, str | None]) -> ProjectOutcome:
     """Validate the Add project form, create the project and enqueue its `onboard` job.
-    Returns the project, or None with `{field: message}` errors."""
+    On invalid input nothing is created and `errors` maps each field to its message."""
     get = lambda name: (data.get(name) or "").strip()  # noqa: E731
     errors: dict[str, str] = {}
     name, kind = get("name"), get("source_kind") or "new"
@@ -68,16 +75,16 @@ def add_project(ctx: Ctx, data: Mapping[str, str | None]) -> tuple[Project | Non
             errors["path"] = ("This folder is outside the allowed roots (FACTORY_ALLOWED_ROOTS) "
                               "or does not exist.")
     if errors:
-        return None, errors
+        return ProjectOutcome(errors=errors)
     project = Project(id=new_id(), key=key, name=name, created_at=utcnow(),
                       source=ProjectSource(kind=kind, url=url, branch=branch, path=path))
     try:
         with transaction(ctx.conn, immediate=True):
             ctx.projects.create(project)
-            ctx.jobs.enqueue(JobKind.onboard, {"project_id": project.id})
+            job = ctx.jobs.enqueue(JobKind.onboard, {"project_id": project.id})
     except ContractError:
-        return None, {"key": f"The key {key} is already used by another project."}
-    return project, {}
+        return ProjectOutcome(errors={"key": f"The key {key} is already used by another project."})
+    return ProjectOutcome(project=project, job_id=job.id)
 
 
 def _allowed_local(ctx: Ctx, path: str) -> bool:
@@ -93,6 +100,7 @@ def _allowed_local(ctx: Ctx, path: str) -> bool:
 class EpicOutcome:
     epic: Ticket | None = None
     run: Run | None = None
+    job_id: str | None = None
     findings: list[SecretFinding] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
     needs_confirmation: bool = False        # secrets found and not yet confirmed
@@ -155,7 +163,7 @@ def create_epic(ctx: Ctx, project_id: str, data: Mapping[str, str | None], *,
         payload = {"run_id": out.run.id}
         if branch:
             payload["branch_name"] = branch
-        ctx.jobs.enqueue(JobKind.run_epic, payload)
+        out.job_id = ctx.jobs.enqueue(JobKind.run_epic, payload).id
     log.info("epic created", extra={"run_id": out.run.id, "ticket_key": key,
                                     "fields": {"secrets_masked": len(redacted.findings)}})
     return out

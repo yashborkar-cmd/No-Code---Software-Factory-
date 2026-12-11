@@ -28,7 +28,7 @@ def home(request: Request, ctx: Ctx = Depends(get_ctx)):
 @router.post("/projects")
 async def create_project(request: Request, ctx: Ctx = Depends(get_ctx)):
     form = {k: str(v) for k, v in (await request.form()).items()}
-    project, errors = add_project(ctx, form)
-    if project is None:
-        return _render(request, ctx, form, errors, status=422)
-    return RedirectResponse(f"/projects/{project.id}", status_code=303)
+    outcome = add_project(ctx, form)
+    if outcome.project is None:
+        return _render(request, ctx, form, outcome.errors, status=422)
+    return RedirectResponse(f"/projects/{outcome.project.id}", status_code=303)
