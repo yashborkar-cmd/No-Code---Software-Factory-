@@ -1,0 +1,5 @@
+# Fallback mock response for the reviewer agent (used when no other fixture matches).
+response: |
+  ```json
+  {"issues": []}
+  ```

@@ -1,0 +1,31 @@
+# OpenAI-compatible chat completions (preset for the HTTP template provider; no SDK).
+# Select with LLM_PROVIDER=openai_compatible. The key comes from LLM_API_KEY.
+name: openai_compatible
+kind: http_template
+base_url: https://api.openai.com/v1
+path: /chat/completions
+method: POST
+auth: {header: Authorization, format: "Bearer {api_key}"}
+headers: {}
+request_template:
+  model: "{{model}}"
+  messages: "{{messages}}"
+  max_tokens: "{{max_tokens}}"
+  temperature: "{{temperature}}"
+message_format: {role_key: role, content_key: content}
+capabilities: {system_role: true, json_mode: false, max_context: 32000, streaming: false}
+response_map:
+  content: choices[0].message.content
+  input_tokens: usage.prompt_tokens
+  output_tokens: usage.completion_tokens
+  total_tokens: usage.total_tokens
+  finish_reason: choices[0].finish_reason
+  model: model
+error_map:
+  rate_limited: [429]
+  retryable: [500, 502, 503, 504]
+  fatal: [400, 401, 403, 404]
+  retry_after_header: Retry-After
+  fatal_body_patterns: ["quota", "insufficient", "invalid api key"]
+timeouts: {connect_s: 5, read_s: 60}
+rate_limit: {requests_per_minute: 60}

@@ -1,0 +1,11 @@
+# Fallback mock response for the classifier agent (used when no other fixture matches).
+response: |
+  ```json
+  {"task_type": "feature", "complexity": "medium", "route": "feature",
+   "needs_requirements": true, "needs_architecture": false,
+   "agents": ["classifier", "analyst", "planner", "developer", "qa", "reviewer"],
+   "parallel_groups": [["developer", "qa"]],
+   "validation": ["compile", "import", "lint", "contract", "acceptance"],
+   "classified_by": "llm", "confidence": 0.8,
+   "reasons": ["mock classifier default"]}
+  ```

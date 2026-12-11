@@ -1,0 +1,13 @@
+# Fallback mock response for the analyst agent (used when no other fixture matches).
+response: |
+  ```json
+  {"problem": "Mock problem statement.",
+   "functional": [{"id": "FR-1", "text": "The system lists items."}],
+   "non_functional": [{"id": "NFR-1", "text": "Responses under 500 ms."}],
+   "stories": [{"id": "US-1", "as_a": "user", "i_want": "to list items",
+                "so_that": "I can see them", "criteria_ids": ["AC-1"]}],
+   "criteria": [{"id": "AC-1", "story_id": "US-1", "given": "two items exist",
+                 "when": "I call GET /items", "then": "I get both items"}],
+   "assumptions": ["Mock assumption."],
+   "questions": []}
+  ```

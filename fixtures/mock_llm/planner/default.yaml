@@ -1,0 +1,7 @@
+# Fallback mock response for the planner agent (used when no other fixture matches).
+response: |
+  ```json
+  {"tasks": [{"id": "T1", "title": "List items endpoint", "kind": "backend",
+              "files": ["app/items.py"], "interfaces": ["GET /items"], "depends_on": [],
+              "criteria_ids": ["AC-1"], "ticket_key": null}]}
+  ```

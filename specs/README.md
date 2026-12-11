@@ -39,7 +39,7 @@ Update this table when a module's tasks are all ticked and its tests pass.
 | Module | Status |
 |---|---|
 | M00 | Done: all 23 tasks ticked, 350 tests pass (`pytest`), clean-checkout install verified |
-| M01 | Not started |
+| M01 | Done: all 20 tasks ticked, 220 M01 tests pass (570 in total, `pytest`), mock provider and local stub only |
 | M02 | Not started |
 | M03 | Not started |
 | M04 | Not started |

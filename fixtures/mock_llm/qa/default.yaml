@@ -1,0 +1,6 @@
+# Fallback mock response for the qa agent (used when no other fixture matches).
+response: |
+  ### FILE: tests/test_items.py
+  def test_ac_1_list_items():
+      assert True
+  ### END
