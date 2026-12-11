@@ -232,5 +232,15 @@ def mock_deps(root: Path, *, sandbox: FakeSandbox | None = None, policy: Policy 
     return Deps(**values)
 
 
-__all__ = ["CheckCall", "FakeSandbox", "RecordingGateway", "Rule", "fail_when", "failing_report",
-           "failure", "mock_deps", "passing_report", "find_test_names"]
+__all__ = [
+    "CheckCall",
+    "FakeSandbox",
+    "RecordingGateway",
+    "Rule",
+    "fail_when",
+    "failing_report",
+    "failure",
+    "find_test_names",
+    "mock_deps",
+    "passing_report",
+]
