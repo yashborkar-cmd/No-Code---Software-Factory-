@@ -1,0 +1,8 @@
+# The planner's LLM fallback (complex task, more than 6 modules or a module cycle):
+# dependency edges only, as [task, depends_on] pairs.
+match: "Return the dependency edges"
+response: |
+  ```json
+  {"edges": [["T3", "T2"], ["T4", "T2"], ["T5", "T3"], ["T6", "T4"], ["T7", "T5"],
+             ["T8", "T6"]]}
+  ```
