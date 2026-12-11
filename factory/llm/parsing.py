@@ -10,9 +10,11 @@ from typing import TypeVar
 from pydantic import BaseModel, ValidationError
 
 from factory.core.errors import ParseError
+from factory.core.interfaces import LLMGateway
 from factory.core.paths import is_safe_relative
 from factory.schemas.code import EditBlock, FileBlock
-from factory.schemas.llm import Message
+from factory.schemas.common import TokenSource
+from factory.schemas.llm import LLMRequest, LLMResponse, Message
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -234,3 +236,51 @@ def parse_edit_blocks(text: str) -> list[EditBlock]:
         if pairs == 0:
             raise ParseError(f"edit block for {path!r} has no SEARCH/REPLACE pair")
     return edits
+
+
+# ---- truncation ---------------------------------------------------------------------
+
+TRUNCATED_REASONS = frozenset({"length", "max_tokens"})
+CONTINUE_PROMPT = "Continue exactly where you stopped. Do not repeat anything."
+_SOURCE_RANK = {TokenSource.provider: 0, TokenSource.estimated: 1, TokenSource.unknown: 2}
+
+
+def is_truncated(resp: LLMResponse) -> bool:
+    """True when the model stopped because it ran out of output tokens."""
+    return (resp.finish_reason or "").lower() in TRUNCATED_REASONS
+
+
+def _add(a: int | None, b: int | None) -> int | None:
+    return None if a is None or b is None else a + b
+
+
+def merge_continuation(first: LLMResponse, second: LLMResponse) -> LLMResponse:
+    """Concatenate a response and its continuation; token counts add up, the token
+    source is the less certain of the two."""
+    source = max(first.token_source, second.token_source, key=lambda s: _SOURCE_RANK[s])
+    return first.model_copy(update={
+        "content": first.content + second.content,
+        "input_tokens": _add(first.input_tokens, second.input_tokens),
+        "output_tokens": _add(first.output_tokens, second.output_tokens),
+        "total_tokens": _add(first.total_tokens, second.total_tokens),
+        "token_source": source,
+        "latency_ms": first.latency_ms + second.latency_ms,
+        "finish_reason": second.finish_reason,
+        "provider_meta": {**first.provider_meta, "continuations": 1},
+        "cached": first.cached and second.cached,
+    })
+
+
+async def call_with_continuation(gateway: LLMGateway, request: LLMRequest) -> LLMResponse:
+    """Call the gateway; if the output was truncated, send exactly one continuation
+    ("continue exactly where you stopped") and concatenate the two parts."""
+    first = await gateway.call(request)
+    if not is_truncated(first):
+        return first
+    follow_up = request.model_copy(update={"messages": [
+        *request.messages,
+        Message(role="assistant", content=first.content),
+        Message(role="user", content=CONTINUE_PROMPT),
+    ]})
+    second = await gateway.call(follow_up)
+    return merge_continuation(first, second)
