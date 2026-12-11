@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import badge, column, progress, alert_card, usage_tokens %}
+{% block title %}{{ b.project.name }} board{% endblock %}
+{% block body_attrs %} data-page="board"{% endblock %}
+{% block content %}
+<div class="row spread">
+  <div class="row">
+    <h1>{{ b.project.name }} <span class="muted">{{ b.project.key }}</span></h1>
+    {% if b.masked_total %}{{ badge(b.masked_total ~ " secrets masked", "amber", b.masked_title) }}{% endif %}
+    {% if b.reduced_isolation %}{{ badge("reduced isolation", "red", "Checks ran in a subprocess, not in Docker") }}{% endif %}
+  </div>
+  <a class="btn primary" href="/projects/{{ b.project.id }}/epics/new">Create epic</a>
+</div>
+
+{% if b.onboarding %}
+<section class="panel" id="onboarding">
+  <h2>Onboarding</h2>
+  <p>{% if b.onboarding == "failed" %}Onboarding failed. Check the worker log, then add the project again.
+     {% else %}Onboarding is {{ b.onboarding }}: copying the source, detecting the language and running the baseline.{% endif %}</p>
+</section>
+{% elif b.profile %}
+<p class="muted small" id="profile">{{ b.profile.language.value }}{% if b.profile.framework %} / {{ b.profile.framework }}{% endif %}
+  &middot; mode {{ b.profile.mode.value }} &middot; {{ b.profile.file_count }} files</p>
+{% endif %}
+
+<div id="board-root" data-project="{{ b.project.id }}" data-last-event="{{ b.last_event_id }}"
+     data-live="{{ b.live }}" data-drag="{{ 'true' if b.drag else 'false' }}"
+     data-epic="{{ b.epic.key if b.epic else '' }}">
+
+  <section class="panel" id="epic-header">
+    {% include "partials/epic_header.html" %}
+  </section>
+
+  <section class="panel lane{% if not b.alerts %} hidden{% endif %}" id="needs-you">
+    {% include "partials/needs_you.html" %}
+  </section>
+
+  <div class="board" id="board">
+    {% for status, name, cards in b.columns %}{{ column(name, status, cards, sortable=b.drag and status == "todo") }}{% endfor %}
+  </div>
+</div>
+{% endblock %}

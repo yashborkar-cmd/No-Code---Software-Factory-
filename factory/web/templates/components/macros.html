@@ -1,0 +1,96 @@
+{# UI components. Sunset UI can replace these macros later without touching the pages. #}
+
+{% macro badge(text, kind="grey", title="") -%}
+<span class="badge badge-{{ kind }}"{% if title %} title="{{ title }}"{% endif %}>{{ text }}</span>
+{%- endmacro %}
+
+{% macro source_badge(source) -%}
+{%- if source == "estimated" -%}{{ badge("estimated", "amber", "Counted by the factory, not reported by the provider") }}
+{%- elif source == "provider" -%}{{ badge("provider", "green", "Reported by the provider") }}
+{%- else -%}{{ badge("unknown", "grey", "Not reported and not estimated") }}{%- endif -%}
+{%- endmacro %}
+
+{% macro progress(done, total, label="") -%}
+{%- set pct = (done * 100 // total) if total else 0 -%}
+<div class="progress" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"
+     title="{{ done }} of {{ total }}">
+  <div class="progress-bar" style="width: {{ pct }}%"></div>
+  <span class="progress-label">{{ label or (done ~ "/" ~ total ~ " (" ~ pct ~ "%)") }}</span>
+</div>
+{%- endmacro %}
+
+{% macro metric_tile(title, value, note="", badges="") -%}
+<div class="tile">
+  <div class="tile-title">{{ title }}</div>
+  <div class="tile-value">{{ value }}</div>
+  {% if badges %}<div class="tile-badges">{{ badges|safe }}</div>{% endif %}
+  {% if note %}<div class="tile-note">{{ note }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro table(headers, rows, caption="") -%}
+<div class="table-wrap">
+<table class="table">
+  {% if caption %}<caption>{{ caption }}</caption>{% endif %}
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ headers|length }}" class="muted">Nothing yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro card(c) -%}
+<article class="card card-{{ c.type_class }}" data-key="{{ c.key }}" data-status="{{ c.status }}"
+         data-priority="{{ c.priority }}" data-num="{{ c.number }}"
+         {% if c.draggable %}draggable="true"{% endif %}>
+  <header class="card-head">
+    <a class="card-key" href="/tickets/{{ c.key }}">{{ c.key }}</a>
+    {{ badge(c.type|label, c.type_class) }}
+    {% if c.ledger_state %}<span class="ledger" title="Ledger state">{{ c.ledger_state|label }}</span>{% endif %}
+  </header>
+  <a class="card-title" href="/tickets/{{ c.key }}">{{ c.title }}</a>
+  <footer class="card-foot">
+    <span class="assignee" title="Assignee">{{ c.assignee }}</span>
+    <span class="tok" title="Tokens (input + output)">{{ c.tokens_label }}{% if c.tokens_estimated %} {{ badge("est.", "amber", "estimated tokens") }}{% endif %}</span>
+    {% if c.attempts %}<span class="attempts" title="Attempts">&#8635; {{ c.attempts }}</span>{% endif %}
+  </footer>
+  {% if c.markers %}<div class="markers">
+    {% for m in c.markers %}{{ badge(m|label, "marker-" ~ m) }}{% endfor %}
+  </div>{% endif %}
+</article>
+{%- endmacro %}
+
+{% macro column(name, status, cards, sortable=false) -%}
+<section class="column" data-status="{{ status }}" aria-label="{{ name }}">
+  <h2 class="column-title">{{ name }} <span class="count" data-count-for="{{ status }}">{{ cards|length }}</span></h2>
+  <div class="column-body{% if sortable %} sortable{% endif %}" data-status="{{ status }}">
+    {% for c in cards %}{{ card(c) }}{% endfor %}
+  </div>
+</section>
+{%- endmacro %}
+
+{% macro alert_card(alert, ticket_url=true) -%}
+<div class="alert-card" data-alert="{{ alert.id }}">
+  <div class="alert-top">{{ badge("Alert " ~ ({"provider_failure": 4, "high_impact_ambiguity": 7, "low_pass_rate": 10}[alert.kind.value]), "red") }}
+    <span class="muted">{{ alert.severity.value }}</span></div>
+  <p class="alert-q">{{ alert.question }}</p>
+  <p class="muted">Default: <strong>{{ alert.default_option }}</strong> &middot;
+    <span data-deadline="{{ alert.deadline.isoformat() }}">{{ alert.deadline|until }}</span></p>
+  <a class="btn" href="/alerts/{{ alert.id }}">Answer</a>
+</div>
+{%- endmacro %}
+
+{% macro usage_tokens(u) -%}
+<span class="tok-figure">{{ u.tokens_display }}</span>
+{%- if u.tokens_display != "unknown" %} {{ source_badge(u.source_label) }}{% endif %}
+{%- if u.incomplete %} {{ badge("incomplete", "grey", u.unknown_token_calls ~ " call(s) without token counts") }}{% endif %}
+{%- if u.tokens_display == "unknown" %} {{ badge("unknown", "grey", "The provider reported no token counts") }}{% endif %}
+{%- endmacro %}
+
+{% macro usage_cost(u) -%}
+{%- if u.cost is none -%}<span class="cost-figure">unknown</span>
+{%- if u.unknown_cost_calls %} {{ badge(u.unknown_cost_calls ~ " call(s) unpriced", "grey", "No configured price for these calls, so the total is unknown") }}{% endif %}
+{%- else -%}<span class="cost-figure">{{ u.cost|cost }}</span> {{ badge("configured price", "grey") }}{%- endif -%}
+{%- endmacro %}

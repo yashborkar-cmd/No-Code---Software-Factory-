@@ -1,0 +1,22 @@
+{% from "components/macros.html" import badge, progress %}
+{% if b.epic %}
+<div class="row spread">
+  <div>
+    <h2><a href="/tickets/{{ b.epic.key }}">{{ b.epic.key }}</a> {{ b.epic.title }}</h2>
+    <div class="muted small">
+      {% if b.run %}Run {{ b.run.status|label }} &middot; {{ b.run.strategy.value }} &middot; {{ b.run.preset.value }}
+        {% if b.run.stop_reason %}&middot; {{ b.run.stop_reason }}{% endif %}
+        &middot; <a href="/runs/{{ b.run.id }}/delivery">delivery</a> &middot; <a href="/runs/{{ b.run.id }}/metrics">metrics</a>
+      {% else %}No run yet{% endif %}
+    </div>
+  </div>
+  <div style="min-width:180px">{{ progress(b.done, b.total) }}</div>
+</div>
+{% if b.epics|length > 1 %}
+<div class="small muted">Epics:
+  {% for e in b.epics %}<a href="/projects/{{ b.project.id }}?epic={{ e.key }}"{% if e.key == b.epic.key %} style="font-weight:700"{% endif %}>{{ e.key }}</a> {% endfor %}
+</div>
+{% endif %}
+{% else %}
+<p class="muted">No epic yet. Create one to start the factory.</p>
+{% endif %}

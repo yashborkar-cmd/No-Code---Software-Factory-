@@ -37,6 +37,8 @@ class JobKind(StrEnum):
     resume = "resume"
     preview = "preview"
     cleanup = "cleanup"
+    push_branch = "push_branch"    # added for M06/M07: payload {run_id, open_pr}
+    write_back = "write_back"      # added for M06/M07: payload {run_id, confirm: true}
 
 
 class Job(StrictModel):

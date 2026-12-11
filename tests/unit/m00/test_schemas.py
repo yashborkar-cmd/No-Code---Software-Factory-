@@ -92,7 +92,8 @@ EXPECTED_ENUMS = {
                     "done", "parked"},
     s.AlertKind: {"provider_failure", "high_impact_ambiguity", "low_pass_rate"},
     s.RunStatus: {"queued", "running", "waiting_human", "done", "partial", "failed"},
-    s.JobKind: {"onboard", "run_epic", "resume", "preview", "cleanup"},
+    s.JobKind: {"onboard", "run_epic", "resume", "preview", "cleanup", "push_branch",
+                "write_back"},
     s.DeliveryLabel: {"needs_review", "unsafe", "partial", "unverified"},
 }
 

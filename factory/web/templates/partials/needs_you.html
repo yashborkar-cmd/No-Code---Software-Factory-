@@ -1,0 +1,3 @@
+{% from "components/macros.html" import alert_card %}
+<h2>Needs you</h2>
+{% for alert in b.alerts %}{{ alert_card(alert) }}{% endfor %}

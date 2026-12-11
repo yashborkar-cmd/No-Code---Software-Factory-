@@ -1,0 +1,27 @@
+{%- from "components/macros.html" import badge -%}
+{%- set features = request.app.state.policy_store.get().features -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI Software Factory{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body{% block body_attrs %}{% endblock %}>
+<header class="topbar">
+  <a class="brand" href="/">Software Factory</a>
+  <nav>
+    <a href="/">Projects</a>
+    <a href="/metrics">Metrics</a>
+    {% if features.strategy_comparison %}<a href="/compare">Compare</a>{% endif %}
+    <a href="/docs" class="muted">API</a>
+  </nav>
+</header>
+<main class="page">
+  {% block content %}{% endblock %}
+</main>
+<script src="/static/app.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

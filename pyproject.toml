@@ -52,7 +52,8 @@ live = [
 include = ["factory*"]
 
 [tool.setuptools.package-data]
-factory = ["storage/migrations/*.sql", "agents/prompts/*.md", "agents/templates/*.j2"]
+factory = ["storage/migrations/*.sql", "agents/prompts/*.md", "agents/templates/*.j2",
+           "web/templates/*.html", "web/templates/*/*.html", "web/static/*", "web/static/vendor/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -72,3 +73,7 @@ target-version = "py311"
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 # Pydantic copies mutable defaults per instance, so RUF012 is a false positive here.
 ignore = ["RUF012"]
+
+# FastAPI dependencies are declared as parameter defaults: `Depends(...)` is not a mutable default.
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
