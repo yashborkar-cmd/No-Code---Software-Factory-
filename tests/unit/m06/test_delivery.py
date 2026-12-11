@@ -94,7 +94,7 @@ def test_diff_lists_only_changed_files_collapsed(delivered, client):
     assert "src/same.py" not in changes
     assert "<details>" in changes and "<details open" not in changes
     assert "modified" in changes and "added" in changes and "binary" in changes
-    assert "two" in changes
+    assert "diff_chg" in changes and "&lt;script&gt;" in changes
     assert "<script>alert" not in html                    # diff content is escaped
     assert "never-shown" not in html                      # .env files are never read
 
