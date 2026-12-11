@@ -19,8 +19,8 @@
 
 ## Live
 
-- [ ] T06-11 Polling partial updates (AC-M06-04)
-- [ ] T06-12 SSE stream with resume (`features.sse`) (AC-M06-04)
+- [x] T06-11 Polling partial updates (AC-M06-04) — proof: tests/unit/m06/test_live.py::test_ac_m06_04_event_appears_via_polling
+- [x] T06-12 SSE stream with resume (`features.sse`) (AC-M06-04) — proof: tests/unit/m06/test_live.py (test_ac_m06_04_event_appears_via_sse_within_two_seconds, resume test, route test)
 
 ## Flagged extras
 

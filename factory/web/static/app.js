@@ -45,4 +45,77 @@
       }
     });
   });
+
+  /* Live board: server-sent events when enabled, otherwise (or if the stream drops)
+     polling every 2 s. Both apply the same delta: only the cards that changed. */
+  var root = document.getElementById('board-root');
+  if (root) initBoard(root);
+
+  function initBoard(root) {
+    var project = root.getAttribute('data-project');
+    var epic = root.getAttribute('data-epic') || '';
+    var last = parseInt(root.getAttribute('data-last-event'), 10) || 0;
+    var pending = [];
+    root.boardState = { dragging: false };
+
+    function place(card) {
+      var holder = document.createElement('div');
+      holder.innerHTML = card.html.trim();
+      var el = holder.firstElementChild;
+      var old = root.querySelector('.card[data-key="' + card.key + '"]');
+      if (old) old.remove();
+      var body = root.querySelector('.column-body[data-status="' + card.status + '"]');
+      if (!body || !el) return;
+      var before = null;
+      Array.prototype.some.call(body.children, function (c) {
+        var pr = parseInt(c.getAttribute('data-priority'), 10);
+        var n = parseInt(c.getAttribute('data-num'), 10);
+        if (pr > card.priority || (pr === card.priority && n > card.number)) { before = c; return true; }
+        return false;
+      });
+      body.insertBefore(el, before);
+    }
+
+    function apply(delta) {
+      if (root.boardState.dragging) { pending.push(delta); return; }
+      if (delta.last_event_id > last) last = delta.last_event_id;
+      root.setAttribute('data-last-event', String(last));
+      if (!delta.changed) return;
+      delta.cards.forEach(place);
+      Object.keys(delta.counts).forEach(function (status) {
+        var n = root.querySelector('[data-count-for="' + status + '"]');
+        if (n) n.textContent = delta.counts[status];
+      });
+      var header = document.getElementById('epic-header');
+      if (header && delta.epic_header != null) header.innerHTML = delta.epic_header;
+      var lane = document.getElementById('needs-you');
+      if (lane && delta.needs_you != null) {
+        lane.innerHTML = delta.needs_you;
+        lane.classList.toggle('hidden', !delta.alerts);
+      }
+    }
+    root.boardState.flush = function () { pending.splice(0).forEach(apply); };
+
+    function url(path) {
+      return '/projects/' + encodeURIComponent(project) + path + 'after=' + last +
+        '&epic=' + encodeURIComponent(epic);
+    }
+    function poll() {
+      fetch(url('/board?'), { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d) apply(d); })
+        .catch(function () { /* try again on the next tick */ });
+    }
+    var timer = null;
+    function startPolling() {
+      if (timer === null) timer = setInterval(poll, 2000);
+    }
+    if (root.getAttribute('data-live') === 'sse' && window.EventSource) {
+      var source = new EventSource(url('/events?'));
+      source.addEventListener('board', function (e) { apply(JSON.parse(e.data)); });
+      source.onerror = function () { source.close(); startPolling(); };
+    } else {
+      startPolling();
+    }
+  }
 })();
