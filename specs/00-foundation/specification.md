@@ -105,7 +105,7 @@ All models are Pydantic v2, `model_config = ConfigDict(extra="forbid")` unless n
 ### `reports.py`
 
 - `TestFailure`: `test_id`, `file: str | None`, `line: int | None`, `message`, `trace_tail` (last 30 lines at most), `fingerprint` (stable hash of test id + normalised message)
-- `TestReport`: `passed: int`, `failed: int`, `errors: int`, `skipped: int`, `duration_s`, `failures: list[TestFailure]`, `level_reached: ValidationLevel`, `criteria_coverage: dict[str, Literal["pass", "fail", "untested"]]`, `isolation: Literal["docker", "subprocess"]`
+- `TestReport`: `passed: int`, `failed: int`, `errors: int`, `skipped: int`, `duration_s`, `failures: list[TestFailure]`, `level_reached: ValidationLevel`, `criteria_coverage: dict[str, Literal["pass", "fail", "untested"]]`, `isolation: Literal["docker", "subprocess"]`, `install_network: Literal["none", "proxy", "open"] | None = None` (added for M02: the network the dependency install step had; `None` when no install ran)
 - `ReviewIssue`: `severity: Literal["blocking", "major", "minor"]`, `category`, `file`, `line: int | None`, `message`, `source: Literal["static", "llm"]`
 - `ReviewReport`: `issues: list[ReviewIssue]`
 

@@ -53,3 +53,4 @@ Other modules add requests here (module, change, reason). M00 owner applies them
 
 | Module | Requested change | Reason | Status |
 |---|---|---|---|
+| M02 | Add optional `TestReport.install_network: Literal["none", "proxy", "open"] \| None = None` | M02 specification: when the allowlist proxy is missing, the install uses the open bridge network and "the report records `install_network: \"open\"`"; `TestReport` forbids extra fields | Applied (backward-compatible: old reports without the field still validate; `test_schemas.py` field list updated; full suite run) |

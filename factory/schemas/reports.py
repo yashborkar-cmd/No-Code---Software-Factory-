@@ -30,6 +30,9 @@ class TestReport(StrictModel):
     level_reached: ValidationLevel
     criteria_coverage: dict[str, Literal["pass", "fail", "untested"]]
     isolation: Literal["docker", "subprocess"]
+    # Network the dependency install step had: "proxy" (allowlist), "open" (no proxy;
+    # install scripts disabled), "none"; None when no install ran (M02 contract request).
+    install_network: Literal["none", "proxy", "open"] | None = None
 
 
 class ReviewIssue(StrictModel):
