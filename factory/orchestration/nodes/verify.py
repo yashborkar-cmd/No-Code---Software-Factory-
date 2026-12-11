@@ -69,7 +69,8 @@ class VerifyNodes:
         rc.deps.tickets.walk(rc.epic_key, TicketStatus.in_progress, "integration")
         report = await rc.run_checks(rc.ws.main, rc.full_levels())
         requirements = rc.requirements
-        if requirements and requirements.criteria:
+        tests_ran = any(lv in ("contract", "acceptance") for lv in rc.full_levels())
+        if requirements and requirements.criteria and tests_ran:
             report = apply_criteria(report, [c.id for c in requirements.criteria])
         rounds = (rc.state.get("integration_rounds") or 0) + 1
         patch = {"test_report": report, "integration_rounds": rounds}
