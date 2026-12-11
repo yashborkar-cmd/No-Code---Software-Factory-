@@ -39,7 +39,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 ## Sensitive-data guard
 
 - [x] T00-20 `schemas/security.py`, the `redaction` policy section, optional fields `ProjectProfile.secret_findings` and `UsageRecord.redactions` (AC-M00-02). Proved by `tests/unit/m00/test_security_schemas.py` (`test_ac_m00_02_security_*`, old data without the new fields still validates) and the updated `test_schemas.py`. Decisions: migration `002_usage_redactions.sql` adds the `usage_records.redactions` column; `SecretFinding.location` stays a plain `str` as specified (the logging filter uses `log`); the fingerprint must be 12 hex characters and the placeholder must look like `[REDACTED:kind_n]`; each `extra_patterns` entry is a regex reported as `custom`, and a named group `(?P<secret>...)` limits the replacement to that group; the `redaction` section is optional, and its regexes are checked when the policy loads
-- [ ] T00-21 `fixtures/redaction/secrets/` (one sample per kind, fake values only) and `fixtures/redaction/clean/`
+- [x] T00-21 `fixtures/redaction/secrets/` (one sample per kind, fake values only) and `fixtures/redaction/clean/`. Proved by `tests/unit/m00/test_redaction_fixtures.py` (every `SecretKind` covered, each listed secret occurs in its text). Format: one YAML file per sample (`kind`, `text`, `secrets`, optional `policy` overrides), see `fixtures/redaction/README.md`; `api_key` has one sample per built-in provider prefix. All values are fake
 - [ ] T00-22 `core/redaction.py`: `scan`, `redact`, stable mapping, entropy check, allow patterns (AC-M00-12, AC-M00-13)
 - [ ] T00-23 Logging filter calls `redact` (AC-M00-04)
 

@@ -1,0 +1,9 @@
+database:
+  url: ${DATABASE_URL}
+  password: changeme
+auth:
+  token: ""
+  api_key: <placeholder>
+limits:
+  max_tokens: 4000
+  token_source: provider
