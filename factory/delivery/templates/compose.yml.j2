@@ -1,0 +1,12 @@
+# Local run: `docker compose up --build`, then open http://localhost:8000 and /docs.
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      # Data lives inside the container and is lost when it is removed. To keep it, mount a
+      # volume that the container user (uid 1000) can write to and point DATABASE_PATH at it.
+      DATABASE_PATH: /tmp/app.db
+    restart: unless-stopped
