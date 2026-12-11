@@ -22,6 +22,7 @@ from factory.schemas.tickets import (
 )
 from factory.storage.db import dt_to_str, from_json, str_to_dt, to_json, transaction
 from factory.storage.repos.base import Repo
+from factory.storage.repos.events import EventLog
 
 UPDATABLE = {"title", "description", "priority", "assignee", "criteria_ids", "attempts",
              "tokens_in", "tokens_out", "cost_usd", "epic_key"}
@@ -104,7 +105,8 @@ class TicketRepo(Repo):
     # ---- writes ---------------------------------------------------------------
     def _event(self, project_id: str, key: str | None, kind: str, data: dict[str, Any],
                actor: str) -> None:
-        """Hook for the event log (wired in T00-16)."""
+        """Every ticket write appends exactly one event, inside the write's transaction."""
+        EventLog(self.conn).append(project_id, key, kind, data, actor)
 
     def create(self, ticket: Ticket, actor: str = "orchestrator") -> Ticket:
         project = self.conn.execute("SELECT key FROM projects WHERE id = ?",

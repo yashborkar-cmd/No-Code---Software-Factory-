@@ -21,7 +21,7 @@ def _default_secret_values() -> list[str]:
 
     try:
         return get_settings().secret_values()
-    except Exception:  # noqa: BLE001 - settings errors must not break logging
+    except Exception:
         return []
 
 

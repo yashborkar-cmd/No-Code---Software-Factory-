@@ -19,16 +19,6 @@ from factory.storage.db import connect
 from factory.storage.repos.tickets import TicketRepo
 
 
-def make(repo: TicketRepo, project_id: str = "p1", **overrides) -> Ticket:
-    now = utcnow()
-    data = dict(key=repo.next_key(project_id), project_id=project_id, epic_key=None,
-                type="task", title="Task", description="", status="todo", ledger_state=None,
-                priority=10, assignee="developer", criteria_ids=[], attempts=0, tokens_in=0,
-                tokens_out=0, cost_usd=None, markers=[], created_at=now, updated_at=now)
-    data.update(overrides)
-    return repo.create(Ticket(**data))
-
-
 def test_ac_m00_07_sequential_keys(tmp_db, project) -> None:
     repo = TicketRepo(tmp_db)
     assert [repo.next_key("p1") for _ in range(3)] == ["LM-1", "LM-2", "LM-3"]
@@ -46,7 +36,7 @@ def test_ac_m00_07_concurrent_allocation(db_path: Path, tmp_db, project) -> None
         try:
             for _ in range(50):
                 results[slot].append(repo.next_key("p1"))
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             errors.append(exc)
         finally:
             conn.close()
@@ -65,11 +55,11 @@ def test_ac_m00_07_concurrent_allocation(db_path: Path, tmp_db, project) -> None
         assert numbers == sorted(numbers)
 
 
-def test_create_get_list(tmp_db, project) -> None:
+def test_create_get_list(tmp_db, project, make_ticket) -> None:
     repo = TicketRepo(tmp_db)
-    epic = make(repo, type="epic", title="Leave management", assignee="user", priority=0)
-    task = make(repo, epic_key=epic.key, priority=5)
-    bug = make(repo, epic_key=epic.key, type="bug", priority=1)
+    epic = make_ticket(repo, type="epic", title="Leave management", assignee="user", priority=0)
+    task = make_ticket(repo, epic_key=epic.key, priority=5)
+    bug = make_ticket(repo, epic_key=epic.key, type="bug", priority=1)
     assert repo.get(task.key) == task
     assert [t.key for t in repo.list("p1")] == [epic.key, bug.key, task.key]
     assert repo.list("p1", type=TicketType.bug) == [bug]
@@ -77,7 +67,7 @@ def test_create_get_list(tmp_db, project) -> None:
     assert repo.get("LM-99") is None
 
 
-def test_create_rejects_wrong_project_and_duplicates(tmp_db, project) -> None:
+def test_create_rejects_wrong_project_and_duplicates(tmp_db, project, make_ticket) -> None:
     repo = TicketRepo(tmp_db)
     now = utcnow()
     with pytest.raises(ContractError):
@@ -85,14 +75,14 @@ def test_create_rejects_wrong_project_and_duplicates(tmp_db, project) -> None:
                            description="", status="todo", ledger_state=None, priority=0,
                            assignee="u", criteria_ids=[], attempts=0, tokens_in=0, tokens_out=0,
                            cost_usd=None, markers=[], created_at=now, updated_at=now))
-    ticket = make(repo)
+    ticket = make_ticket(repo)
     with pytest.raises(ContractError):
         repo.create(ticket)
 
 
-def test_move_ledger_markers_update(tmp_db, project) -> None:
+def test_move_ledger_markers_update(tmp_db, project, make_ticket) -> None:
     repo = TicketRepo(tmp_db)
-    ticket = make(repo)
+    ticket = make_ticket(repo)
     repo.move(ticket.key, TicketStatus.in_progress, "claimed")
     repo.set_ledger(ticket.key, LedgerState.running)
     repo.mark(ticket.key, TicketMarker.blocked)
@@ -112,9 +102,9 @@ def test_move_ledger_markers_update(tmp_db, project) -> None:
         repo.move("LM-404", TicketStatus.closed, "x")
 
 
-def test_links_and_comments(tmp_db, project) -> None:
+def test_links_and_comments(tmp_db, project, make_ticket) -> None:
     repo = TicketRepo(tmp_db)
-    a, b, c = make(repo), make(repo), make(repo)
+    a, b, c = make_ticket(repo), make_ticket(repo), make_ticket(repo)
     repo.link(TicketLink(from_key=a.key, to_key=c.key, kind="blocks"))
     repo.link(TicketLink(from_key=b.key, to_key=c.key, kind="blocks"))
     repo.link(TicketLink(from_key=b.key, to_key=c.key, kind="blocks"))

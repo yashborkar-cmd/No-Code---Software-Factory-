@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime
 
-from factory.schemas.common import BudgetPreset, StrictModel, Strategy
+from factory.schemas.common import BudgetPreset, Strategy, StrictModel
 
 
 class RunStatus(StrEnum):

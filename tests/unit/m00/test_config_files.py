@@ -15,7 +15,7 @@ def load(name: str) -> dict:
 
 
 def test_policy_has_all_sections() -> None:
-    assert POLICY_SECTIONS <= set(load("policy.yaml"))
+    assert set(load("policy.yaml")) >= POLICY_SECTIONS
 
 
 def test_policy_defaults() -> None:

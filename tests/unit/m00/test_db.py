@@ -1,5 +1,6 @@
 """T00-12: connection helper (WAL, foreign keys, transactions)."""
 
+import sqlite3
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
@@ -22,7 +23,7 @@ def test_creates_parent_folder(db_path) -> None:
 def test_foreign_keys_enforced(raw_db) -> None:
     raw_db.execute("CREATE TABLE a (id INTEGER PRIMARY KEY)")
     raw_db.execute("CREATE TABLE b (a_id INTEGER REFERENCES a(id))")
-    with pytest.raises(Exception):
+    with pytest.raises(sqlite3.IntegrityError):
         raw_db.execute("INSERT INTO b VALUES (99)")
 
 
@@ -30,21 +31,19 @@ def test_transaction_commits_and_rolls_back(raw_db) -> None:
     raw_db.execute("CREATE TABLE t (x INTEGER)")
     with transaction(raw_db):
         raw_db.execute("INSERT INTO t VALUES (1)")
-    with pytest.raises(RuntimeError):
-        with transaction(raw_db):
-            raw_db.execute("INSERT INTO t VALUES (2)")
-            raise RuntimeError("boom")
+    with pytest.raises(RuntimeError), transaction(raw_db):
+        raw_db.execute("INSERT INTO t VALUES (2)")
+        raise RuntimeError("boom")
     assert [r[0] for r in raw_db.execute("SELECT x FROM t")] == [1]
 
 
 def test_nested_transaction_joins_outer(raw_db) -> None:
     raw_db.execute("CREATE TABLE t (x INTEGER)")
-    with pytest.raises(RuntimeError):
-        with transaction(raw_db, immediate=True):
-            raw_db.execute("INSERT INTO t VALUES (1)")
-            with transaction(raw_db):
-                raw_db.execute("INSERT INTO t VALUES (2)")
-            raise RuntimeError("outer fails")
+    with pytest.raises(RuntimeError), transaction(raw_db, immediate=True):
+        raw_db.execute("INSERT INTO t VALUES (1)")
+        with transaction(raw_db):
+            raw_db.execute("INSERT INTO t VALUES (2)")
+        raise RuntimeError("outer fails")
     assert raw_db.execute("SELECT COUNT(*) FROM t").fetchone()[0] == 0
 
 

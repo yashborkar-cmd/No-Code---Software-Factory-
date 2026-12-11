@@ -1,5 +1,6 @@
 """T00-13 / AC-M00-06: migrations create every table and are idempotent."""
 
+import sqlite3
 import threading
 from pathlib import Path
 
@@ -21,7 +22,7 @@ def tables(conn) -> set[str]:
 
 def test_ac_m00_06_creates_all_tables(raw_db) -> None:
     version = migrate(raw_db)
-    assert TABLES <= tables(raw_db)
+    assert tables(raw_db) >= TABLES
     assert version == max(v for v, _ in available_migrations())
 
 
@@ -42,7 +43,7 @@ def test_ac_m00_06_concurrent_start(db_path: Path) -> None:
         conn = connect(db_path)
         try:
             migrate(conn)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             errors.append(exc)
         finally:
             conn.close()
@@ -62,7 +63,7 @@ def test_failed_migration_rolls_back(tmp_path: Path, raw_db) -> None:
     (tmp_path / "m" / "001_ok.sql").write_text("CREATE TABLE a (x INTEGER);", encoding="utf-8")
     (tmp_path / "m" / "002_bad.sql").write_text(
         "CREATE TABLE b (x INTEGER);\nINSERT INTO missing VALUES (1);", encoding="utf-8")
-    with pytest.raises(Exception):
+    with pytest.raises(sqlite3.OperationalError):
         migrate(raw_db, tmp_path / "m")
     assert current_version(raw_db) == 1
     assert "b" not in tables(raw_db)

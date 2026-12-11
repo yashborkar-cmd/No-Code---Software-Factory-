@@ -38,3 +38,22 @@ def project(tmp_db):
     return ProjectRepo(tmp_db).create(
         Project(id="p1", key="LM", name="Leave management",
                 source=ProjectSource(kind="new"), created_at=utcnow()))
+
+
+def _make_ticket(repo, project_id: str = "p1", **overrides):
+    from factory.schemas import Ticket, utcnow
+
+    now = utcnow()
+    data = {"key": repo.next_key(project_id), "project_id": project_id, "epic_key": None,
+            "type": "task", "title": "Task", "description": "", "status": "todo",
+            "ledger_state": None, "priority": 10, "assignee": "developer", "criteria_ids": [],
+            "attempts": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": None, "markers": [],
+            "created_at": now, "updated_at": now}
+    data.update(overrides)
+    return repo.create(Ticket(**data))
+
+
+@pytest.fixture
+def make_ticket():
+    """`make_ticket(repo, **overrides)` allocates a key and creates a task ticket."""
+    return _make_ticket
