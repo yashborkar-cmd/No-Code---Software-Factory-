@@ -43,7 +43,7 @@ Update this table when a module's tasks are all ticked and its tests pass.
 | M02 | Done: all 18 tasks ticked, 235 M02 tests pass (209 without Docker, 26 docker-marked run on Docker 29.10), 777 in total without Docker (`pytest -m "not docker"`); java and csharp behind their flags |
 | M03 | Done: all 15 tasks ticked, 139 M03 tests (136 unit, 3 docker-marked), 935 passed and 9 skipped in total (`pytest`); tree-sitter index and live Postgres variants verified in containers because this host blocks their native extensions; `BaselineResult.passed` filled from `TestReport.passed_ids` (filled by M02) |
 | M04 | Done: all 18 tasks ticked, 172 M04 tests pass (1082 passed, 35 skipped in total, `pytest`), mock provider only; the three demo flows (new app, feature, bug fix) run end to end on fixtures and their generated tests pass; `TestReport.passed_ids` added to M00 (M02 fills it, M03 reads it) |
-| M05 | Not started |
+| M05 | Done: all 21 tasks ticked, 99 M05 tests in `tests/workflow/` (97 on the mock provider with `FakeSandbox`, 2 docker-marked end-to-end runs with the real sandbox, passing), 1188 passed and 2 skipped without Docker in total (`pytest -m "not docker"`); full mock run of the new-app, feature and bug-fix routes through the worker; delivery falls back to a local report and zip until M07 lands |
 | M06 | Not started |
 | M07 | Not started |
 | M08 | Not started |
