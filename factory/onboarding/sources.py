@@ -81,7 +81,7 @@ def check_limits(entries: list[FileEntry], limits: Limits) -> None:
                             f"{size / 1024 / 1024:.1f} MB, limit {limits.max_repo_mb} MB")
 
 
-def _clear(path: Path) -> None:
+def clear_dir(path: Path) -> None:
     """Remove a workspace folder (git marks pack files read-only on Windows)."""
     if is_link(path):
         path.unlink()
@@ -177,7 +177,7 @@ def clone_github(url: str, branch: str | None, dest: Path, *, limits: Limits,
         token = secret.get_secret_value() if secret else None
     secrets = [token] if token else []
     env = _git_env(git_auth_env(url, token))
-    _clear(dest)
+    clear_dir(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     args = ["-c", "core.symlinks=false", "-c", "credential.helper=", "-c",
             "core.hooksPath=", "clone", "--depth", "1", "--single-branch",
@@ -192,7 +192,7 @@ def clone_github(url: str, branch: str | None, dest: Path, *, limits: Limits,
         entries = list(walk(dest, skip_dirs={".git"}, skip_env=False))
         check_limits(entries, limits)
     except BaseException:
-        _clear(dest)
+        clear_dir(dest)
         raise
     if not _SHA_RE.match(sha):
         raise SourceError("git returned an unexpected commit id")
@@ -265,7 +265,7 @@ def copy_local(path: str | Path, dest: Path, *, limits: Limits,
     source = check_local_source(path, allowed_roots)
     entries = local_entries(source, limits, exclude=[dest])
     check_limits(entries, limits)
-    _clear(dest)
+    clear_dir(dest)
     dest.mkdir(parents=True)
     try:
         for entry in entries:
@@ -273,7 +273,7 @@ def copy_local(path: str | Path, dest: Path, *, limits: Limits,
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(long_path(source / entry.relative), long_path(target))
     except OSError as exc:
-        _clear(dest)
+        clear_dir(dest)
         raise SourceError(f"copy failed: {type(exc).__name__}") from exc
     return SourceResult(dest, read_head_sha(source), len(entries),
                         sum(e.size for e in entries))
@@ -284,7 +284,7 @@ def copy_local(path: str | Path, dest: Path, *, limits: Limits,
 
 def init_new(dest: Path, template: Path = TEMPLATE_DIR) -> SourceResult:
     """Copy the new-project template into `dest`."""
-    _clear(dest)
+    clear_dir(dest)
     shutil.copytree(template, dest, ignore=shutil.ignore_patterns(
         "__pycache__", ".pytest_cache", "data"))
     entries = list(walk(dest, skip_env=False))
