@@ -11,7 +11,7 @@
 ## Analysis
 
 - [x] T03-06 Fixture repositories for Python, Node, Java, C#. Proved by `tests/unit/m03/test_fixture_repos.py` (each sample detected by M02's registry; the Python sample passes its own tests; LF endings). Samples in `fixtures/repos/`: `python_fastapi`, `node_express` (JavaScript and TypeScript, Prisma), `java_spring` (Maven, JPA), `csharp_aspnet` (EF Core), plus `secrets_repo` with three fake secrets for T03-12a. SQLite database files are created by the tests, not committed
-- [ ] T03-07 Framework, command and mode detection (AC-M03-04)
+- [x] T03-07 Framework, command and mode detection (AC-M03-04). Proved by `tests/unit/m03/test_detect.py` (`test_ac_m03_04_*` for the Python, Node, Java and C# samples: language, framework, package manager, install, build, test and start commands, entry points and mode; flagged-off Java and C# are `analysis_only`; no tests or the npm default test script give `unverified`; Flask, Django, NestJS, Next.js). Decisions: commands are rendered by M02's `CommandBuilder` for a `/work` sh target and are descriptive only (M02 rebuilds what it runs from the profile); "a test command was found" means the profile has a test command and the project has tests (Python `test_*.py`/`*_test.py`, a real npm `test` script, Java `src/test`, a .NET test project); a profile id that is not a `LanguageId` is reported as `unknown`
 - [ ] T03-08 tree-sitter index for five languages, with routes (AC-M03-05)
 - [ ] T03-09 `locate` and `read_snippet` (AC-M03-06)
 - [ ] T03-10 Repo outline (AC-M03-07)
