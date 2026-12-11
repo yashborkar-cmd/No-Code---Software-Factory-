@@ -17,7 +17,7 @@
 - [x] T05-10 Fix loop with fingerprint early stop and parking (AC-M05-06): `tests/workflow/test_fix_loop.py` (`test_ac_m05_06_*`)
 - [x] T05-11 Review node and blocking-issue handling: `tests/workflow/test_review.py`
 - [x] T05-12 Deliver node calling M07; pass rate; run status (AC-M05-01): `tests/workflow/test_deliver.py` (`test_ac_m05_01_new_app_runs_end_to_end_and_every_ticket_closes`)
-- [ ] T05-13 Budget stop and partial delivery (AC-M05-09)
+- [x] T05-13 Budget stop and partial delivery (AC-M05-09): `tests/workflow/test_budget.py` (`test_ac_m05_09_budget_exhaustion_mid_run_delivers_partial`)
 - [ ] T05-14 Agent-owned failure handling table (violation, unsafe, unverified, analysis-only)
 
 ## Alerts
