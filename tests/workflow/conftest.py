@@ -104,3 +104,27 @@ async def run_request(deps, request: str, **kwargs):
     async with Orchestrator(deps) as orch:
         outcome = await orch.start(run.id)
     return run, outcome
+
+
+def scripted_fixtures(root: Path, answers: dict[str, list[tuple[str, str]]]) -> Path:
+    """A copy of the repository's mock fixtures with extra answers that win:
+    `{agent: [(match substring, response), ...]}`."""
+    import shutil
+
+    from factory.orchestration.fakes import MOCK_FIXTURES
+
+    target = root / "mock_llm"
+    shutil.copytree(MOCK_FIXTURES, target)
+    for agent, items in answers.items():
+        for i, (match, response) in enumerate(items):
+            path = target / agent / f"000_{i:02d}.yaml"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(yaml.safe_dump({"match": match, "response": response},
+                                           sort_keys=False), encoding="utf-8")
+    return target
+
+
+def edit(path: str, search: str, replace: str, note: str = "done") -> str:
+    """A developer answer with one edit block and a handoff note."""
+    return (f"### EDIT: {path}\n<<<<<<< SEARCH\n{search}\n=======\n{replace}\n"
+            f">>>>>>> REPLACE\n### END\n### HANDOFF\n- {note}\n")
