@@ -3,7 +3,7 @@
 ## Core
 
 - [x] T07-01 Report generator (markdown and HTML) with criteria table and metrics. Proved by `tests/unit/m07/test_report.py`
-- [ ] T07-02 Zip packaging with exclusions (AC-M07-01)
+- [x] T07-02 Zip packaging with exclusions (AC-M07-01). Proved by `tests/unit/m07/test_package.py::test_ac_m07_01_zip_has_no_env_dependencies_or_caches`
 - [ ] T07-03 Deployment files for new apps (AC-M07-07)
 - [ ] T07-04 `build_delivery`: pass rate, labels, preview + smoke, idempotent (AC-M07-02, AC-M07-03)
 
