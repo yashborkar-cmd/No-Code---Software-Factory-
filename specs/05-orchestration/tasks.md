@@ -34,7 +34,7 @@
 
 ## Flagged extras
 
-- [ ] T05-21 Bisect in the merge queue (`features.bisect`) (AC-M05-07)
+- [x] T05-21 Bisect in the merge queue (`features.bisect`) (AC-M05-07): `tests/workflow/test_bisect.py` (`test_ac_m05_07_bisect_finds_the_breaking_task_among_three`)
 
 ## Done when
 
