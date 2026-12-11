@@ -28,7 +28,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Broker
 
-- [ ] T02-16 Broker service and `BrokerClient`; request validation (AC-M02-12)
+- [x] T02-16 Broker service and `BrokerClient`; request validation (AC-M02-12). Proved by `tests/unit/m02/test_broker_service.py` (`test_ac_m02_12_*`: unknown, path-like and flagged-off profile ids rejected; workspaces outside the root, `..`, absolute, drive and missing paths rejected; any field named like a command (`command`, `test_command`, `cmd`, `script`, `shell`, `entrypoint`, ...) is a 422 and nothing runs; shell characters in test ids rejected; bad project, run and ticket ids rejected; plus routes, error mapping back to typed exceptions in `BrokerClient`, `isinstance(BrokerClient, SandboxClient)`, and an end-to-end `BrokerClient` → service → real `LocalSandbox` run). `python -m factory.sandbox.broker --port 8799` was started once and `/health` answered `{"status":"ok","docker":true,"languages":["node","python"]}`. Decisions: the service and client live in `factory/sandbox/service/` (see T02-09); requests carry only a workspace path, a profile id, ids, levels, test ids and criteria ids; the service builds a stub `ProjectProfile` with no commands; errors map to 409 violation, 503 unavailable, 400 path or profile, 500 sandbox, 422 validation, and `BrokerClient` raises the matching typed error; `--host` defaults to `127.0.0.1`, `--port` to 8765
 
 ## Flagged extras
 
