@@ -27,7 +27,7 @@ def docker_available() -> bool:
     if _AVAILABLE is None:
         from factory.sandbox.broker import DockerBroker
 
-        _AVAILABLE = DockerBroker(timeout_s=5).available()
+        _AVAILABLE = DockerBroker(timeout_s=15).available()
     return _AVAILABLE
 
 
