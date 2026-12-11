@@ -45,3 +45,21 @@ def test_default_container_config_is_strict():
     assert config.network == "none" and config.read_only and config.cap_drop == ["ALL"]
     assert config.pids_limit == 256 and config.mem_limit_mb == 1024
     assert config.user == "1000:1000"
+
+
+def test_remove_is_idempotent_when_removal_in_progress():
+    class Container:
+        def remove(self, **kwargs):
+            import docker.errors
+
+            raise docker.errors.APIError(
+                'Conflict ("removal of container x is already in progress")')
+
+    class Containers:
+        def get(self, container_id):
+            return Container()
+
+    class Client:
+        containers = Containers()
+
+    DockerBroker(client=Client()).remove("x")      # no error

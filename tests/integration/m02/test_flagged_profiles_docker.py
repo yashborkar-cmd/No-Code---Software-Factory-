@@ -47,6 +47,6 @@ def test_ac_m02_02_flagged_language_pass_and_fail(sandbox, fixtures_dir, tmp_pat
     assert "AC_2" in failure.test_id and failure.line
     assert report.criteria_coverage == {"AC-1": "pass", "AC-2": "fail"}
 
-    only = sandbox.run_checks(bad, profile, ["acceptance"],
-                              test_ids=[failure.test_id.split("::")[-1]])
+    # The report's own id goes back in, as the fix loop does; the profile maps it.
+    only = sandbox.run_checks(bad, profile, ["acceptance"], test_ids=[failure.test_id])
     assert (only.passed, only.failed) == (0, 1)      # test-id filter and stale reports

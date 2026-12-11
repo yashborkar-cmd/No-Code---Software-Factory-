@@ -69,13 +69,15 @@ def _created(attrs: dict) -> float:
 class Reaper:
     def __init__(self, broker: DockerBroker, previews: PreviewManager, run_state: RunState,
                  *, workspaces_root: Path | None = None, grace_s: float = 900,
-                 workspace_age_s: float = 86400) -> None:
+                 workspace_age_s: float = 86400,
+                 scope: dict[str, str] | None = None) -> None:
         self.broker = broker
         self.previews = previews
         self.run_state = run_state
         self.workspaces_root = Path(workspaces_root) if workspaces_root else None
         self.grace_s = grace_s
         self.workspace_age_s = workspace_age_s
+        self.scope = scope or {}            # only containers with these labels (tests)
 
     def reap(self, now: datetime | None = None) -> ReapReport:
         moment = now or datetime.now(UTC)
@@ -87,7 +89,7 @@ class Reaper:
                 states[run_id] = self.run_state(run_id) if run_id else None
             return states[run_id]
 
-        for container in self.broker.list():
+        for container in self.broker.list(labels=self.scope):
             kind = container.labels.get("factory.kind")
             if kind not in REAPED_KINDS or state(container.labels.get("factory.run", "")) \
                     == "active":

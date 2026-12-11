@@ -27,13 +27,15 @@ def test_ac_m02_13_reaper_with_real_containers(broker):
     active_run, ghost_run = f"r-active-{tag}", f"r-ghost-{tag}"
     policy = load_policy(CONFIG_DIR / "policy.yaml")
     previews = PreviewManager(broker, LanguageRegistry(CONFIG_DIR, policy.features), policy)
-    orphan = _sleeper(broker, **{"factory.kind": "test", "factory.run": ghost_run})
-    kept = _sleeper(broker, **{"factory.kind": "test", "factory.run": active_run})
-    expired = _sleeper(broker, **{"factory.kind": "preview", "factory.run": active_run,
+    # Scoped to this test's project, so the reaper cannot touch other runs on the daemon.
+    scope = {"factory.project": f"reaper-{tag}"}
+    orphan = _sleeper(broker, **scope, **{"factory.kind": "test", "factory.run": ghost_run})
+    kept = _sleeper(broker, **scope, **{"factory.kind": "test", "factory.run": active_run})
+    expired = _sleeper(broker, **scope, **{"factory.kind": "preview", "factory.run": active_run,
                                   "factory.preview_id": f"pv-{tag}",
                                   "factory.expires_at": f"{time.time() - 5:.3f}"})
     try:
-        reaper = Reaper(broker, previews, {active_run: "active"}.get, grace_s=0)
+        reaper = Reaper(broker, previews, {active_run: "active"}.get, grace_s=0, scope=scope)
         report = reaper.reap()
         assert f"pv-{tag}" in report.previews_stopped
         assert orphan in report.containers_removed

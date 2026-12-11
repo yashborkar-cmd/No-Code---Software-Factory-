@@ -144,3 +144,10 @@ def test_run_state_from_db(tmp_path):
     conn.close()
     state = run_state_from_db(db)
     assert (state("r1"), state("r2"), state("nope")) == ("active", "finished", None)
+
+
+def test_scope_limits_what_is_reaped():
+    broker = FakeBroker([_c("mine", "test", "r-done", **{"factory.project": "p1"}),
+                         _c("other", "test", "r-done", **{"factory.project": "p2"})])
+    report = _reaper(broker, scope={"factory.project": "p1"}).reap(NOW)
+    assert report.containers_removed == ["mine"]

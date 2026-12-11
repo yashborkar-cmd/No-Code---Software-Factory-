@@ -275,10 +275,17 @@ class DockerBroker:
             self._container(container_id).kill()
 
     def remove(self, container_id: str) -> None:
+        """Force-remove a container. Idempotent: a container that is gone, or whose removal
+        is already in progress elsewhere, counts as removed."""
         import docker.errors
 
-        with contextlib.suppress(docker.errors.NotFound):
+        try:
             self._container(container_id).remove(force=True, v=True)
+        except docker.errors.NotFound:
+            pass
+        except (docker.errors.APIError, SandboxError) as exc:
+            if "already in progress" not in str(exc):
+                raise
 
     def list(self, labels: dict[str, str] | None = None, kind: str | None = None
              ) -> list[ContainerInfo]:
