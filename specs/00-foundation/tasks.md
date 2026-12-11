@@ -54,3 +54,4 @@ Other modules add requests here (module, change, reason). M00 owner applies them
 | Module | Requested change | Reason | Status |
 |---|---|---|---|
 | M02 | Add optional `TestReport.install_network: Literal["none", "proxy", "open"] \| None = None` | M02 specification: when the allowlist proxy is missing, the install uses the open bridge network and "the report records `install_network: \"open\"`"; `TestReport` forbids extra fields | Applied (backward-compatible: old reports without the field still validate; `test_schemas.py` field list updated; full suite run) |
+| M03 | Add optional `TestReport.passed_ids: list[str] = []` (filled by M02 from the JUnit cases it already parses) | M03 specification: the baseline stores "passing and failing test ids", but `TestReport` only carries the passing count; until then `BaselineResult.passed` stays empty (failed and errored ids are enough to detect regressions) | Open (needs M02 to fill it; not applied by M03) |
