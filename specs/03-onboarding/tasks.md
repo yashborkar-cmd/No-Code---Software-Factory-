@@ -3,7 +3,7 @@
 ## Sources
 
 - [x] T03-01 `templates/fastapi_sqlite/` passes its own tests. Proved by `tests/unit/m03/test_template.py` (`test_template_passes_its_own_tests` runs the template's pytest in a copy: 4 passed; LF endings; detected as python with `app.main:app`) and `tests/integration/m03/test_template_preview.py` (docker: starts as a preview, `/health`, `/docs`, `/` answer). Decisions: database via stdlib `sqlite3` (`DATABASE_PATH`, default `data/app.db`), tables listed in `app/db.py` `SCHEMA`; placeholders `{{APP_NAME}}`, `{{APP_DESCRIPTION}}`, `{{ENDPOINTS}}` in the README and page
-- [ ] T03-02 GitHub clone with branch, SHA, token handling (AC-M03-01)
+- [x] T03-02 GitHub clone with branch, SHA, token handling (AC-M03-01). Proved by `tests/unit/m03/test_sources_github.py` (`test_ac_m03_01_*`: local bare repository over `file://`, default and named branch, shallow, SHA recorded; fake token absent from the remote, `.git`, logs and errors; header sent through `GIT_CONFIG_*` environment, never argv). Decisions: the token travels as `http.extraHeader` in `GIT_CONFIG_*` environment variables (not `-c`, which would put it in the process list) and only to github.com; only `https` and `file` URLs, no credentials in the URL; clone runs with `core.symlinks=false`, no hooks, no submodules, no credential prompts; errors are scrubbed of the token and redacted
 - [ ] T03-03 Local copy with exclusions; source unchanged (AC-M03-02)
 - [ ] T03-04 Allowed-roots and size limits (AC-M03-03)
 - [ ] T03-05 Fingerprint and `copy_workspace`
