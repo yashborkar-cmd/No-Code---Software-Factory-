@@ -38,7 +38,7 @@ Shared contracts live in `factory/schemas/` and the interfaces in `factory/core/
 5. **Generated code is untrusted.** It runs only in the sandbox (Docker, no network, resource limits). Only `factory/sandbox/broker.py` talks to Docker.
 6. **Nothing irreversible.** Never deploy to production, merge into a real repository, force-push, or apply migrations to a real database. The original project folder or repository is never modified, except by the explicit, opt-in write-back and branch-push features.
 7. **Never invent measurements.** Token counts and costs are `provider`, `estimated` or `unknown`, and labelled as such everywhere. Unknown cost is `None`, never `0`.
-8. **No secrets in code or logs.** Credentials come from environment variables. The logging filter redacts keys and tokens.
+8. **No secrets in code, logs or prompts.** Credentials come from environment variables. All sensitive-data detection goes through `factory/core/redaction.py` (never a second, local regex). Nothing unredacted reaches the LLM: the gateway redacts every prompt. Store only the kind, location and fingerprint of a secret, never its value. Wrap user and repository content as data in prompts (`context.as_data`).
 9. **Humans are alerted only for alerts 4, 7 and 10** (provider failure, high-impact ambiguity, low pass rate at delivery). Everything else is handled by agents with a safe default.
 10. **Do not assume API features.** No reliance on function calling, JSON mode or streaming. Structured output is parsed tolerantly, with at most one repair call.
 

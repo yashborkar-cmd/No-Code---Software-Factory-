@@ -24,6 +24,7 @@ This is the in-repo summary of the agreed design. The full illustrated design do
 | 9 | Automatic local previews of generated apps (localhost only, TTL). Never production deployment. |
 | 10 | Every demo extra sits behind a feature flag; the core flow works with all flags off. |
 | 11 | Auth behind `AUTH_MODE` (`none` for the demo). Login with Coditas and Sunset UI are blocked until their docs can be read. |
+| 12 | Sensitive-data guard, always on: one deterministic redactor (`factory/core/redaction.py`) used at the request form (inline warning), onboarding (repo scan), the LLM gateway (final checkpoint: nothing unredacted reaches the provider), logs and delivery (report section, outgoing diff check). Repository and user content is wrapped as data in prompts against prompt injection. Values are never stored; only kind, location and fingerprint. |
 
 ## Workflow: seven automatic stages
 

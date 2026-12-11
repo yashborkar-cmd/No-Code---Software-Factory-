@@ -28,11 +28,14 @@ Package the result of a run: report, downloadable project, preview link, and the
 - Architecture summary (modules, endpoints, tables) when produced.
 - Changed files with line counts; parked tasks and why.
 - Metrics: calls, tokens with source, cost or unknown, time, retries, cache hits, agents run and skipped.
+- Sensitive data: counts per kind masked before reaching the model (from `redaction` events), split into "in your request" and "in the repository". Secrets already in the repository are listed by file and line with a recommendation to move them to environment variables. Never the values.
 - For new apps: README with setup and run instructions, API docs link (`/docs`), deployment files (Dockerfile, compose file, sample CI workflow) generated from templates.
 
 ## Zip (`package.py`)
 
 `data/deliveries/<run_id>/project.zip`: the final `main/` workspace without dependency folders, caches or secrets; includes the report.
+
+Outgoing secret check: before the zip is written, a branch is pushed or files are written back, the factory's own diff (changed and added lines only) is scanned with `redaction.scan`. A secret introduced by the factory blocks the push and write-back and adds the `unsafe` label; the zip is still built, with that value replaced by its placeholder. Secrets that were already in the repository are reported, not changed.
 
 ## GitHub branch and pull request (`github.py`, flag `github_pr`)
 
@@ -64,4 +67,5 @@ Only on an explicit user action from the delivery page with a confirmation:
 - **AC-M07-04** (flag) Against a local bare repository and a mocked GitHub API: the branch is pushed with the expected name, the PR request has the right title, body and draft state, and the default branch is untouched; the token never appears in logs.
 - **AC-M07-05** (flag) Write-back to a git folder creates a branch and commits; with uncommitted changes it refuses; to a plain folder it creates backups first.
 - **AC-M07-06** (flag) Slack and email notifications are sent with the expected payloads (mocked transport); a transport error is logged and ignored.
+- **AC-M07-08** The report shows the sensitive-data counts and repository findings without any value; a fixture diff that adds a hard-coded key blocks the branch push and write-back, sets `unsafe`, and the zip contains the placeholder instead of the key.
 - **AC-M07-07** New-app deliveries include README, Dockerfile, compose file and a sample CI workflow.

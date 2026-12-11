@@ -36,6 +36,13 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 - [ ] T00-19 `scripts/seed_demo.py` (AC-M00-11)
 
+## Sensitive-data guard
+
+- [ ] T00-20 `schemas/security.py`, the `redaction` policy section, optional fields `ProjectProfile.secret_findings` and `UsageRecord.redactions` (AC-M00-02)
+- [ ] T00-21 `fixtures/redaction/secrets/` (one sample per kind, fake values only) and `fixtures/redaction/clean/`
+- [ ] T00-22 `core/redaction.py`: `scan`, `redact`, stable mapping, entropy check, allow patterns (AC-M00-12, AC-M00-13)
+- [ ] T00-23 Logging filter calls `redact` (AC-M00-04)
+
 ## Done when
 
 - [ ] All AC-M00 tests pass; `specs/README.md` status updated

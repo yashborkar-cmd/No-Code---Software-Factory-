@@ -7,6 +7,8 @@
 - [ ] T07-03 Deployment files for new apps (AC-M07-07)
 - [ ] T07-04 `build_delivery`: pass rate, labels, preview + smoke, idempotent (AC-M07-02, AC-M07-03)
 
+- [ ] T07-04a Sensitive-data report section and outgoing secret check before zip, push and write-back (AC-M07-08)
+
 ## Flagged extras
 
 - [ ] T07-05 GitHub branch push and PR (`features.github_pr`) (AC-M07-04)

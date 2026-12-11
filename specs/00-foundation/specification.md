@@ -43,6 +43,7 @@ One YAML file, validated by a Pydantic `Policy` model. Sections:
 - `agents`: per agent `max_tokens` and `timeout_s` (`classifier`, `analyst`, `architect`, `spec_combined`, `planner`, `developer`, `developer_fix`, `qa`, `reviewer`).
 - `classifier`: `min_confidence` (0.7), complexity thresholds.
 - `routes`: per `Route`, the agents to run, parallel groups and validation levels.
+- `redaction`: `pii` (bool, default false: also mask emails and phone numbers), `entropy_threshold` (4.0), `min_secret_len` (8), `extra_patterns: list[str]` (named regexes added to the built-ins), `allow_patterns: list[str]` (regexes for known false positives). Redaction itself is always on; it is core, not a feature flag.
 - `features`: one boolean per demo extra: `bisect`, `model_routing`, `record_replay`, `live_database`, `java_profile`, `csharp_profile`, `github_pr`, `local_writeback`, `sse`, `drag_drop`, `notifications`, `strategy_comparison`.
 
 Hot reload: `PolicyStore.get()` re-reads the file when its modification time changes. An invalid file is logged and the last valid policy is kept.
@@ -114,6 +115,15 @@ All models are Pydantic v2, `model_config = ConfigDict(extra="forbid")` unless n
 - `LLMRequest`: `agent: AgentName`, `messages: list[Message]`, `max_tokens: int`, `temperature: float = 0`, `model_tier: Literal["cheap", "strong"] = "cheap"`, `cache_policy: Literal["never", "deterministic"] = "deterministic"`, `prompt_version: str`, `run_id: str | None`, `ticket_key: str | None`
 - `LLMResponse`: `content`, `input_tokens: int | None`, `output_tokens: int | None`, `total_tokens: int | None`, `token_source: TokenSource`, `model`, `latency_ms: int`, `finish_reason: str | None`, `provider_meta: dict`, `cached: bool = False`
 - `UsageRecord`: `id`, `run_id: str | None`, `ticket_key: str | None`, `agent: AgentName`, `model`, `attempt: int`, `input_tokens: int | None`, `output_tokens: int | None`, `token_source`, `cost_usd: float | None`, `cost_source: CostSource`, `latency_ms`, `cache_hit: bool`, `status: Literal["ok", "error"]`, `error_type: str | None`, `created_at`
+
+### `security.py`
+
+- `SecretKind`: `api_key`, `private_key`, `jwt`, `bearer_token`, `connection_string`, `password`, `high_entropy`, `email`, `phone`, `custom`
+- `SecretFinding`: `kind: SecretKind`, `location: str` (`request`, `file`, `database`, `prompt`), `path: str | None`, `line: int | None`, `fingerprint: str` (first 12 hex chars of SHA-256 of the value; the value itself is never stored), `placeholder: str` (`[REDACTED:api_key_1]`)
+- `RedactionResult`: `text: str` (redacted), `findings: list[SecretFinding]`
+- `RedactionSummary`: `counts: dict[str, int]` (per `SecretKind`), `findings: list[SecretFinding]`
+
+Optional fields added to other schemas for this (defaults keep old data valid): `ProjectProfile.secret_findings: list[SecretFinding] = []`, `UsageRecord.redactions: int = 0`.
 
 ### `tickets.py`
 
@@ -187,7 +197,14 @@ class TicketWriter(Protocol):   # implemented by M05's ticket service
 ## Safety
 
 - `factory/core/paths.py`: `safe_join(root, relative)` rejects absolute paths, `..`, drive letters and symlinks that leave the root (`PathViolation`). `is_allowed_source(path)` checks `FACTORY_ALLOWED_ROOTS`.
-- `factory/core/logging.py`: a filter that redacts values of known secret settings and patterns (`sk-...`, `ghp_...`, `Bearer ...`).
+- `factory/core/redaction.py`: the single sensitive-data guard, deterministic (regex and entropy, no LLM). Used by the logging filter, the LLM gateway (M01), onboarding (M03), the request form (M06) and the report (M07).
+  - `scan(text, location, path=None) -> list[SecretFinding]` and `redact(text, location, path=None, mapping=None) -> RedactionResult`.
+  - Built-in patterns: provider keys (`sk-`, `sk-ant-`, `ghp_`, `github_pat_`, `AKIA`, `AIza`, `xox[abp]-`), PEM private key blocks, JWTs, `Bearer` / `Authorization` values, URLs with `user:password@`, assignments to names containing `password`, `passwd`, `secret`, `token`, `api_key`, `apikey`, `access_key` with a literal value of at least `min_secret_len`, and high-entropy literals (Shannon entropy over `entropy_threshold`) in such assignments. Emails and phone numbers only when `redaction.pii` is on. Plus `extra_patterns`, minus `allow_patterns`.
+  - Values of the factory's own secret settings (`LLM_API_KEY`, `GITHUB_TOKEN`, and so on) are always redacted wherever they appear.
+  - Not flagged: references such as `os.environ["X"]`, `process.env.X`, `${X}`, `<placeholder>`, `changeme`, `xxx`, empty strings.
+  - `mapping` (a dict kept per run) makes placeholders stable: the same value always gets the same placeholder within a run, so code context stays consistent across calls. The mapping holds fingerprints to placeholders only, never values.
+  - Raw secret values never leave the function: not in findings, events, logs, exceptions or the database.
+- `factory/core/logging.py`: a filter that runs `redact` on every log record, so the same patterns apply to logs.
 
 ## Acceptance criteria
 
@@ -201,4 +218,6 @@ class TicketWriter(Protocol):   # implemented by M05's ticket service
 - **AC-M00-08** `JobQueue.claim` never hands the same job to two workers; stale locks are reclaimable.
 - **AC-M00-09** Every ticket write appends exactly one event in the same transaction; `EventLog.since` returns events in order.
 - **AC-M00-10** Unknown cost is stored and returned as `None`, never `0`.
+- **AC-M00-12** `redact` finds every sample in `fixtures/redaction/secrets/` (one per `SecretKind`) and replaces it with a placeholder; the raw value appears nowhere in the result, the findings or their JSON. The clean samples in `fixtures/redaction/clean/` (environment-variable references, placeholders, ordinary code) produce no findings.
+- **AC-M00-13** With a shared `mapping`, the same secret gets the same placeholder across two calls, and two different secrets get different placeholders.
 - **AC-M00-11** `scripts/seed_demo.py` creates one project, one epic, and at least 8 tickets across all five statuses, with links, comments, usage records and one open alert.

@@ -25,6 +25,7 @@
 - [ ] T04-15 Import-boundary test (AC-M04-11)
 - [ ] T04-16 Prompt size snapshot (AC-M04-12)
 - [ ] T04-17 Mock fixtures for new app, feature and bug fix flows
+- [ ] T04-18 `context.as_data` markers, escaping, shared prompt rule (AC-M04-13)
 
 ## Done when
 

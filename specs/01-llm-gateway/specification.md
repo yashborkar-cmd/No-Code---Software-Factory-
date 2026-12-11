@@ -12,6 +12,7 @@ The single path for every LLM call. It makes the factory work with any provider 
 
 `await gateway.call(request: LLMRequest) -> LLMResponse`, in this order:
 
+0. **Redaction (always on, the final checkpoint).** Every message goes through `factory.core.redaction.redact(..., location="prompt", mapping=run_mapping)` with a per-run mapping, whatever the caller already did. The provider, the cache key, recordings and token estimates all see only the redacted text. The number of replacements is stored on the attempt's `UsageRecord.redactions`, and each new finding appends a `redaction` event (kind and placeholder only, never the value). Responses are scanned too: a secret value of the factory's own settings in a response is replaced before it reaches the caller.
 1. **Budget check.** `BudgetTracker.check(run_id, projected)` where projected = estimated input tokens + `max_tokens`. Over budget raises `BudgetExceeded` before any network call.
 2. **Model choice.** `ModelRouter.pick(request)` returns a model name from `config/models.yaml` by `model_tier`. With `features.model_routing` off, always the default model. With it on: cheap tier by default; strong tier for `architect`, and for a `developer` call whose `ticket_key` has `attempts >= 1`.
 3. **Cache.** If `cache_policy == "deterministic"` and `temperature == 0`: key = sha256 of provider name, model, `prompt_version`, normalised messages, `max_tokens`, `temperature`. A hit returns the stored response with `cached=True` and records a usage row with `cache_hit=True` and zero new tokens.
@@ -126,3 +127,4 @@ Per run: limits from the run's preset. Tracks tokens (provider or estimated), co
 - **AC-M01-13** (flag) Model routing picks the strong tier for architect calls and developer retries.
 - **AC-M01-14** (flag) A recorded run replays with zero provider calls.
 - **AC-M01-15** The probe script prints the raw response and resolved fields, with the key redacted.
+- **AC-M01-16** A request whose messages contain every sample from `fixtures/redaction/secrets/` reaches the mock provider with placeholders only (the mock records what it received); the usage row has the right `redactions` count; no raw value appears in the cache table, recordings, events or logs.

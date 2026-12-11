@@ -60,6 +60,13 @@ Never read table rows. Produce `DatabaseProfile` with `digest` like `users(id PK
 
 If `mode == full`: run the project's tests once through `SandboxClient.run_checks(levels=["contract", "acceptance"])` on `base/` and store passing and failing test ids. A failing baseline is fine; it only defines what counts as a regression.
 
+## Secret scan (`secrets_scan.py`)
+
+- After the copy or clone, every text file in the workspace (any source, including GitHub) is scanned with `factory.core.redaction.scan(..., location="file", path=...)`. `.env*` files that came in through a clone are scanned too, then left out of the index.
+- Findings (kind, path, line, fingerprint, placeholder; never the value) are stored in `ProjectProfile.secret_findings` and an `onboarding.secrets_found` event with counts per kind.
+- The workspace files are not changed, so the project still builds and tests in the sandbox, which has no network. Everything that leaves onboarding for a prompt is redacted: `read_snippet`, the outline, the symbol index text and the database digest (connection strings, default values).
+- Database analysis never logs or stores a connection string with its password; `DATABASE_URL_READONLY` is shown as `postgres://user:[REDACTED]@host/db`.
+
 ## Profile cache
 
 Store `ProjectProfile` in `project_profiles`. `onboard()` returns the cached profile when the fingerprint matches and `force` is false.
@@ -77,3 +84,4 @@ Store `ProjectProfile` in `project_profiles`. `onboard()` returns the cached pro
 - **AC-M03-09** (flag) Live Postgres analysis uses a read-only transaction and a timeout (docker-marked test with a Postgres container).
 - **AC-M03-10** Baseline results are stored and reused; a second onboarding with the same fingerprint makes no sandbox call.
 - **AC-M03-11** Onboarding progress events appear in the event log in order.
+- **AC-M03-12** A fixture repository with a hard-coded API key in source, a password in a config file and a connection string in a schema file produces three findings with correct paths and lines; `read_snippet`, the outline and the database digest contain placeholders, never the values; the workspace files are unchanged.

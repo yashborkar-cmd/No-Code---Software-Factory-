@@ -23,6 +23,13 @@ The only user interface: create projects and epics, watch the Jira-style board l
 
 All numbers that are estimates carry an "estimated" badge; unknown cost shows "unknown", never 0. A run in subprocess isolation shows a "reduced isolation" badge.
 
+## Sensitive-data warning
+
+- The Create epic form, the alert answer box and the API equivalents check free text with `factory.core.redaction.scan` (`POST /scan`, HTMX on input with a 500 ms debounce, and again on submit). The check runs on the server, so the rule set is the same as everywhere else.
+- If anything is found, an inline warning (not an alert; it does not count toward alerts 4, 7 and 10) lists the kinds found, for example "Looks like a database password and an API key. They will be replaced with placeholders before anything is stored or sent to the model." Two buttons: **Edit request** and **Continue with masking**.
+- Only the redacted text is stored (epic description, alert answer) and sent on. The raw text is never written to the database, the event log or the logs. The API behaves the same way and returns the findings in its response.
+- The board header and the run page show a "N secrets masked" badge from the `redaction` events, with counts per kind on hover. Values are never shown.
+
 ## Live updates
 
 - With `features.sse` on: `GET /projects/{id}/events` streams new `TicketEvent`s from the event log (`EventLog.since`), with `Last-Event-ID` resume. HTMX `sse` extension swaps the affected card or column.
@@ -43,6 +50,7 @@ SortableJS within the To do column only, to reorder priority (`POST /tickets/{ke
 | POST | `/api/v1/projects/{id}/epics` | Same as Create epic |
 | POST | `/api/v1/alerts/{id}/answer` | Answer an alert (enqueues resume) |
 | POST | `/api/v1/runs/{id}/resume` | Retry a run paused by alert 4 |
+| POST | `/api/v1/scan` | Check free text for sensitive data; returns findings (kinds and placeholders only) |
 
 ## Auth
 
@@ -63,4 +71,5 @@ Jinja macros in `templates/components/`: `card`, `badge`, `column`, `metric_tile
 - **AC-M06-07** Estimated tokens and unknown cost are labelled correctly on metrics pages (no "$0").
 - **AC-M06-08** The comparison page renders three strategies from a sample results file and refuses to mix estimated with measured figures.
 - **AC-M06-09** The JSON API returns valid schema-shaped data for each endpoint.
+- **AC-M06-11** Typing a fake API key and a connection string with a password into Create epic shows the warning with both kinds; after "Continue with masking", the stored epic description, the event log and the logs contain placeholders and never the raw values; the board shows the "secrets masked" badge.
 - **AC-M06-10** Pages are usable at 1280 px and 390 px widths (no horizontal scroll on the board; columns stack on narrow screens).

@@ -23,6 +23,7 @@
 - [ ] T01-13 Concurrency semaphore and rate limiter
 - [ ] T01-14 Retry with backoff, `Retry-After`, fatal passthrough (AC-M01-03, AC-M01-04)
 - [ ] T01-15 Usage rows per attempt + ticket usage event (AC-M01-07)
+- [ ] T01-16a Redaction step before budget and cache, per-run mapping, `redactions` on usage rows, `redaction` events (AC-M01-16)
 - [ ] T01-16 `build_gateway` factory; grep test for provider isolation (AC-M01-01)
 
 ## Tools

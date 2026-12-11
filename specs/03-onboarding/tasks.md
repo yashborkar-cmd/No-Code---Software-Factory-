@@ -17,6 +17,7 @@
 - [ ] T03-10 Repo outline (AC-M03-07)
 - [ ] T03-11 Database: SQLite file and schema files, digest, drift (AC-M03-08)
 - [ ] T03-12 Baseline tests via `SandboxClient` (AC-M03-10)
+- [ ] T03-12a Secret scan of the workspace, findings on the profile, redacted snippets, outline and digest (AC-M03-12)
 - [ ] T03-13 Profile cache and `onboard()` entry point with progress events (AC-M03-10, AC-M03-11)
 
 ## Flagged extras
