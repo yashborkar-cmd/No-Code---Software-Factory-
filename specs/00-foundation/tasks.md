@@ -24,7 +24,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Storage
 
-- [ ] T00-12 `db.py` connection helper (WAL, foreign keys, transactions)
+- [x] T00-12 `db.py` connection helper (WAL, foreign keys, transactions). Proved by `tests/unit/m00/test_db.py`. Decision: autocommit connections with explicit `transaction()`; a nested `transaction()` joins the outer one so repositories can share it
 - [ ] T00-13 Migration runner and `001_initial.sql` (AC-M00-06)
 - [ ] T00-14 Project, profile and run repositories
 - [ ] T00-15 Ticket repository with atomic key allocation, links, comments (AC-M00-07)
