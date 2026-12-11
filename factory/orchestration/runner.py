@@ -101,8 +101,14 @@ class Orchestrator:
 
     async def resume(self, run_id: str, answer: str | None = None) -> Outcome:
         """Continue a run: with an alert answer (`Command(resume=answer)`), or from its last
-        checkpoint after a restart."""
-        return await self._invoke(run_id, None if answer is None else Command(resume=answer))
+        checkpoint after a restart. When several parallel tasks wait on the same alert
+        (alert 4 hits every task in flight), each pending interrupt gets the answer."""
+        if answer is None:
+            return await self._invoke(run_id, None)
+        snapshot = await self.app.aget_state(self.config(run_id))
+        pending = [i.id for task in snapshot.tasks for i in task.interrupts]
+        resume = {i: answer for i in pending} if len(pending) > 1 else answer
+        return await self._invoke(run_id, Command(resume=resume))
 
     async def _invoke(self, run_id: str, payload: Any) -> Outcome:
         try:
