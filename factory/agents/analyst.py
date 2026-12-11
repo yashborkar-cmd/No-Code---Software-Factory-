@@ -82,7 +82,7 @@ def analyst_prompt(data: AnalystInput) -> str:
         parts.append(as_data("database", data.database_digest))
     if data.routes:
         parts.append(as_data("existing_routes", "\n".join(data.routes)))
-    parts.append("Write the requirements.")
+    parts.append("Write the requirements now.")
     return "\n".join(parts)
 
 
