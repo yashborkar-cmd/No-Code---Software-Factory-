@@ -10,7 +10,7 @@
 ## Graph
 
 - [x] T05-05 State and reducers: `tests/workflow/test_state.py`
-- [ ] T05-06 Graph skeleton with routing for four routes (AC-M05-02, AC-M05-03)
+- [x] T05-06 Graph skeleton with routing for four routes (AC-M05-02, AC-M05-03): `tests/workflow/test_graph.py` (`test_ac_m05_02_bug_fix_route_makes_at_most_two_calls`, `test_ac_m05_03_feature_route_uses_exactly_one_spec_call`)
 - [ ] T05-07 Task worker subgraph with safety scan and task checks
 - [ ] T05-08 Dispatch with `Send`, concurrency cap, QA criteria task in parallel (AC-M05-04)
 - [ ] T05-09 Merge queue without bisect; conflicts; regression guard (AC-M05-08)

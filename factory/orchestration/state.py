@@ -64,6 +64,9 @@ class FactoryState(TypedDict, total=False):
     test_report: Annotated[TestReport | None, latest]
     review: Annotated[ReviewReport | None, latest]
     integration_rounds: Annotated[int | None, latest]
+    next: Annotated[str | None, latest]                 # routing hint from integrate/review
+    gate_alert: Annotated[str | None, latest]           # alert 7 to wait for ("" = none)
+    gated: Annotated[list[str], append_unique]          # alert-7 answers already recorded
     # outcome
     alerts: Annotated[list[str], append]
     errors: Annotated[list[str], append]

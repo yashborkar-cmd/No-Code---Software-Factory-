@@ -70,3 +70,37 @@ def onboard_with_fixture_roots(deps):
         return onboard(project, conn=deps.conn, sandbox=deps.sandbox, policy=deps.policy,
                        workspaces_root=deps.workspaces_root, allowed_roots=[FIXTURE_REPOS])
     return run
+
+
+# ---- projects, epics and runs -----------------------------------------------------------
+
+def new_project(deps, *, key: str = "TD", kind: str = "new", path=None):
+    from factory.schemas.common import utcnow
+    from factory.schemas.project import Project, ProjectSource
+
+    project = Project(id=f"p{key.lower()}", key=key, name=f"Project {key}",
+                      source=ProjectSource(kind=kind, url=None, branch=None,
+                                           path=str(path) if path else None),
+                      created_at=utcnow())
+    deps.projects.create(project)
+    if kind == "local":
+        deps.onboard = onboard_with_fixture_roots(deps)
+    return project
+
+
+def new_run(deps, request: str, *, kind: str = "new", path=None, key: str = "TD",
+            strategy: str = "parallel", preset: str = "balanced"):
+    from factory.orchestration.runner import create_run
+
+    project = new_project(deps, key=key, kind=kind, path=path)
+    epic = deps.tickets.create_epic(project.id, request[:60], request)
+    return create_run(deps, project.id, epic.key, strategy=strategy, preset=preset)
+
+
+async def run_request(deps, request: str, **kwargs):
+    from factory.orchestration.runner import Orchestrator
+
+    run = new_run(deps, request, **kwargs)
+    async with Orchestrator(deps) as orch:
+        outcome = await orch.start(run.id)
+    return run, outcome
