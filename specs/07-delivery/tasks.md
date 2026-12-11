@@ -17,4 +17,13 @@
 
 ## Done when
 
-- [ ] All AC-M07 tests pass; `specs/README.md` status updated
+- [x] All AC-M07 tests pass; `specs/README.md` status updated
+
+## Notes for the other modules
+
+- `build_delivery` is found by M05's `deliver` node (`factory.delivery.build_delivery`); the whole M05 workflow suite runs through it.
+- `auto_pr` (spec, delivery builder step 5) is not a field of the M00 `Policy`, so no contract was changed: the builder reads `state["auto_pr"]` (default false). Without it the delivery page offers the push as a button.
+- The worker must dispatch `JobKind.push_branch` and `JobKind.write_back` to `factory.delivery.jobs.handle_job(job, deps)` (M05 file, outside this module). Until that is wired, keep `features.github_pr` and `features.local_writeback` off.
+- The notifier is built with `factory.delivery.notify.build_notifier(policy)`; `build_deps` should assign it to `Deps.notifier` (alerts) when `features.notifications` is on. Delivery summaries use `deps.notifier` when it has a `delivery` method, else build one from the environment.
+- `FACTORY_BASE_URL` (optional, default `http://localhost:8000`) sets the link base in messages; `GITHUB_API_URL` (optional) points the PR call at GitHub Enterprise.
+
