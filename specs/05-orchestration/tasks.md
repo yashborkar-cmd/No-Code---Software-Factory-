@@ -16,7 +16,7 @@
 - [x] T05-09 Merge queue without bisect; conflicts; regression guard (AC-M05-08): `tests/workflow/test_merge_queue.py` (`test_ac_m05_08_unfixable_regression_discards_the_patch`)
 - [x] T05-10 Fix loop with fingerprint early stop and parking (AC-M05-06): `tests/workflow/test_fix_loop.py` (`test_ac_m05_06_*`)
 - [x] T05-11 Review node and blocking-issue handling: `tests/workflow/test_review.py`
-- [ ] T05-12 Deliver node calling M07; pass rate; run status (AC-M05-01)
+- [x] T05-12 Deliver node calling M07; pass rate; run status (AC-M05-01): `tests/workflow/test_deliver.py` (`test_ac_m05_01_new_app_runs_end_to_end_and_every_ticket_closes`)
 - [ ] T05-13 Budget stop and partial delivery (AC-M05-09)
 - [ ] T05-14 Agent-owned failure handling table (violation, unsafe, unverified, analysis-only)
 
