@@ -2,7 +2,7 @@
 
 ## Base
 
-- [ ] T04-01 `BaseAgent` with structured and code calls, repair, continuation (AC-M04-03)
+- [x] T04-01 `BaseAgent` with structured and code calls, repair, continuation (AC-M04-03). Proved by `tests/unit/m04/test_base.py` (`test_ac_m04_03_one_repair_then_success`, `test_ac_m04_03_malformed_twice_exactly_one_repair_then_parse_error`, continuation, code blocks, handoff cap, timeout). Decisions: the prompt version sent is `<agent>@<v>+_shared@<v>`, so editing either file changes the cache key; `call_code` also makes one repair call when the answer holds no block; the per-agent `timeout_s` wraps each call (`ProviderTimeout`); rule breaks raise `OutputRejected` (a `ParseError`) from `factory/agents/types.py`; `pyproject.toml` package data now includes the prompt and template files
 - [ ] T04-02 Context helpers: spec digest, code context, language brief
 - [ ] T04-03 Use the `agents`, `classifier` and `routes` policy sections defined by M00; log any further policy needs as an M00 contract change request
 - [ ] T04-04 Shared prompt and per-agent prompt files with versions (AC-M04-01)

@@ -52,7 +52,7 @@ live = [
 include = ["factory*"]
 
 [tool.setuptools.package-data]
-factory = ["storage/migrations/*.sql"]
+factory = ["storage/migrations/*.sql", "agents/prompts/*.md", "agents/templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
