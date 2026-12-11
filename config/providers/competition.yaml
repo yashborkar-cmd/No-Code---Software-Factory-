@@ -1,0 +1,34 @@
+# Competition-day provider. TEMPLATE: fill in from the competition API docs, then run
+#   python scripts/probe_provider.py --provider competition
+# and check that every response_map path resolves. No code change is needed.
+# Select with LLM_PROVIDER=competition; the key comes from LLM_API_KEY (.env).
+name: competition
+kind: http_template
+base_url: https://example.invalid/v1          # TODO: competition base URL
+path: /chat/completions                       # TODO: endpoint path
+method: POST
+auth: {header: Authorization, format: "Bearer {api_key}"}   # TODO: header name and format
+headers: {}                                   # extra static headers, if the docs ask for any
+request_template:                             # TODO: match the documented request body
+  model: "{{model}}"
+  messages: "{{messages}}"                    # list of {role, content} (keys below)
+  max_tokens: "{{max_tokens}}"
+  temperature: "{{temperature}}"
+message_format: {role_key: role, content_key: content}
+# system_role: false folds the system prompt into the first user message.
+capabilities: {system_role: true, json_mode: false, max_context: 32000, streaming: false}
+response_map:                                 # dotted paths with [index]; missing -> None
+  content: choices[0].message.content
+  input_tokens: usage.prompt_tokens           # leave as is if absent: tokens are estimated
+  output_tokens: usage.completion_tokens
+  total_tokens: usage.total_tokens
+  finish_reason: choices[0].finish_reason
+  model: model
+error_map:
+  rate_limited: [429]
+  retryable: [500, 502, 503, 504]
+  fatal: [400, 401, 403, 404]
+  retry_after_header: Retry-After
+  fatal_body_patterns: ["quota", "insufficient", "invalid api key"]
+timeouts: {connect_s: 5, read_s: 60}
+rate_limit: {requests_per_minute: 60}         # TODO: published rate limit
