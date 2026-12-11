@@ -2,7 +2,7 @@
 
 ## Sources
 
-- [ ] T03-01 `templates/fastapi_sqlite/` passes its own tests
+- [x] T03-01 `templates/fastapi_sqlite/` passes its own tests. Proved by `tests/unit/m03/test_template.py` (`test_template_passes_its_own_tests` runs the template's pytest in a copy: 4 passed; LF endings; detected as python with `app.main:app`) and `tests/integration/m03/test_template_preview.py` (docker: starts as a preview, `/health`, `/docs`, `/` answer). Decisions: database via stdlib `sqlite3` (`DATABASE_PATH`, default `data/app.db`), tables listed in `app/db.py` `SCHEMA`; placeholders `{{APP_NAME}}`, `{{APP_DESCRIPTION}}`, `{{ENDPOINTS}}` in the README and page
 - [ ] T03-02 GitHub clone with branch, SHA, token handling (AC-M03-01)
 - [ ] T03-03 Local copy with exclusions; source unchanged (AC-M03-02)
 - [ ] T03-04 Allowed-roots and size limits (AC-M03-03)

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{APP_NAME}}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+  </style>
+</head>
+<body>
+  <h1>{{APP_NAME}}</h1>
+  <p id="status">Checking the API...</p>
+  <p><a href="/docs">API documentation</a></p>
+  <script>
+    fetch("/health")
+      .then((response) => response.json())
+      .then((body) => { document.getElementById("status").textContent = "API status: " + body.status; })
+      .catch(() => { document.getElementById("status").textContent = "API not reachable"; });
+  </script>
+</body>
+</html>
