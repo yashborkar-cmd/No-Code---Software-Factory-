@@ -98,16 +98,27 @@ Every demo extra (bisect, model routing, record and replay, live databases, Java
 
 ## Commands
 
-Commands are added here by M00 and M08 once the tooling exists. Expected:
+Real commands (M00). Run from the repository root.
 
 ```
-pip install -e ".[dev]"        install
-pytest                          all tests
-pytest -m "not docker"          tests without Docker
-python -m factory.web           start the web app (development)
-python -m factory.orchestration.worker   start the worker (development)
-docker compose up               full stack
-python scripts/probe_provider.py   check the competition API
+python -m venv .venv                     create the virtual environment (once)
+.venv\Scripts\activate                   activate on Windows (source .venv/bin/activate on Linux)
+pip install -e ".[dev]"                  install (add ",live" for the live-database drivers)
+pytest                                   all tests
+pytest -m "not docker"                   tests without Docker
+pytest tests/unit/m00                    one module's unit tests
+ruff check factory tests                 lint
+python -m factory.storage.migrate        create or upgrade data/factory.db
+python scripts/seed_demo.py              seed the demo project and board (LM-1 to LM-10)
+```
+
+Added by later modules once the tooling exists:
+
+```
+python -m factory.web                    start the web app (M06)
+python -m factory.orchestration.worker   start the worker (M05)
+python scripts/probe_provider.py         check the competition API (M01)
+docker compose up                        full stack (M08)
 ```
 
 ## Git
