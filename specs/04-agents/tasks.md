@@ -22,7 +22,7 @@
 
 ## Quality gates
 
-- [ ] T04-15 Import-boundary test (AC-M04-11)
+- [x] T04-15 Import-boundary test (AC-M04-11). Proved by `tests/unit/m04/test_import_boundary.py` (`test_ac_m04_11_no_forbidden_imports` per file, `test_ac_m04_11_agents_never_construct_or_call_each_other`, `test_ac_m04_11_llm_calls_only_through_the_context_gateway`). Decision: the check is on each file's own imports (AST), since importing `factory.onboarding.index` loads the onboarding package, which imports storage transitively; from onboarding only `factory.onboarding.index` (`locate`, `read_snippet`, `CodeRef`) is allowed, and from the LLM package only the parsing and token helpers. Also forbidden: `subprocess`, `sqlite3`, `docker`, HTTP clients and provider SDKs
 - [ ] T04-16 Prompt size snapshot (AC-M04-12)
 - [ ] T04-17 Mock fixtures for new app, feature and bug fix flows
 - [ ] T04-18 `context.as_data` markers, escaping, shared prompt rule (AC-M04-13)
