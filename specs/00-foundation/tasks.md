@@ -45,7 +45,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Done when
 
-- [ ] All AC-M00 tests pass; `specs/README.md` status updated
+- [x] All AC-M00 tests pass; `specs/README.md` status updated. 350 passed, 0 skipped, on Windows with Python 3.14.11; fresh clone + `pip install -e ".[dev]"` + `pytest` verified; `ruff check` clean. Every AC-M00-01 to AC-M00-13 has at least one `test_ac_m00_NN_*` test. Not run on Linux yet; the symlink-escape test uses a directory junction on Windows without symlink privilege
 
 ## Contract change requests
 
