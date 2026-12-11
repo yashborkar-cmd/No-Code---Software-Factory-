@@ -32,7 +32,7 @@
 
 ## Flagged extras
 
-- [ ] T01-18 Model router with tier rules (`features.model_routing`) (AC-M01-13)
+- [x] T01-18 Model router with tier rules (`features.model_routing`) (AC-M01-13). Proved by `tests/unit/m01/test_router.py` (`test_ac_m01_13_*`, routing off always gives the default model). Decisions: with the flag on, an explicit `model_tier="strong"` on the request is honoured too; developer retries are detected from the ticket's `attempts` through `TicketRepo` (wired by `build_gateway`)
 - [ ] T01-19 Recording and replay providers (`features.record_replay`) (AC-M01-14)
 
 ## Done when
