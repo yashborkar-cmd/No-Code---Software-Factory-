@@ -30,4 +30,4 @@
 
 ## Done when
 
-- [ ] All AC-M06 tests pass; manual check at 1280 px and 390 px; `specs/README.md` status updated
+- [x] All AC-M06 tests pass; manual check at 1280 px and 390 px; `specs/README.md` status updated — proof: `pytest -m "not docker"` 1315 passed, 1 skipped; browser check at 1280 px and 390 px, no horizontal scroll
