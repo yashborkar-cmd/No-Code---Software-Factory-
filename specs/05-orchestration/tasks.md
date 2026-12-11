@@ -14,7 +14,7 @@
 - [x] T05-07 Task worker subgraph with safety scan and task checks: `tests/workflow/test_task_worker.py`
 - [x] T05-08 Dispatch with `Send`, concurrency cap, QA criteria task in parallel (AC-M05-04): `tests/workflow/test_dispatch.py` (`test_ac_m05_04_parallel_tasks_overlap_and_qa_runs_alongside`, `test_ac_m05_04_never_more_than_the_cap`)
 - [x] T05-09 Merge queue without bisect; conflicts; regression guard (AC-M05-08): `tests/workflow/test_merge_queue.py` (`test_ac_m05_08_unfixable_regression_discards_the_patch`)
-- [ ] T05-10 Fix loop with fingerprint early stop and parking (AC-M05-06)
+- [x] T05-10 Fix loop with fingerprint early stop and parking (AC-M05-06): `tests/workflow/test_fix_loop.py` (`test_ac_m05_06_*`)
 - [ ] T05-11 Review node and blocking-issue handling
 - [ ] T05-12 Deliver node calling M07; pass rate; run status (AC-M05-01)
 - [ ] T05-13 Budget stop and partial delivery (AC-M05-09)
