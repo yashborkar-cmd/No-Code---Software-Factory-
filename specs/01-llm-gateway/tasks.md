@@ -18,7 +18,7 @@
 
 ## Gateway
 
-- [ ] T01-11 Budget tracker (AC-M01-05)
+- [x] T01-11 Budget tracker (AC-M01-05). Proved by `tests/unit/m01/test_budget.py` (`test_ac_m01_05_*`) and, at gateway level, `test_gateway_budget_cache.py::test_ac_m01_05_*` (T01-14). Decisions: enforced kinds are `time`, `calls`, `tokens` (used + projected) and `cost` (known cost only; unknown cost is counted, never added as 0); retries are tracked for the snapshot, the per-task retry limit stays with the orchestrator; calls without a run id share one bucket with the default preset; `start()` can seed spent usage after a restart
 - [ ] T01-12 Cache key and lookup/store (AC-M01-06)
 - [ ] T01-13 Concurrency semaphore and rate limiter
 - [ ] T01-14 Retry with backoff, `Retry-After`, fatal passthrough (AC-M01-03, AC-M01-04)
