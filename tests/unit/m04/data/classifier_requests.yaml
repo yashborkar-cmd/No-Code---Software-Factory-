@@ -1,0 +1,22 @@
+# 20 labelled classifier samples (AC-M04-02). `code`: the project has existing code;
+# `mode` defaults to full. Labels are the expected task type and route.
+- {request: "Build a to-do app where users can add, complete and delete tasks.", source: new, code: false, task_type: new_app, route: new_app}
+- {request: "Create a leave request system for employees with manager approval.", source: new, code: false, task_type: new_app, route: new_app}
+- {request: "I need a simple inventory tracker web app", source: new, code: false, task_type: new_app, route: new_app}
+- {request: "Make a small API for a bookshop with books and authors", source: new, code: false, task_type: new_app, route: new_app}
+- {request: "Fix the 500 error when submitting a leave request with an empty reason", source: local, code: true, task_type: bug_fix, route: bug_fix}
+- {request: "The balance calculation crashes with a TypeError when used is None", source: local, code: true, task_type: bug_fix, route: bug_fix}
+- {request: "Login fails after a password reset", source: github, code: true, task_type: bug_fix, route: bug_fix}
+- {request: "Traceback (most recent call last):\n  File \"app/services.py\", line 22, in can_approve\nZeroDivisionError: division by zero", source: local, code: true, task_type: bug_fix, route: bug_fix}
+- {request: "The discount is applied twice, please fix it", source: github, code: true, task_type: bug_fix, route: bug_fix}
+- {request: "Users get an exception when the cart is empty", source: local, code: true, task_type: bug_fix, route: bug_fix}
+- {request: "Add an endpoint to export leave requests as CSV", source: local, code: true, task_type: feature, route: feature}
+- {request: "Implement pagination for the GET /orders endpoint", source: github, code: true, task_type: feature, route: feature}
+- {request: "Support filtering products by category", source: github, code: true, task_type: feature, route: feature}
+- {request: "Integrate Slack notifications when a leave is approved", source: local, code: true, task_type: feature, route: feature}
+- {request: "Allow managers to reject leave requests with a comment", source: local, code: true, task_type: feature, route: feature}
+- {request: "Add a dark mode toggle to the settings page", source: github, code: true, task_type: feature, route: feature}
+- {request: "Refactor the pricing service into smaller functions", source: local, code: true, task_type: refactor, route: feature}
+- {request: "Clean up the orders router and rename confusing variables", source: github, code: true, task_type: refactor, route: feature}
+- {request: "Restructure the project so services live in their own package", source: local, code: true, task_type: refactor, route: feature}
+- {request: "Add a reporting dashboard for monthly sales", source: local, code: true, mode: analysis_only, task_type: feature, route: analysis_only}
