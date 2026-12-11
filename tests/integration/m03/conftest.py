@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -24,5 +25,8 @@ def docker_available() -> bool:
 
 @pytest.fixture(autouse=True)
 def _skip_without_docker(request):
-    if request.node.get_closest_marker("docker") and not docker_available():
+    # M03_LIVE_POSTGRES_URL: a Postgres server is provided, so the live test needs no daemon.
+    provided = request.node.get_closest_marker("docker") and os.environ.get(
+        "M03_LIVE_POSTGRES_URL") and "live_postgres" in request.node.nodeid
+    if request.node.get_closest_marker("docker") and not provided and not docker_available():
         pytest.skip("Docker daemon not available (docker-marked test)")

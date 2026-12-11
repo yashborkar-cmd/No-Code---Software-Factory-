@@ -22,7 +22,7 @@
 
 ## Flagged extras
 
-- [ ] T03-14 Live Postgres and MySQL read-only analysis (`features.live_database`) (AC-M03-09)
+- [x] T03-14 Live Postgres and MySQL read-only analysis (`features.live_database`) (AC-M03-09). Proved by `tests/unit/m03/test_live_database.py` (`test_ac_m03_09_*` on fakes: Postgres runs `SET TRANSACTION READ ONLY` and `SET LOCAL statement_timeout` before inspection and always rolls back; MySQL sets a read-only session and `max_execution_time`; other dialects refused; failures logged by type with `reader:[REDACTED]@host`, never the password; used only with the flag and no other source; URL from `DATABASE_URL_READONLY`) and `tests/integration/m03/test_live_postgres.py` (docker: real `postgres:16-alpine`, the server reports `transaction_read_only = on` and `statement_timeout = 5s` inside the inspection, tables, unique and foreign keys read, no statement reads a user table). On this host the docker test is skipped because SQLAlchemy's C extension is blocked by Application Control and psycopg is not installed; it passed in a `python:3.12-slim` container next to a Postgres container (`M03_LIVE_POSTGRES_URL`). Decisions: SQLAlchemy is imported lazily (live flag only); engine and inspector are injectable for tests; MariaDB uses `max_statement_time`
 
 ## Done when
 
