@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "factory"
+version = "0.1.0"
+description = "AI Software Factory: plain-language request to tested, working code"
+requires-python = ">=3.11"
+dependencies = [
+    # M00 foundation
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "pyyaml>=6.0",
+    # M01 LLM gateway, M02 broker client, M07 delivery
+    "httpx>=0.27",
+    # M02 sandbox
+    "docker>=7.0",
+    # M02 broker, M06 web
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    # M06 web, M07 delivery
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "sse-starlette>=2.0",
+    # M03 onboarding
+    "tree-sitter>=0.22",
+    "tree-sitter-python",
+    "tree-sitter-javascript",
+    "tree-sitter-typescript",
+    "tree-sitter-java",
+    "tree-sitter-c-sharp",
+    "sqlalchemy>=2.0",
+    # M05 orchestration
+    "langgraph>=0.2",
+    "langgraph-checkpoint-sqlite>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+]
+# M03 live database analysis (feature flag live_database only)
+live = [
+    "psycopg[binary]>=3.1",
+    "pymysql>=1.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["factory*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "docker: needs a running Docker daemon (skipped when unavailable)",
+    "network: needs network access (never run in CI by default)",
+]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -4,7 +4,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Skeleton
 
-- [ ] T00-01 `pyproject.toml`, `.gitignore`, `.env.example`, package folders, pytest config (markers `docker`, `network`) (AC-M00-01)
+- [x] T00-01 `pyproject.toml`, `.gitignore`, `.env.example`, package folders, pytest config (markers `docker`, `network`) (AC-M00-01). Proved by `tests/unit/m00/test_skeleton.py` (all `test_ac_m00_01_*`). Decision: later modules' deps are in `dependencies` with a comment per module; the live-database drivers (psycopg, pymysql) are in a `[live]` extra because they are needed only behind the `live_database` flag.
 - [ ] T00-02 `config/policy.yaml`, `config/models.yaml`, `config/providers/mock.yaml` with all sections and defaults
 - [ ] T00-03 Add the Commands section to `CLAUDE.md` with the real commands
 
