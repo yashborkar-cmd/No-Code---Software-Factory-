@@ -2,7 +2,7 @@
 .env
 
 # Runtime data
-data/
+/data/
 workspaces/
 recordings/
 

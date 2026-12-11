@@ -29,10 +29,16 @@ def test_ac_m00_01_pytest_markers_declared() -> None:
     assert "network:" in markers
 
 
-@pytest.mark.parametrize("name", [".env", "data/", "workspaces/", "recordings/", "__pycache__/"])
+@pytest.mark.parametrize("name", [".env", "/data/", "workspaces/", "recordings/", "__pycache__/"])
 def test_ac_m00_01_gitignore(name: str) -> None:
     lines = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert name in lines
+
+
+def test_ac_m00_01_gitignore_data_rule_is_root_only() -> None:
+    """An unanchored `data/` also hides nested test and fixture folders (`Data/` on Windows)."""
+    lines = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "data/" not in lines
 
 
 def test_ac_m00_01_env_example_has_no_secret_values() -> None:
