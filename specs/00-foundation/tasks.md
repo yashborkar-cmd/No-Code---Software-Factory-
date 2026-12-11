@@ -25,7 +25,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 ## Storage
 
 - [x] T00-12 `db.py` connection helper (WAL, foreign keys, transactions). Proved by `tests/unit/m00/test_db.py`. Decision: autocommit connections with explicit `transaction()`; a nested `transaction()` joins the outer one so repositories can share it
-- [ ] T00-13 Migration runner and `001_initial.sql` (AC-M00-06)
+- [x] T00-13 Migration runner and `001_initial.sql` (AC-M00-06). Proved by `tests/unit/m00/test_migrate.py` (`test_ac_m00_06_*`, including two threads migrating at once); `python -m factory.storage.migrate` run by hand. Decisions: extra `project_counters` table for key allocation; `usage_records.run_id` has no foreign key so usage can be recorded without a run (probe script, gateway tests); each migration runs under `BEGIN IMMEDIATE` and re-checks the version
 - [ ] T00-14 Project, profile and run repositories
 - [ ] T00-15 Ticket repository with atomic key allocation, links, comments (AC-M00-07)
 - [ ] T00-16 Event log written in the same transaction as ticket writes (AC-M00-09)
