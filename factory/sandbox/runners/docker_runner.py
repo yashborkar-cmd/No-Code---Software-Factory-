@@ -92,6 +92,10 @@ class DockerRunner:
         out_dir.mkdir(parents=True, exist_ok=True)
         config, network = self._config(spec, workspace, out_dir)
         started = time.monotonic()
+        if spec.cache_volume:
+            self.broker.ensure_volume(spec.cache_volume, {
+                "factory.kind": "cache",
+                **{k: v for k, v in spec.labels.items() if k == "factory.project"}})
         container_id = self.broker.start(config)
         tail = OutputTail()
         tail.last_output = started
