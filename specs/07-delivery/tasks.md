@@ -7,12 +7,12 @@
 - [x] T07-03 Deployment files for new apps (AC-M07-07). Proved by `tests/unit/m07/test_deploy_files.py::test_ac_m07_07_new_app_gets_all_deployment_files`
 - [x] T07-04 `build_delivery`: pass rate, labels, preview + smoke, idempotent (AC-M07-02, AC-M07-03). Proved by `tests/unit/m07/test_build.py::test_ac_m07_02_labels_for_full_partial_unsafe_and_unverified`, `::test_ac_m07_03_preview_failure_is_in_the_report_not_raised`, `::test_rebuilding_overwrites_files_and_row_and_replaces_the_preview`; M05 `tests/workflow` also run through it
 
-- [ ] T07-04a Sensitive-data report section and outgoing secret check before zip, push and write-back (AC-M07-08)
+- [x] T07-04a Sensitive-data report section and outgoing secret check before zip, push and write-back (AC-M07-08). Proved by `tests/unit/m07/test_build.py::test_ac_m07_08_report_shows_sensitive_counts_and_findings_without_values`, `::test_ac_m07_08_introduced_key_sets_unsafe_and_zip_has_the_placeholder`, `test_github.py::test_ac_m07_08_introduced_secret_blocks_the_push`, `test_writeback.py::test_ac_m07_08_introduced_secret_blocks_write_back`
 
 ## Flagged extras
 
 - [x] T07-05 GitHub branch push and PR (`features.github_pr`) (AC-M07-04). Proved by `tests/unit/m07/test_github.py::test_ac_m07_04_branch_pushed_and_pr_opened_with_the_expected_request`, `::test_ac_m07_04_pr_is_a_draft_when_the_delivery_has_a_label`, `::test_ac_m07_04_token_never_appears_in_logs_events_or_files` (local bare repository, mocked API)
-- [ ] T07-06 Local write-back with git branch or backups (`features.local_writeback`) (AC-M07-05)
+- [x] T07-06 Local write-back with git branch or backups (`features.local_writeback`) (AC-M07-05). Proved by `tests/unit/m07/test_writeback.py::test_ac_m07_05_git_folder_gets_a_new_branch_with_one_commit`, `::test_ac_m07_05_uncommitted_changes_refuse_and_nothing_is_touched`, `::test_ac_m07_05_plain_folder_is_backed_up_before_files_are_written`
 - [ ] T07-07 Slack and email notifier (`features.notifications`) (AC-M07-06)
 
 ## Done when
