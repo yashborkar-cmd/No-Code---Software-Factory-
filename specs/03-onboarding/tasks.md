@@ -10,7 +10,7 @@
 
 ## Analysis
 
-- [ ] T03-06 Fixture repositories for Python, Node, Java, C#
+- [x] T03-06 Fixture repositories for Python, Node, Java, C#. Proved by `tests/unit/m03/test_fixture_repos.py` (each sample detected by M02's registry; the Python sample passes its own tests; LF endings). Samples in `fixtures/repos/`: `python_fastapi`, `node_express` (JavaScript and TypeScript, Prisma), `java_spring` (Maven, JPA), `csharp_aspnet` (EF Core), plus `secrets_repo` with three fake secrets for T03-12a. SQLite database files are created by the tests, not committed
 - [ ] T03-07 Framework, command and mode detection (AC-M03-04)
 - [ ] T03-08 tree-sitter index for five languages, with routes (AC-M03-05)
 - [ ] T03-09 `locate` and `read_snippet` (AC-M03-06)

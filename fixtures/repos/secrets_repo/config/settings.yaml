@@ -1,0 +1,4 @@
+# Fake values for the M03 secret-scan test.
+smtp:
+  host: smtp.example.invalid
+  smtp_password: "Sunset-Lake-2026"
