@@ -2,7 +2,7 @@
 
 ## Helpers
 
-- [ ] T01-01 `tokens.estimate` and `CostCalculator` (AC-M01-07)
+- [x] T01-01 `tokens.estimate` and `CostCalculator` (AC-M01-07). Proved by `tests/unit/m01/test_tokens_cost.py` (`test_ac_m01_07_*`). Decisions: `models.yaml` is read by `factory/llm/models.py` (`ModelsConfig`; prices are per 1M tokens); the default model is the cheap tier; estimated tokens give `cost_usd=None` with the estimate kept apart as `estimated_cost_usd`
 - [ ] T01-02 `parsing.extract_json` + `repair_prompt` (AC-M01-09)
 - [ ] T01-03 File and edit block parsers with path checks (AC-M01-10)
 - [ ] T01-04 `is_truncated` + continuation helper (AC-M01-11)
