@@ -38,4 +38,12 @@
 
 ## Done when
 
-- [ ] All AC-M05 tests pass; workflow tests green on the mock provider; `specs/README.md` status updated
+- [x] All AC-M05 tests pass; workflow tests green on the mock provider; `specs/README.md` status updated
+
+## Notes
+
+- All M05 tests live in `tests/workflow/` (unit-level service tests included), as agreed for this module; 99 tests, 2 of them docker-marked (`test_docker_e2e.py`: new app and bug fix with the real sandbox, both passing on Docker 29.10).
+- M07 is not built yet: `deliver` calls `factory.delivery.build_delivery` when it exists, otherwise `orchestration/delivery.py` writes `report.md` and `project.zip` (no preview, no outward action).
+- A task blamed after its merge (integration or review) keeps its merged code when the fix loop stops (ledger `done`, comment on the ticket); only a task whose patch was discarded in the merge queue is parked.
+- With `features.bisect` on, queued tasks merge together and are checked once; bisect runs only on failure.
+- No contract change was needed.
