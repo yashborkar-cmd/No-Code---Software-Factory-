@@ -175,6 +175,12 @@ class DockerBroker:
             raise SandboxError(f"image build failed: {exc.explanation or exc}") from exc
         return image.id, "\n".join(lines[-100:])
 
+    def list_images(self, kind: str) -> list[str]:
+        """Tags of images labelled `factory.kind=<kind>`."""
+        images = self._call(lambda: self.client.images.list(
+            filters={"label": f"factory.kind={kind}"}))
+        return sorted({tag.split(":")[0] for image in images for tag in (image.tags or [])})
+
     def remove_image(self, tag: str) -> None:
         import docker.errors
 
