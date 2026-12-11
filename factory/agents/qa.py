@@ -333,7 +333,8 @@ class QAEngineer(BaseAgent):
                 f"Failing tests: {', '.join(f.test_id for f in failures)}\n"
                 f"Location: {where}\nMessage: {first.message.strip()[:500]}\n"
                 f"Trace (last lines):\n{tail}", "report").text
-            drafts.append(BugDraft(title=f"{first.test_id} fails: {message}{more}",
+            title = redact(f"{first.test_id} fails: {message}{more}", "report").text
+            drafts.append(BugDraft(title=title,
                                    description=description, fingerprint=fingerprint,
                                    criteria_ids=criteria,
                                    suspected_task_id=_owner(failures, plan, criteria)))
