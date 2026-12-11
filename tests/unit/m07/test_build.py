@@ -196,3 +196,36 @@ def test_ac_m07_08_introduced_key_sets_unsafe_and_zip_has_the_placeholder(deps):
     events = EventLog(deps.conn).since(run.project_id)
     assert any(e.kind == "delivery.blocked" for e in events)
     assert FAKE_KEY not in repr([e.data for e in events])
+
+
+# ---- AC-M07-08 (report part) ---------------------------------------------------------------
+
+def test_ac_m07_08_report_shows_sensitive_counts_and_findings_without_values(deps):
+    from factory.core.redaction import fingerprint
+    from factory.schemas.security import SecretFinding
+
+    from .conftest import OLD_KEY
+
+    finding = SecretFinding(kind="api_key", location="file", path="config/settings.py",
+                            line=7, fingerprint=fingerprint(OLD_KEY),
+                            placeholder="[REDACTED:api_key_1]")
+    run, state = make_run(deps, findings=[finding])
+    for kind in ("api_key", "api_key", "password"):
+        deps.events.append(state["project_id"],
+                           state["epic_key"], "redaction",
+                           {"kind": kind, "placeholder": "[REDACTED:x_1]",
+                            "location": "request", "run_id": run.id}, "user")
+    deps.events.append(state["project_id"], None, "redaction",       # another run's request
+                       {"kind": "jwt", "placeholder": "[REDACTED:jwt_1]",
+                        "location": "request", "run_id": "other-run"}, "user")
+    state["test_report"] = passing()
+    delivery = build_delivery(run.id, state, deps)
+    folder = Path(delivery.report_path).parent
+    md = (folder / "report.md").read_text(encoding="utf-8")
+    html = (folder / "report.html").read_text(encoding="utf-8")
+    assert "In your request: api_key: 2, password: 1" in md
+    assert "In the repository: api_key: 1" in md
+    assert "api_key in config/settings.py, line 7" in md and "environment variables" in md
+    assert "jwt" not in md
+    for text in (md, html):
+        assert OLD_KEY not in text and fingerprint(OLD_KEY) not in text

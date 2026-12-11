@@ -81,7 +81,7 @@ def make_run(deps, *, route: str = "feature", base: dict | None = None, main: di
     epic = deps.tickets.create_epic(project.id, "Add notes", "Add a notes page")
     run = create_run(deps, project.id, epic.key, strategy="parallel", preset="balanced")
     ws = RunWorkspace(deps.workspaces_root, project.id, run.id)
-    for rel, text in (base or {"app/main.py": "print(1)\n"}).items():
+    for rel, text in (base if base is not None else {"app/main.py": "print(1)\n"}).items():
         write(ws.base, rel, text)
     main_files = main if main is not None else {"app/main.py": "print(1)\nprint(2)\n"}
     for rel, text in main_files.items():
@@ -107,3 +107,28 @@ def passing(criteria=("AC-1", "AC-2")):
                       failures=[], level_reached="acceptance", isolation="docker",
                       criteria_coverage={c: "pass" for c in criteria},
                       passed_ids=[f"tests/test_a.py::test_ac_{c[3:]}" for c in criteria])
+
+
+def with_features(deps, **flags):
+    """Turn feature flags on for this test's deps."""
+    policy = deps.policy
+    deps.policy_source = policy.model_copy(
+        update={"features": policy.features.model_copy(update=flags)})
+    return deps
+
+
+def bare_remote(tmp_path: Path, files: dict[str, str] | None = None) -> tuple[Path, str]:
+    """A local bare repository with one commit on `main`. Returns (path, file:// URL)."""
+    bare = tmp_path / "remote.git"
+    seed = tmp_path / "seed"
+    seed.mkdir()
+    git(seed, "init", "-q", "-b", "main")
+    git(seed, "config", "user.email", "t@example.invalid")
+    git(seed, "config", "user.name", "T")
+    for rel, text in (files or {"app/main.py": "print(1)\n", "README.md": "# app\n"}).items():
+        write(seed, rel, text)
+    git(seed, "add", "-A")
+    git(seed, "commit", "-q", "-m", "initial")
+    git(tmp_path, "init", "-q", "--bare", "-b", "main", str(bare))
+    git(seed, "push", "-q", str(bare), "main")
+    return bare, bare.as_uri()

@@ -11,7 +11,7 @@
 
 ## Flagged extras
 
-- [ ] T07-05 GitHub branch push and PR (`features.github_pr`) (AC-M07-04)
+- [x] T07-05 GitHub branch push and PR (`features.github_pr`) (AC-M07-04). Proved by `tests/unit/m07/test_github.py::test_ac_m07_04_branch_pushed_and_pr_opened_with_the_expected_request`, `::test_ac_m07_04_pr_is_a_draft_when_the_delivery_has_a_label`, `::test_ac_m07_04_token_never_appears_in_logs_events_or_files` (local bare repository, mocked API)
 - [ ] T07-06 Local write-back with git branch or backups (`features.local_writeback`) (AC-M07-05)
 - [ ] T07-07 Slack and email notifier (`features.notifications`) (AC-M07-06)
 
