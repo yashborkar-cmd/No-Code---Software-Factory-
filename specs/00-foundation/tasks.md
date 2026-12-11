@@ -14,7 +14,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 - [x] T00-05 `settings.py` with secrets as `SecretStr` (AC-M00-04). Proved by `tests/unit/m00/test_settings.py` (`test_ac_m00_04_*`). Decisions: `FACTORY_ALLOWED_ROOTS` is kept as a string and parsed by the `allowed_roots` property; added `FACTORY_CONFIG_DIR` (default `./config`) so tests and services can point at another config folder; `SLACK_WEBHOOK_URL`, `ALERT_EMAIL_SMTP_PASSWORD` and `DATABASE_URL_READONLY` are also `SecretStr`; `secret_values()` feeds the redactor
 - [x] T00-06 `logging.py` with redacting filter (AC-M00-04). Proved by `tests/unit/m00/test_logging.py` (`test_ac_m00_04_*`). The filter sits on the handler and redacts message, exception text and fields; until T00-23 it replaces only the known secret-setting values
 - [x] T00-07 `policy.py`: model, loader, hot reload, last-known-good (AC-M00-03). Proved by `tests/unit/m00/test_policy.py` (`test_ac_m00_03_*`). `schemas/common.py` enums were created here because the policy model uses them. Decision: `ValidationLevel.import_` is the Python name for the value `import` (keyword)
-- [ ] T00-08 `paths.py`: `safe_join`, `is_allowed_source`, workspace helpers (AC-M00-05)
+- [x] T00-08 `paths.py`: `safe_join`, `is_allowed_source`, workspace helpers (AC-M00-05). Proved by `tests/unit/m00/test_paths.py` (`test_ac_m00_05_*`; on Windows without symlink privilege the escape test uses a directory junction). Decisions: any `..` component is rejected, even one that stays inside the root; with `FACTORY_ALLOWED_ROOTS` empty no local folder is an allowed source (most restrictive default), and the data and workspaces folders never are; ids used as path segments must match `[A-Za-z0-9_-]{1,64}`
 - [ ] T00-09 `ids.py`
 
 ## Contracts
