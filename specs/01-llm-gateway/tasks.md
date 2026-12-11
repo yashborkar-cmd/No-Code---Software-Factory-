@@ -28,7 +28,7 @@
 
 ## Tools
 
-- [ ] T01-17 `scripts/probe_provider.py` (AC-M01-15)
+- [x] T01-17 `scripts/probe_provider.py` (AC-M01-15). Proved by `tests/unit/m01/test_probe_provider.py` (`test_ac_m01_15_*`: against the local stub it prints status, latency, raw JSON and each resolved `response_map` path with the key redacted; a 401 exits 1 without the key) and run by hand with `--provider mock`. Decisions: exit 0 on success, 1 on a provider failure, 2 on a config error; `--config-dir` and `--max-tokens` options added; non-HTTP providers print the parsed response
 
 ## Flagged extras
 
