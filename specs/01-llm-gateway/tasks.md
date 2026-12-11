@@ -20,7 +20,7 @@
 
 - [x] T01-11 Budget tracker (AC-M01-05). Proved by `tests/unit/m01/test_budget.py` (`test_ac_m01_05_*`) and, at gateway level, `test_gateway_budget_cache.py::test_ac_m01_05_*` (T01-14). Decisions: enforced kinds are `time`, `calls`, `tokens` (used + projected) and `cost` (known cost only; unknown cost is counted, never added as 0); retries are tracked for the snapshot, the per-task retry limit stays with the orchestrator; calls without a run id share one bucket with the default preset; `start()` can seed spent usage after a restart
 - [x] T01-12 Cache key and lookup/store (AC-M01-06). Proved by `tests/unit/m01/test_cache_key.py` (`test_ac_m01_06_*`) and, at gateway level, `test_gateway_budget_cache.py::test_ac_m01_06_*` (T01-14). Decisions: normalisation is LF line endings, trailing spaces stripped per line and outer blank text stripped; the stored response always has `cached=False` and a hit is returned with `cached=True`
-- [ ] T01-13 Concurrency semaphore and rate limiter
+- [x] T01-13 Concurrency semaphore and rate limiter. Proved by `tests/unit/m01/test_limiter.py` (peak in-flight capped, token bucket burst, refill and wait with a fake clock). Decisions: `CallLimiter` = `asyncio.Semaphore(max_llm_in_flight)` plus a token bucket from the provider's `rate_limit.requests_per_minute` (bursts up to the per-minute number); the cap is read when the gateway is built
 - [ ] T01-14 Retry with backoff, `Retry-After`, fatal passthrough (AC-M01-03, AC-M01-04)
 - [ ] T01-15 Usage rows per attempt + ticket usage event (AC-M01-07)
 - [ ] T01-16a Redaction step before budget and cache, per-run mapping, `redactions` on usage rows, `redaction` events (AC-M01-16)
