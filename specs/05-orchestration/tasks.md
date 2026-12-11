@@ -1,0 +1,41 @@
+# M05 Orchestration: tasks
+
+## Services
+
+- [ ] T05-01 `Deps` container and fakes (`FakeSandbox`, fixture-backed agents)
+- [ ] T05-02 Ticket service with templates and transition rules (AC-M05-05)
+- [ ] T05-03 Ledger with atomic claim
+- [ ] T05-04 Workspaces: run and task copies, patch sets, snapshots
+
+## Graph
+
+- [ ] T05-05 State and reducers
+- [ ] T05-06 Graph skeleton with routing for four routes (AC-M05-02, AC-M05-03)
+- [ ] T05-07 Task worker subgraph with safety scan and task checks
+- [ ] T05-08 Dispatch with `Send`, concurrency cap, QA criteria task in parallel (AC-M05-04)
+- [ ] T05-09 Merge queue without bisect; conflicts; regression guard (AC-M05-08)
+- [ ] T05-10 Fix loop with fingerprint early stop and parking (AC-M05-06)
+- [ ] T05-11 Review node and blocking-issue handling
+- [ ] T05-12 Deliver node calling M07; pass rate; run status (AC-M05-01)
+- [ ] T05-13 Budget stop and partial delivery (AC-M05-09)
+- [ ] T05-14 Agent-owned failure handling table (violation, unsafe, unverified, analysis-only)
+
+## Alerts
+
+- [ ] T05-15 Alert service with dedupe, deadlines, defaults
+- [ ] T05-16 Alert 7 interrupt and resume (AC-M05-10)
+- [ ] T05-17 Alert 4 pause and resume from checkpoint (AC-M05-11)
+- [ ] T05-18 Alert 10 at delivery (AC-M05-12)
+
+## Runtime
+
+- [ ] T05-19 Strategies: sequential, adaptive, parallel (AC-M05-14)
+- [ ] T05-20 Worker process with job claim, resume after restart (AC-M05-13)
+
+## Flagged extras
+
+- [ ] T05-21 Bisect in the merge queue (`features.bisect`) (AC-M05-07)
+
+## Done when
+
+- [ ] All AC-M05 tests pass; workflow tests green on the mock provider; `specs/README.md` status updated

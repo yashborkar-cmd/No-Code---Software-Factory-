@@ -1,0 +1,49 @@
+# Module index
+
+The factory is built spec-first. Each module has three files:
+
+- `specification.md`: what the module must do, its public interfaces, and its acceptance criteria. This is the contract.
+- `plan.md`: how to build it: files, design choices, order of work, test approach.
+- `tasks.md`: the checklist. Tick tasks as they are finished, with the test that proves each one.
+
+Read [`../CLAUDE.md`](../CLAUDE.md) and [`../docs/architecture.md`](../docs/architecture.md) before starting any module.
+
+## Modules
+
+| ID | Module | Folder in code | Depends on | Can run in parallel with | Suggested model |
+|---|---|---|---|---|---|
+| M00 | [Foundation and contracts](00-foundation/specification.md) | `factory/core`, `factory/schemas`, `factory/storage` | none | none (build first) | Opus |
+| M01 | [LLM gateway and providers](01-llm-gateway/specification.md) | `factory/llm` | M00 | M02, M06 | Opus |
+| M02 | [Sandbox and language profiles](02-sandbox/specification.md) | `factory/sandbox` | M00 | M01, M06 | Opus |
+| M03 | [Project onboarding](03-onboarding/specification.md) | `factory/onboarding` | M00, M02 | M04, M06 | Sonnet |
+| M04 | [Agents](04-agents/specification.md) | `factory/agents` | M00, M01 | M03, M06 | Opus |
+| M05 | [Orchestration](05-orchestration/specification.md) | `factory/orchestration` | M00 to M04 | M06, M07 | Opus |
+| M06 | [Web app and board](06-web/specification.md) | `factory/web` | M00 | M01 to M05 | Sonnet |
+| M07 | [Delivery and integrations](07-delivery/specification.md) | `factory/delivery` | M00, M02, M03 | M05, M06 | Sonnet |
+| M08 | [Runtime, benchmarks and demo](08-runtime-demo/specification.md) | `docker/`, `benchmarks/`, `scripts/` | all | none (last) | Sonnet |
+
+## Build order
+
+1. **M00 first, alone.** It defines every shared contract (schemas, interfaces, storage). Nothing else starts until its contracts are merged.
+2. **Then in parallel:** M01, M02, M06. M06 works against seeded database rows, not real runs.
+3. **Then in parallel:** M03 (needs M02), M04 (needs M01).
+4. **Then:** M05 (joins everything). M07 can run alongside.
+5. **Last:** M08 (compose stack, benchmarks, demo script).
+
+Within each module: core tasks first, then the demo extras, each behind its own feature flag in `config/policy.yaml`.
+
+## Status
+
+Update this table when a module's tasks are all ticked and its tests pass.
+
+| Module | Status |
+|---|---|
+| M00 | Not started |
+| M01 | Not started |
+| M02 | Not started |
+| M03 | Not started |
+| M04 | Not started |
+| M05 | Not started |
+| M06 | Not started |
+| M07 | Not started |
+| M08 | Not started |

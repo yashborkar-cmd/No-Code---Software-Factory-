@@ -1,0 +1,28 @@
+# M03 Project onboarding: tasks
+
+## Sources
+
+- [ ] T03-01 `templates/fastapi_sqlite/` passes its own tests
+- [ ] T03-02 GitHub clone with branch, SHA, token handling (AC-M03-01)
+- [ ] T03-03 Local copy with exclusions; source unchanged (AC-M03-02)
+- [ ] T03-04 Allowed-roots and size limits (AC-M03-03)
+- [ ] T03-05 Fingerprint and `copy_workspace`
+
+## Analysis
+
+- [ ] T03-06 Fixture repositories for Python, Node, Java, C#
+- [ ] T03-07 Framework, command and mode detection (AC-M03-04)
+- [ ] T03-08 tree-sitter index for five languages, with routes (AC-M03-05)
+- [ ] T03-09 `locate` and `read_snippet` (AC-M03-06)
+- [ ] T03-10 Repo outline (AC-M03-07)
+- [ ] T03-11 Database: SQLite file and schema files, digest, drift (AC-M03-08)
+- [ ] T03-12 Baseline tests via `SandboxClient` (AC-M03-10)
+- [ ] T03-13 Profile cache and `onboard()` entry point with progress events (AC-M03-10, AC-M03-11)
+
+## Flagged extras
+
+- [ ] T03-14 Live Postgres and MySQL read-only analysis (`features.live_database`) (AC-M03-09)
+
+## Done when
+
+- [ ] All AC-M03 tests pass; `specs/README.md` status updated

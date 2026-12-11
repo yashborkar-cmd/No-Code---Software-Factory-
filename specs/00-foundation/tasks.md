@@ -1,0 +1,48 @@
+# M00 Foundation and contracts: tasks
+
+Tick each task when its tests pass. Note the proving test after the task.
+
+## Skeleton
+
+- [ ] T00-01 `pyproject.toml`, `.gitignore`, `.env.example`, package folders, pytest config (markers `docker`, `network`) (AC-M00-01)
+- [ ] T00-02 `config/policy.yaml`, `config/models.yaml`, `config/providers/mock.yaml` with all sections and defaults
+- [ ] T00-03 Add the Commands section to `CLAUDE.md` with the real commands
+
+## Core
+
+- [ ] T00-04 `errors.py` with the full hierarchy
+- [ ] T00-05 `settings.py` with secrets as `SecretStr` (AC-M00-04)
+- [ ] T00-06 `logging.py` with redacting filter (AC-M00-04)
+- [ ] T00-07 `policy.py`: model, loader, hot reload, last-known-good (AC-M00-03)
+- [ ] T00-08 `paths.py`: `safe_join`, `is_allowed_source`, workspace helpers (AC-M00-05)
+- [ ] T00-09 `ids.py`
+
+## Contracts
+
+- [ ] T00-10 All schema files with exact fields; JSON round-trip tests (AC-M00-02)
+- [ ] T00-11 `interfaces.py`: Protocols, `PreviewHandle`, `AgentContext`
+
+## Storage
+
+- [ ] T00-12 `db.py` connection helper (WAL, foreign keys, transactions)
+- [ ] T00-13 Migration runner and `001_initial.sql` (AC-M00-06)
+- [ ] T00-14 Project, profile and run repositories
+- [ ] T00-15 Ticket repository with atomic key allocation, links, comments (AC-M00-07)
+- [ ] T00-16 Event log written in the same transaction as ticket writes (AC-M00-09)
+- [ ] T00-17 Job queue with atomic claim and stale-lock reclaim (AC-M00-08)
+- [ ] T00-18 Alert, usage, cache and delivery repositories; `None` cost stays `None` (AC-M00-10)
+
+## Seed
+
+- [ ] T00-19 `scripts/seed_demo.py` (AC-M00-11)
+
+## Done when
+
+- [ ] All AC-M00 tests pass; `specs/README.md` status updated
+
+## Contract change requests
+
+Other modules add requests here (module, change, reason). M00 owner applies them backward-compatibly.
+
+| Module | Requested change | Reason | Status |
+|---|---|---|---|

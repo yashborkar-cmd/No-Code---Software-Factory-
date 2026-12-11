@@ -1,0 +1,38 @@
+# M02 Sandbox and language profiles: tasks
+
+## Profiles and parsing (no Docker)
+
+- [ ] T02-01 Profile model, registry, detection, feature flags (AC-M02-01)
+- [ ] T02-02 `python.yaml` and `node.yaml` profiles; command resolution and package manager choice
+- [ ] T02-03 JUnit parser with fixtures from pytest, jest-junit, Surefire, dotnet (AC-M02-03)
+- [ ] T02-04 Failure fingerprinting (AC-M02-04)
+- [ ] T02-05 Criteria coverage mapping (AC-M02-10)
+- [ ] T02-06 Static safety scan for four languages (AC-M02-09)
+
+## Execution
+
+- [ ] T02-07 Runner protocol and subprocess runner with scrubbed env and timeouts (AC-M02-08)
+- [ ] T02-08 Validation ladder (AC-M02-05)
+- [ ] T02-09 Docker runner: limits, no network, stall timeout, labels (AC-M02-06)
+- [ ] T02-10 Install step with cache, proxy or open-network fallback
+- [ ] T02-11 Violation detection: OOM, pids, timeout (AC-M02-07)
+- [ ] T02-12 `LocalSandbox` implementing `SandboxClient`; sample projects pass and fail correctly (AC-M02-02)
+
+## Previews
+
+- [ ] T02-13 Dockerfile generation from profile; preview start, health polling, TTL (AC-M02-11)
+- [ ] T02-14 HTTP smoke runner from endpoints (AC-M02-11)
+- [ ] T02-15 Reaper (AC-M02-13)
+
+## Broker
+
+- [ ] T02-16 Broker service and `BrokerClient`; request validation (AC-M02-12)
+
+## Flagged extras
+
+- [ ] T02-17 `java.yaml` profile (Maven and Gradle) behind `features.java_profile` (AC-M02-01, AC-M02-02)
+- [ ] T02-18 `csharp.yaml` profile behind `features.csharp_profile` (AC-M02-01, AC-M02-02)
+
+## Done when
+
+- [ ] All AC-M02 tests pass (docker-marked ones on a machine with Docker); `specs/README.md` status updated

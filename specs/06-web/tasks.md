@@ -1,0 +1,32 @@
+# M06 Web app and board: tasks
+
+## Base
+
+- [ ] T06-01 App factory, base layout, CSS variables (light/dark), component macros
+- [ ] T06-02 Auth hook `current_user()` with `AUTH_MODE`
+
+## Pages
+
+- [ ] T06-03 Projects home and Add project form (AC-M06-02, AC-M06-03)
+- [ ] T06-04 Board with columns, cards, markers, epic header, Needs you lane (AC-M06-01, AC-M06-10)
+- [ ] T06-05 Ticket detail with history and usage
+- [ ] T06-06 Create epic form (AC-M06-02)
+- [ ] T06-07 Alert page and answer flow (AC-M06-06)
+- [ ] T06-08 Delivery page with labels, preview, criteria table, diff, downloads
+- [ ] T06-09 Metrics pages with honest labels (AC-M06-07)
+- [ ] T06-10 JSON API (AC-M06-09)
+
+## Live
+
+- [ ] T06-11 Polling partial updates (AC-M06-04)
+- [ ] T06-12 SSE stream with resume (`features.sse`) (AC-M06-04)
+
+## Flagged extras
+
+- [ ] T06-13 Drag and drop priority in To do (`features.drag_drop`) (AC-M06-05)
+- [ ] T06-14 Strategy comparison page (`features.strategy_comparison`) (AC-M06-08)
+- [ ] T06-15 Delivery page actions for branch/PR and write-back (`features.github_pr`, `features.local_writeback`)
+
+## Done when
+
+- [ ] All AC-M06 tests pass; manual check at 1280 px and 390 px; `specs/README.md` status updated

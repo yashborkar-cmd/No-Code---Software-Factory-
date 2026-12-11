@@ -1,0 +1,18 @@
+# M07 Delivery and integrations: tasks
+
+## Core
+
+- [ ] T07-01 Report generator (markdown and HTML) with criteria table and metrics
+- [ ] T07-02 Zip packaging with exclusions (AC-M07-01)
+- [ ] T07-03 Deployment files for new apps (AC-M07-07)
+- [ ] T07-04 `build_delivery`: pass rate, labels, preview + smoke, idempotent (AC-M07-02, AC-M07-03)
+
+## Flagged extras
+
+- [ ] T07-05 GitHub branch push and PR (`features.github_pr`) (AC-M07-04)
+- [ ] T07-06 Local write-back with git branch or backups (`features.local_writeback`) (AC-M07-05)
+- [ ] T07-07 Slack and email notifier (`features.notifications`) (AC-M07-06)
+
+## Done when
+
+- [ ] All AC-M07 tests pass; `specs/README.md` status updated

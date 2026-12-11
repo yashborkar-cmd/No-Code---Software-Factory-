@@ -1,0 +1,30 @@
+# M08 Runtime, benchmarks and demo: tasks
+
+## Setup
+
+- [ ] T08-01 `scripts/setup.ps1` and `setup.sh` with prerequisite checks (AC-M08-04)
+- [ ] T08-02 README quick start and development commands
+
+## Runtime
+
+- [ ] T08-03 Factory Dockerfile
+- [ ] T08-04 Compose stack with networks and volumes; socket only on the broker (AC-M08-01, AC-M08-02)
+- [ ] T08-05 Egress proxy with allowlist (AC-M08-03)
+- [ ] T08-06 Image pre-pull for enabled language profiles
+
+## Benchmarks
+
+- [ ] T08-07 Benchmark tasks and fixture repositories with seeded bugs and features
+- [ ] T08-08 Mock fixtures so all tasks pass on the mock provider (AC-M08-05)
+- [ ] T08-09 Strategy comparison runner and results file (AC-M08-06)
+
+## Demo and competition day
+
+- [ ] T08-10 Demo mode latency and the fix-loop and parked-task moments
+- [ ] T08-11 `docs/demo.md` and a full rehearsal under 5 minutes (AC-M08-07)
+- [ ] T08-12 Recorded backup run (`features.record_replay`)
+- [ ] T08-13 `docs/competition-day.md` and a stub-server rehearsal (AC-M08-08)
+
+## Done when
+
+- [ ] All AC-M08 tests pass; rehearsal done; `specs/README.md` status updated

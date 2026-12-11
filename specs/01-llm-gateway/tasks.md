@@ -1,0 +1,39 @@
+# M01 LLM gateway and providers: tasks
+
+## Helpers
+
+- [ ] T01-01 `tokens.estimate` and `CostCalculator` (AC-M01-07)
+- [ ] T01-02 `parsing.extract_json` + `repair_prompt` (AC-M01-09)
+- [ ] T01-03 File and edit block parsers with path checks (AC-M01-10)
+- [ ] T01-04 `is_truncated` + continuation helper (AC-M01-11)
+
+## Providers
+
+- [ ] T01-05 `BaseLLMProvider`, `Capabilities`, registry loading YAML
+- [ ] T01-06 Mock provider with fixtures, `report_usage`, latency (AC-M01-12)
+- [ ] T01-07 Mock fault script: rate_limit, timeout, malformed, fatal, truncated (AC-M01-12)
+- [ ] T01-08 HTTP template provider: template render, response map, error map, system-role folding (AC-M01-08)
+- [ ] T01-09 Stub server tests for three response shapes (AC-M01-08)
+- [ ] T01-10 `openai_compatible.yaml` and `competition.yaml` template (AC-M01-02)
+
+## Gateway
+
+- [ ] T01-11 Budget tracker (AC-M01-05)
+- [ ] T01-12 Cache key and lookup/store (AC-M01-06)
+- [ ] T01-13 Concurrency semaphore and rate limiter
+- [ ] T01-14 Retry with backoff, `Retry-After`, fatal passthrough (AC-M01-03, AC-M01-04)
+- [ ] T01-15 Usage rows per attempt + ticket usage event (AC-M01-07)
+- [ ] T01-16 `build_gateway` factory; grep test for provider isolation (AC-M01-01)
+
+## Tools
+
+- [ ] T01-17 `scripts/probe_provider.py` (AC-M01-15)
+
+## Flagged extras
+
+- [ ] T01-18 Model router with tier rules (`features.model_routing`) (AC-M01-13)
+- [ ] T01-19 Recording and replay providers (`features.record_replay`) (AC-M01-14)
+
+## Done when
+
+- [ ] All AC-M01 tests pass; `specs/README.md` status updated
