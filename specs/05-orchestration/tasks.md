@@ -30,7 +30,7 @@
 ## Runtime
 
 - [x] T05-19 Strategies: sequential, adaptive, parallel (AC-M05-14): `tests/workflow/test_strategies.py` (`test_ac_m05_14_same_task_same_validation_for_every_strategy`)
-- [ ] T05-20 Worker process with job claim, resume after restart (AC-M05-13)
+- [x] T05-20 Worker process with job claim, resume after restart (AC-M05-13): `tests/workflow/test_worker.py` (`test_ac_m05_13_killed_worker_resumes_after_restart`); entry point smoke-run with the mock provider
 
 ## Flagged extras
 
