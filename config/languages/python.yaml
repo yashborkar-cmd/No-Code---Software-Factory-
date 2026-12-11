@@ -1,0 +1,55 @@
+# Python language profile (M02). Commands are templates resolved by factory/sandbox/commands.py.
+# Placeholders: {work} workspace, {out} output dir, {pathsep}, {test_filter}, {entry},
+# {asgi_app}, {port}, {script:NAME}. Dependencies install into {work}/.factory/deps.
+id: python
+priority: 30
+detect:
+  files_any: [pyproject.toml, requirements.txt, setup.py, setup.cfg, Pipfile]
+  globs_any: ["*.py"]
+image: python:3.12-slim
+image_template: "python:{version}-slim"
+version_from: [.python-version]
+package_managers:
+  # --only-binary=:all: never runs a package's build code (Python's --ignore-scripts).
+  - name: pip
+    lockfile: requirements.txt
+    install: "python -m pip install --disable-pip-version-check --no-input --only-binary=:all: --target {work}/.factory/deps -r requirements.txt"
+  - name: pip
+    lockfile: null
+    install: null
+env:
+  PYTHONPATH: "{work}/.factory/deps{pathsep}{work}"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+compile:
+  - command: "python -m compileall -q -x [.]factory ."
+import:
+  - command: "python -m pytest --collect-only -q -p no:cacheprovider"
+lint:
+  command: "ruff check --output-format=concise --no-cache ."
+  blocking: [E9, F63, F7, F82]
+test: "python -m pytest -q -p no:cacheprovider --junitxml={out}/junit.xml {test_filter}"
+test_filter: "{id}"
+contract_filter: "-k contract"
+junit:
+  - path: "junit.xml"
+ok_exit_codes:
+  import: [0, 5]       # 5: no tests collected
+  contract: [0, 1, 5]  # 1: failures are read from JUnit; 5: none collected
+  acceptance: [0, 1, 5]
+start: "python -m uvicorn {asgi_app} --host 0.0.0.0 --port {port}"
+port_env: PORT
+default_port: 8000
+health_paths: [/health, /docs, /]
+cache_dir: /root/.cache/pip
+host_tools: [python]
+feature_flag: null
+dockerfile: |
+  FROM {image}
+  WORKDIR /app
+  COPY . /app
+  ENV PYTHONPATH=/app/.factory/deps:/app PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 {port_env}={port}
+  RUN {install}
+  USER 1000:1000
+  EXPOSE {port}
+  CMD {start_exec}

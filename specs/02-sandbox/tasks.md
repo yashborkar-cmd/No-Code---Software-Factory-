@@ -1,8 +1,10 @@
 # M02 Sandbox and language profiles: tasks
 
+Tick each task when its tests pass. Note the proving test after the task.
+
 ## Profiles and parsing (no Docker)
 
-- [ ] T02-01 Profile model, registry, detection, feature flags (AC-M02-01)
+- [x] T02-01 Profile model, registry, detection, feature flags (AC-M02-01). Proved by `tests/unit/m02/test_profiles.py` (`test_ac_m02_01_*`). Decisions: `LanguageRegistry(config_dir, features)` reads `<config_dir>/languages/*.yaml` (default `FACTORY_CONFIG_DIR`); `get(id)` raises `ConfigError` for an unknown or flagged-off profile, `has(id)` tests; detection checks `files_any` in the root and `globs_any` in the root and one level down; when several profiles match, the lowest `priority` wins (java/csharp before python before node); compile and import are lists of variants (first match wins) with `when_file`, `when_dep`, `when_script` conditions
 - [ ] T02-02 `python.yaml` and `node.yaml` profiles; command resolution and package manager choice
 - [ ] T02-03 JUnit parser with fixtures from pytest, jest-junit, Surefire, dotnet (AC-M02-03)
 - [ ] T02-04 Failure fingerprinting (AC-M02-04)
