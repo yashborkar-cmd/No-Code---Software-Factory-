@@ -7,7 +7,7 @@
 
 ## Pages
 
-- [ ] T06-03 Projects home and Add project form (AC-M06-02, AC-M06-03)
+- [x] T06-03 Projects home and Add project form (AC-M06-02, AC-M06-03) — proof: tests/unit/m06/test_home.py (test_ac_m06_02_*, test_ac_m06_03_*)
 - [ ] T06-04 Board with columns, cards, markers, epic header, Needs you lane (AC-M06-01, AC-M06-10)
 - [ ] T06-05 Ticket detail with history and usage
 - [ ] T06-06 Create epic form (AC-M06-02)

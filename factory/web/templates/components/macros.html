@@ -81,3 +81,16 @@
   <a class="btn" href="/alerts/{{ alert.id }}">Answer</a>
 </div>
 {%- endmacro %}
+
+{% macro usage_tokens(u) -%}
+<span class="tok-figure">{{ u.tokens_display }}</span>
+{%- if u.tokens_display != "unknown" %} {{ source_badge(u.source_label) }}{% endif %}
+{%- if u.incomplete %} {{ badge("incomplete", "grey", u.unknown_token_calls ~ " call(s) without token counts") }}{% endif %}
+{%- if u.tokens_display == "unknown" %} {{ badge("unknown", "grey", "The provider reported no token counts") }}{% endif %}
+{%- endmacro %}
+
+{% macro usage_cost(u) -%}
+{%- if u.cost is none -%}<span class="cost-figure">unknown</span>
+{%- if u.unknown_cost_calls %} {{ badge(u.unknown_cost_calls ~ " call(s) unpriced", "grey", "No configured price for these calls, so the total is unknown") }}{% endif %}
+{%- else -%}<span class="cost-figure">{{ u.cost|cost }}</span> {{ badge("configured price", "grey") }}{%- endif -%}
+{%- endmacro %}

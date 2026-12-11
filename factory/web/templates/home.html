@@ -1,3 +1,63 @@
 {% extends "base.html" %}
-{% block title %}Projects{% endblock %}
-{% block content %}<h1>Projects</h1>{% endblock %}
+{% from "components/macros.html" import badge, usage_tokens %}
+{% block title %}Projects · Software Factory{% endblock %}
+{% block content %}
+<div class="row spread">
+  <h1>Projects</h1>
+  <button class="primary" type="button" data-toggle="add-project">Add project</button>
+</div>
+
+<section id="add-project" class="panel{% if not show_form %} hidden{% endif %}">
+  <h2>Add project</h2>
+  <form method="post" action="/projects" novalidate>
+    <div class="grid">
+      <div class="field"><label for="name">Name</label>
+        <input type="text" id="name" name="name" value="{{ form.get('name', '') }}" maxlength="80" required>
+        {% if errors.name %}<div class="error">{{ errors.name }}</div>{% endif %}</div>
+      <div class="field"><label for="key">Key (2 to 5 capitals, optional)</label>
+        <input type="text" id="key" name="key" value="{{ form.get('key', '') }}" maxlength="5">
+        {% if errors.key %}<div class="error">{{ errors.key }}</div>{% endif %}</div>
+      <div class="field"><label for="source_kind">Source</label>
+        <select id="source_kind" name="source_kind" data-source-select>
+          {% for value, text in [("new", "New project"), ("github", "GitHub repository"), ("local", "Local folder")] %}
+          <option value="{{ value }}"{% if form.get('source_kind', 'new') == value %} selected{% endif %}>{{ text }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.source_kind %}<div class="error">{{ errors.source_kind }}</div>{% endif %}</div>
+    </div>
+    <div class="grid" data-source="github">
+      <div class="field"><label for="url">GitHub URL</label>
+        <input type="url" id="url" name="url" value="{{ form.get('url', '') }}" placeholder="https://github.com/owner/repo">
+        {% if errors.url %}<div class="error">{{ errors.url }}</div>{% endif %}</div>
+      <div class="field"><label for="branch">Branch (optional)</label>
+        <input type="text" id="branch" name="branch" value="{{ form.get('branch', '') }}">
+        {% if errors.branch %}<div class="error">{{ errors.branch }}</div>{% endif %}</div>
+    </div>
+    <div data-source="local" class="field"><label for="path">Local folder</label>
+      <input type="text" id="path" name="path" value="{{ form.get('path', '') }}" placeholder="Folder inside an allowed root">
+      {% if errors.path %}<div class="error">{{ errors.path }}</div>{% endif %}
+      <div class="muted small">The folder is copied; the original is never modified.</div></div>
+    <button class="primary" type="submit">Add project and onboard</button>
+  </form>
+</section>
+
+<div class="grid" id="project-list">
+  {% for row in rows %}
+  <section class="panel" data-project="{{ row.project.id }}">
+    <h2><a href="/projects/{{ row.project.id }}">{{ row.project.name }}</a>
+      <span class="muted">{{ row.project.key }}</span></h2>
+    <div class="muted small">{{ row.source_label }}</div>
+    <p class="small">
+      {{ row.language }} {{ badge(row.mode, "grey") }}
+      {% if row.onboarding %}{{ badge("onboarding " ~ row.onboarding, "amber") }}{% endif %}
+    </p>
+    <p class="small">Last run:
+      {% if row.last_run_id %}<a href="/runs/{{ row.last_run_id }}/metrics">{{ row.last_run_status|label }}</a>
+      {% else %}{{ row.last_run_status }}{% endif %}</p>
+    <p class="small">Tokens: {{ usage_tokens(row.usage) }}</p>
+  </section>
+  {% else %}
+  <p class="muted">No projects yet. Add one to get started.</p>
+  {% endfor %}
+</div>
+{% endblock %}
