@@ -29,7 +29,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 - [x] T00-14 Project, profile and run repositories. Proved by `tests/unit/m00/test_repos_projects_runs.py`. Profiles are stored whole as JSON, one per (project, fingerprint); `get_profile` without a fingerprint returns the latest
 - [x] T00-15 Ticket repository with atomic key allocation, links, comments (AC-M00-07). Proved by `tests/unit/m00/test_repo_tickets.py` (`test_ac_m00_07_*`: 2 threads x 50 keys give LM-1..LM-100 with no duplicates). Decisions: `create` checks the key prefix matches the project; read-modify-write methods use `BEGIN IMMEDIATE`; `update()` only changes plain fields (status, ledger and markers have their own methods); repeated links are ignored
 - [x] T00-16 Event log written in the same transaction as ticket writes (AC-M00-09). Proved by `tests/unit/m00/test_event_log.py` (`test_ac_m00_09_*`, including a failing event append rolling back the ticket write). Also pinned the ruff rule set in `pyproject.toml` (RUF012 ignored for Pydantic defaults) and fixed the lint findings in earlier M00 files
-- [ ] T00-17 Job queue with atomic claim and stale-lock reclaim (AC-M00-08)
+- [x] T00-17 Job queue with atomic claim and stale-lock reclaim (AC-M00-08). Proved by `tests/unit/m00/test_job_queue.py` (`test_ac_m00_08_*`: 4 threads claim 40 jobs, each exactly once; stale lock reclaimed and the old worker can no longer complete it). Decisions: `claim(worker_id, stale_after_s=600, kinds=None)`, the worker passes the stall timeout from policy; `heartbeat`, `complete` and `fail(requeue=...)` succeed only for the worker holding the lock
 - [ ] T00-18 Alert, usage, cache and delivery repositories; `None` cost stays `None` (AC-M00-10)
 
 ## Seed
