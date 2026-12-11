@@ -1,0 +1,14 @@
+# Fallback mock response for the architect agent (used when no other fixture matches).
+response: |
+  ```json
+  {"stack": "FastAPI + SQLite + pytest",
+   "modules": [{"name": "items", "files": ["app/items.py"], "depends_on": []}],
+   "tables": [{"name": "items", "primary_key": ["id"],
+               "columns": [{"name": "id", "type": "INTEGER", "nullable": false},
+                           {"name": "name", "type": "TEXT", "nullable": false}]}],
+   "endpoints": [{"method": "GET", "path": "/items", "request_schema": null,
+                  "response_schema": {"type": "array"}, "status_codes": [200],
+                  "criteria_ids": ["AC-1"]}],
+   "file_layout": ["app/main.py", "app/items.py", "tests/test_items.py"],
+   "security_notes": []}
+  ```

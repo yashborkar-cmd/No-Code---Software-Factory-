@@ -10,7 +10,7 @@
 ## Providers
 
 - [x] T01-05 `BaseLLMProvider`, `Capabilities`, registry loading YAML. Proved by `tests/unit/m01/test_registry.py`. Decisions: the YAML `kind` key picks the class (`mock`, `http_template` (default), `replay`); provider names must be safe ids and resolve through `paths.safe_join`; relative paths in a provider config resolve against the folder holding `config/`; `ProviderRequest` has an optional informational `agent` so the mock can pick fixtures
-- [ ] T01-06 Mock provider with fixtures, `report_usage`, latency (AC-M01-12)
+- [x] T01-06 Mock provider with fixtures, `report_usage`, latency (AC-M01-12). Proved by `tests/unit/m01/test_mock_provider.py` (fixture matching, `report_usage`, seeded latency, every default fixture validates against its contract). Decisions: a fixture has `match` (substring) or `regex`; lookup order is the agent folder by file name, its `default.yaml`, then `fixtures/mock_llm/default.yaml`; no match raises `ProviderFatal`; `latency_ms` is a number or a `[min, max]` range drawn from the seeded generator; the mock keeps requests in `received`
 - [ ] T01-07 Mock fault script: rate_limit, timeout, malformed, fatal, truncated (AC-M01-12)
 - [ ] T01-08 HTTP template provider: template render, response map, error map, system-role folding (AC-M01-08)
 - [ ] T01-09 Stub server tests for three response shapes (AC-M01-08)

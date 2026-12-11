@@ -1,0 +1,14 @@
+# Fallback mock response for the developer agent (used when no other fixture matches).
+response: |
+  ### FILE: app/items.py
+  from fastapi import APIRouter
+
+  router = APIRouter()
+
+
+  @router.get("/items")
+  def list_items() -> list[dict]:
+      return []
+  ### END
+
+  Handoff: added GET /items returning an empty list.

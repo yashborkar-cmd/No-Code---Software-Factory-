@@ -1,0 +1,2 @@
+# Fallback for any request no agent fixture matches.
+response: OK
