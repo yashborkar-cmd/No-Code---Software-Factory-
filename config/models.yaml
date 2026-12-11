@@ -1,0 +1,17 @@
+# Model tiers mapped to provider model names. Filled in on competition day.
+# Prices are USD per 1M tokens; null means unknown (cost is then reported as unknown, never 0).
+tiers:
+  cheap: mock-cheap
+  strong: mock-strong
+
+models:
+  mock-cheap:
+    provider: mock
+    context_window: 32000
+    price_in_per_mtok: null
+    price_out_per_mtok: null
+  mock-strong:
+    provider: mock
+    context_window: 128000
+    price_in_per_mtok: null
+    price_out_per_mtok: null

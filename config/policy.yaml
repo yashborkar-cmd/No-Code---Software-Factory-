@@ -1,0 +1,116 @@
+# Workflow policy. Validated by factory.core.policy.Policy; hot-reloaded on change.
+# An invalid edit is logged and the last valid policy is kept.
+
+budgets:
+  lean:
+    max_tokens: 60000
+    max_cost_usd: null        # null = no cost limit (cost may be unknown)
+    max_seconds: 900
+    max_calls: 25
+    max_retries_per_task: 1
+    llm_review: false
+    model_tier_default: cheap
+  balanced:
+    max_tokens: 150000
+    max_cost_usd: null
+    max_seconds: 1800
+    max_calls: 60
+    max_retries_per_task: 2
+    llm_review: false
+    model_tier_default: cheap
+  thorough:
+    max_tokens: 400000
+    max_cost_usd: null
+    max_seconds: 3600
+    max_calls: 150
+    max_retries_per_task: 2
+    llm_review: true
+    model_tier_default: strong
+
+concurrency:
+  max_epics: 2
+  max_tasks_per_epic: 3
+  max_sandboxes: 3
+  max_previews: 3
+  max_llm_in_flight: 3
+
+timeouts:
+  llm_read_s: 60
+  llm_call_s: 120
+  sandbox_stall_s: 120
+  sandbox_total_s: 600
+  preview_ttl_s: 1800
+
+retries:
+  fix_loop_max: 2
+  repair_calls: 1
+  provider_max_attempts: 4
+  backoff_base_s: 1.0
+  backoff_max_s: 30.0
+
+alerts:
+  pass_rate_threshold: 0.8
+  deadline_s:
+    provider_failure: 3600
+    high_impact_ambiguity: 900
+    low_pass_rate: 900
+
+limits:
+  max_repo_files: 5000
+  max_repo_mb: 200
+  max_file_kb: 512
+
+agents:
+  classifier:     {max_tokens: 300,  timeout_s: 30}
+  analyst:        {max_tokens: 2500, timeout_s: 120}
+  architect:      {max_tokens: 3000, timeout_s: 120}
+  spec_combined:  {max_tokens: 4000, timeout_s: 150}
+  planner:        {max_tokens: 1500, timeout_s: 90}
+  developer:      {max_tokens: 6000, timeout_s: 180}
+  developer_fix:  {max_tokens: 3000, timeout_s: 120}
+  qa:             {max_tokens: 4000, timeout_s: 150}
+  reviewer:       {max_tokens: 1500, timeout_s: 90}
+
+classifier:
+  min_confidence: 0.7
+  complexity:
+    # Request words / entities / integrations at or below these are "simple";
+    # above the medium limits is "complex".
+    simple_max_words: 40
+    medium_max_words: 150
+    simple_max_entities: 2
+    medium_max_entities: 6
+    medium_max_integrations: 1
+    large_repo_files: 500
+
+routes:
+  bug_fix:
+    agents: [classifier, developer, qa, reviewer]
+    parallel_groups: [[developer, qa]]
+    validation: [compile, import, lint, acceptance]
+  feature:
+    agents: [classifier, analyst, architect, planner, developer, qa, reviewer]
+    parallel_groups: [[developer, qa]]
+    validation: [compile, import, lint, contract, acceptance, preview]
+  new_app:
+    agents: [classifier, analyst, architect, planner, developer, qa, reviewer]
+    parallel_groups: [[developer, qa]]
+    validation: [compile, import, lint, contract, acceptance, preview]
+  analysis_only:
+    agents: [classifier, analyst]
+    parallel_groups: []
+    validation: []
+
+features:
+  bisect: false
+  model_routing: false
+  record_replay: false
+  live_database: false
+  java_profile: false
+  csharp_profile: false
+  github_pr: false
+  local_writeback: false
+  sse: false
+  drag_drop: false
+  notifications: false
+  strategy_comparison: false

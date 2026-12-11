@@ -1,0 +1,11 @@
+# Mock provider used by every test and by offline demos (M01 implements it).
+name: mock
+kind: mock
+fixtures_dir: fixtures/mock_llm
+report_usage: true
+latency_ms: 0
+seed: 0
+faults:
+  script: []          # e.g. [ok, rate_limit, timeout, malformed, fatal, truncated]
+  probabilities: {}
+capabilities: {system_role: true, json_mode: false, max_context: 32000, streaming: false}

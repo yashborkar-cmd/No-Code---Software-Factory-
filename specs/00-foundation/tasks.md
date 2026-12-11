@@ -5,7 +5,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 ## Skeleton
 
 - [x] T00-01 `pyproject.toml`, `.gitignore`, `.env.example`, package folders, pytest config (markers `docker`, `network`) (AC-M00-01). Proved by `tests/unit/m00/test_skeleton.py` (all `test_ac_m00_01_*`). Decision: later modules' deps are in `dependencies` with a comment per module; the live-database drivers (psycopg, pymysql) are in a `[live]` extra because they are needed only behind the `live_database` flag.
-- [ ] T00-02 `config/policy.yaml`, `config/models.yaml`, `config/providers/mock.yaml` with all sections and defaults
+- [x] T00-02 `config/policy.yaml`, `config/models.yaml`, `config/providers/mock.yaml` with all sections and defaults. Proved by `tests/unit/m00/test_config_files.py`. Decision: the `redaction` section is added in T00-20; complexity thresholds are named `classifier.complexity.*` (words, entities, integrations, repo size) for M04 to use
 - [ ] T00-03 Add the Commands section to `CLAUDE.md` with the real commands
 
 ## Core
