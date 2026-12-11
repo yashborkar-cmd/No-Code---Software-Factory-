@@ -43,7 +43,7 @@ EXPECTED_FIELDS: dict[type[BaseModel], set[str]] = {
     s.CodeChange: {"files", "edits", "handoff_note"},
     s.TestFailure: {"test_id", "file", "line", "message", "trace_tail", "fingerprint"},
     s.TestReport: {"passed", "failed", "errors", "skipped", "duration_s", "failures",
-                   "level_reached", "criteria_coverage", "isolation"},
+                   "level_reached", "criteria_coverage", "isolation", "install_network"},
     s.ReviewIssue: {"severity", "category", "file", "line", "message", "source"},
     s.ReviewReport: {"issues"},
     s.Message: {"role", "content"},

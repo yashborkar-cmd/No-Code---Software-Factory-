@@ -1,0 +1,51 @@
+# Node / JavaScript / TypeScript language profile (M02).
+# Commands are templates resolved by factory/sandbox/commands.py.
+id: node
+priority: 40
+detect:
+  files_any: [package.json]
+image: node:20-bookworm-slim
+image_template: "node:{version}-bookworm-slim"
+version_from: [.nvmrc, package.json#engines.node]
+version_pattern: "(\\d+)"
+package_managers:   # chosen by the lockfile present; install scripts are always disabled
+  - {name: pnpm, lockfile: pnpm-lock.yaml, install: "corepack enable && pnpm install --frozen-lockfile --ignore-scripts", run: "pnpm run {name}"}
+  - {name: yarn, lockfile: yarn.lock, install: "corepack enable && yarn install --frozen-lockfile --ignore-scripts", run: "yarn run {name}"}
+  - {name: npm, lockfile: package-lock.json, install: "npm ci --ignore-scripts --no-audit --no-fund", run: "npm run {name} --"}
+  - {name: npm, lockfile: null, install: "npm install --ignore-scripts --no-audit --no-fund", run: "npm run {name} --"}
+env:
+  NODE_ENV: test
+  CI: "true"
+  npm_config_update_notifier: "false"
+compile:
+  - {when_file: tsconfig.json, command: "npx --no-install tsc --noEmit"}
+  - {command: "node --check {entry}"}
+lint: null
+test: "{script:test} {junit_args} {test_filter}"
+test_filter: "--test-name-pattern={id}"
+test_id_map:
+  - {pattern: "^[^:]*::", replace: ""}     # node --test JUnit ids are "test::<name>"
+contract_filter: "--test-name-pattern=contract"
+junit:
+  - {when_dep: [jest, jest-junit], env: {JEST_JUNIT_OUTPUT_DIR: "{out}"}, extra_args: "--reporters=default --reporters=jest-junit", path: "*.xml"}
+  - {when_dep: [mocha, mocha-junit-reporter], env: {MOCHA_FILE: "{out}/junit.xml"}, extra_args: "--reporter mocha-junit-reporter", path: "junit.xml"}
+  - {when_script: "node --test", extra_args: "--test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination={out}/junit.xml", path: "junit.xml"}
+ok_exit_codes:
+  contract: [0, 1]
+  acceptance: [0, 1]
+start: "{script:start}"
+port_env: PORT
+default_port: 3000
+health_paths: [/health, /]
+cache_dir: /root/.npm
+host_tools: [node, npm]
+feature_flag: null
+dockerfile: |
+  FROM {image}
+  WORKDIR /app
+  COPY . /app
+  ENV NODE_ENV=production {port_env}={port}
+  RUN {install}
+  USER node
+  EXPOSE {port}
+  CMD {start_exec}

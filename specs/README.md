@@ -40,7 +40,7 @@ Update this table when a module's tasks are all ticked and its tests pass.
 |---|---|
 | M00 | Done: all 23 tasks ticked, 350 tests pass (`pytest`), clean-checkout install verified |
 | M01 | Done: all 20 tasks ticked, 220 M01 tests pass (570 in total, `pytest`), mock provider and local stub only |
-| M02 | Not started |
+| M02 | Done: all 18 tasks ticked, 235 M02 tests pass (209 without Docker, 26 docker-marked run on Docker 29.10), 777 in total without Docker (`pytest -m "not docker"`); java and csharp behind their flags |
 | M03 | Not started |
 | M04 | Not started |
 | M05 | Not started |
