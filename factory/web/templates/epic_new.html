@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Create epic · {{ project.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/projects/{{ project.id }}">&larr; {{ project.name }} board</a></p>
+<h1>Create epic</h1>
+<form method="post" action="/projects/{{ project.id }}/epics" class="panel" novalidate data-scan-form>
+  <div class="field">
+    <label for="request">What should the factory build or change?</label>
+    <textarea id="request" name="request" maxlength="8000" required data-scan-source
+              placeholder="Describe the feature, bug or app in plain language.">{{ form.get("request", "") }}</textarea>
+    {% if errors.request %}<div class="error">{{ errors.request }}</div>{% endif %}
+    {% if errors.project %}<div class="error">{{ errors.project }}</div>{% endif %}
+  </div>
+  <div id="scan-warning" data-scan-target>{% include "partials/scan_warning.html" %}</div>
+  <div class="grid">
+    <div class="field"><label for="preset">Budget</label>
+      <select id="preset" name="preset">
+        {% for name, note in presets.items() %}
+        <option value="{{ name }}"{% if form.get("preset", "balanced") == name %} selected{% endif %}>{{ name|label }}: up to {{ "{:,}".format(budgets[name].max_tokens) }} tokens</option>
+        {% endfor %}
+      </select>
+      {% if errors.preset %}<div class="error">{{ errors.preset }}</div>{% endif %}</div>
+    <div class="field"><label for="strategy">Strategy</label>
+      <select id="strategy" name="strategy">
+        {% for s in ["parallel", "adaptive", "sequential"] %}
+        <option value="{{ s }}"{% if form.get("strategy", "parallel") == s %} selected{% endif %}>{{ s|label }}{% if s == "parallel" %} (default){% endif %}</option>
+        {% endfor %}
+      </select>
+      {% if errors.strategy %}<div class="error">{{ errors.strategy }}</div>{% endif %}</div>
+    <div class="field"><label for="branch_name">Branch name (optional)</label>
+      <input type="text" id="branch_name" name="branch_name" value="{{ form.get('branch_name', '') }}" placeholder="factory/my-change">
+      {% if errors.branch_name %}<div class="error">{{ errors.branch_name }}</div>{% endif %}</div>
+  </div>
+  <button class="primary" type="submit">Create epic</button>
+</form>
+{% endblock %}

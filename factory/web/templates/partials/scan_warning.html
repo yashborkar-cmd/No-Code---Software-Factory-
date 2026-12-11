@@ -1,0 +1,10 @@
+{# Inline sensitive-data warning. Not an alert: it does not count toward alerts 4, 7 and 10. #}
+{% if findings %}
+<div class="warning" role="alert" data-kinds="{{ findings|map(attribute='kind')|map(attribute='value')|unique|sort|join(',') }}">
+  <strong>Sensitive data found.</strong> {{ warning }}
+  <div class="warning-actions">
+    <a class="btn" href="#request" data-action="edit">Edit request</a>
+    <button class="primary" type="submit" name="mask" value="1">Continue with masking</button>
+  </div>
+</div>
+{% endif %}

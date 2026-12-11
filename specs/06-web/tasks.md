@@ -10,8 +10,8 @@
 - [x] T06-03 Projects home and Add project form (AC-M06-02, AC-M06-03) — proof: tests/unit/m06/test_home.py (test_ac_m06_02_*, test_ac_m06_03_*)
 - [x] T06-04 Board with columns, cards, markers, epic header, Needs you lane (AC-M06-01, AC-M06-10) — proof: tests/unit/m06/test_board.py (columns, cards, markers, epic header, Needs you, test_ac_m06_10_layout_is_responsive; browser check at the end)
 - [x] T06-05 Ticket detail with history and usage — proof: tests/unit/m06/test_ticket.py
-- [ ] T06-06 Create epic form (AC-M06-02)
-- [ ] T06-06a Sensitive-data warning on Create epic and alert answers, `/scan` endpoint, redacted storage, "secrets masked" badge (AC-M06-11)
+- [x] T06-06 Create epic form (AC-M06-02) — proof: tests/unit/m06/test_epic.py (test_ac_m06_02_*)
+- [x] T06-06a Sensitive-data warning on Create epic and alert answers, `/scan` endpoint, redacted storage, "secrets masked" badge (AC-M06-11) — proof: tests/unit/m06/test_sensitive.py::test_ac_m06_11_masked_epic_never_stores_raw_values (alert answer box covered in T06-07)
 - [ ] T06-07 Alert page and answer flow (AC-M06-06)
 - [ ] T06-08 Delivery page with labels, preview, criteria table, diff, downloads
 - [ ] T06-09 Metrics pages with honest labels (AC-M06-07)
