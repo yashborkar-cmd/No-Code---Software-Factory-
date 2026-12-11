@@ -24,11 +24,12 @@ _STEP_IDS = {level.value for level in ValidationLevel}
 
 
 def to_baseline(report: TestReport) -> BaselineResult:
-    """Failed and errored test ids from a report. `passed` stays empty: `TestReport`
-    carries counts, not passing ids (contract change requested in M00)."""
+    """Passing, failed and errored test ids from a report. Passing ids come from
+    `report.passed_ids` (empty when the runner did not report them)."""
+    passed = sorted(set(report.passed_ids))
     failed = sorted({f.test_id for f in report.failures if f.test_id not in _STEP_IDS})
     errored = sorted({f.test_id for f in report.failures if f.test_id in _STEP_IDS})
-    return BaselineResult(passed=[], failed=failed, errored=errored,
+    return BaselineResult(passed=passed, failed=failed, errored=errored,
                           duration_s=report.duration_s)
 
 

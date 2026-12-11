@@ -12,10 +12,12 @@ def failure(test_id: str) -> TestFailure:
                        fingerprint="f" * 40)
 
 
-def report(*failing: str, passed: int = 3) -> TestReport:
-    return TestReport(passed=passed, failed=len(failing), errors=0, skipped=0, duration_s=1.5,
-                      failures=[failure(t) for t in failing], level_reached="acceptance",
-                      criteria_coverage={}, isolation="docker")
+def report(*failing: str, passed: int = 3, passing: tuple[str, ...] = ()) -> TestReport:
+    """A report with the given failing ids and, optionally, the passing ids (`passed_ids`)."""
+    return TestReport(passed=len(passing) or passed, failed=len(failing), errors=0, skipped=0,
+                      duration_s=1.5, failures=[failure(t) for t in failing],
+                      level_reached="acceptance", criteria_coverage={}, isolation="docker",
+                      passed_ids=list(passing))
 
 
 class FakeSandbox:

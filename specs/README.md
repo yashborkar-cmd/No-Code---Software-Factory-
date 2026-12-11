@@ -41,8 +41,8 @@ Update this table when a module's tasks are all ticked and its tests pass.
 | M00 | Done: all 23 tasks ticked, 350 tests pass (`pytest`), clean-checkout install verified |
 | M01 | Done: all 20 tasks ticked, 220 M01 tests pass (570 in total, `pytest`), mock provider and local stub only |
 | M02 | Done: all 18 tasks ticked, 235 M02 tests pass (209 without Docker, 26 docker-marked run on Docker 29.10), 777 in total without Docker (`pytest -m "not docker"`); java and csharp behind their flags |
-| M03 | Done: all 15 tasks ticked, 139 M03 tests (136 unit, 3 docker-marked), 935 passed and 9 skipped in total (`pytest`); tree-sitter index and live Postgres variants verified in containers because this host blocks their native extensions; `BaselineResult.passed` empty until the `TestReport.passed_ids` contract request lands |
-| M04 | Done: all 18 tasks ticked, 172 M04 tests pass (1082 passed, 35 skipped in total, `pytest`), mock provider only; the three demo flows (new app, feature, bug fix) run end to end on fixtures and their generated tests pass; `TestReport.passed_ids` added to M00 (M02 does not fill it yet) |
+| M03 | Done: all 15 tasks ticked, 139 M03 tests (136 unit, 3 docker-marked), 935 passed and 9 skipped in total (`pytest`); tree-sitter index and live Postgres variants verified in containers because this host blocks their native extensions; `BaselineResult.passed` filled from `TestReport.passed_ids` (filled by M02) |
+| M04 | Done: all 18 tasks ticked, 172 M04 tests pass (1082 passed, 35 skipped in total, `pytest`), mock provider only; the three demo flows (new app, feature, bug fix) run end to end on fixtures and their generated tests pass; `TestReport.passed_ids` added to M00 (M02 fills it, M03 reads it) |
 | M05 | Not started |
 | M06 | Not started |
 | M07 | Not started |
