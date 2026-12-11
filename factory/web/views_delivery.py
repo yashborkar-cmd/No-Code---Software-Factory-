@@ -111,6 +111,7 @@ def _read(path: Path | None) -> str | None:
 def changed_files(base: Path, main: Path) -> tuple[list[FileDiff], int]:
     """Diffs of files that differ between the project's base copy and the run's result."""
     before, after = _files(base) if base.is_dir() else {}, _files(main)
+    differ = difflib.HtmlDiff(tabsize=4, wrapcolumn=100)      # one instance: unique anchor ids
     diffs: list[FileDiff] = []
     total = 0
     for rel in sorted(set(before) | set(after)):
@@ -129,7 +130,7 @@ def changed_files(base: Path, main: Path) -> tuple[list[FileDiff], int]:
         total += 1
         if len(diffs) >= MAX_DIFF_FILES:
             continue
-        table = difflib.HtmlDiff(tabsize=4, wrapcolumn=100).make_table(
+        table = differ.make_table(
             (old or "").splitlines(), (new or "").splitlines(), "before", "after",
             context=True, numlines=3)
         status = "added" if old is None else "deleted" if new is None else "modified"
