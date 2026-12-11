@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0" name="com.acme.leave.LeaveServiceTest" time="0.051" tests="4" errors="1" skipped="1" failures="1">
+  <properties>
+    <property name="java.version" value="21.0.2"/>
+  </properties>
+  <testcase name="AC_1_createsLeave" classname="com.acme.leave.LeaveServiceTest" time="0.012"/>
+  <testcase name="AC_2_rejectsOverlap" classname="com.acme.leave.LeaveServiceTest" time="0.009">
+    <failure message="expected: &lt;409&gt; but was: &lt;400&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <409> but was: <400>
+	at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:151)
+	at com.acme.leave.LeaveServiceTest.AC_2_rejectsOverlap(LeaveServiceTest.java:31)
+]]></failure>
+    <system-out><![CDATA[log line]]></system-out>
+  </testcase>
+  <testcase name="database" classname="com.acme.leave.LeaveServiceTest" time="0.002">
+    <error message="Connection refused" type="java.net.ConnectException"><![CDATA[java.net.ConnectException: Connection refused
+	at com.acme.leave.Db.open(Db.java:10)
+]]></error>
+  </testcase>
+  <testcase name="later" classname="com.acme.leave.LeaveServiceTest" time="0">
+    <skipped message="disabled"/>
+  </testcase>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="3" failures="1" errors="0" time="1.204">
+  <testsuite name="leave api" errors="0" failures="1" skipped="0" timestamp="2026-12-11T10:00:00" time="1.1" tests="3">
+    <testcase classname="leave api AC-1 creates a leave" name="leave api AC-1 creates a leave" time="0.011">
+    </testcase>
+    <testcase classname="leave api AC-2 rejects an overlapping leave" name="leave api AC-2 rejects an overlapping leave" time="0.023">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 409
+Received: 400
+    at Object.toBe (/work/test/leave.test.js:14:27)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="leave api health" name="leave api health" time="0.003">
+    </testcase>
+  </testsuite>
+</testsuites>
