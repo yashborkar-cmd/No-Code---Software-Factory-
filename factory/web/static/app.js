@@ -118,4 +118,56 @@
       startPolling();
     }
   }
+
+  /* Drag and drop (flag drag_drop): reorder cards inside To do only. Other columns are not
+     drop targets, and the server refuses anything but a priority change. */
+  if (root && root.getAttribute('data-drag') === 'true') initDrag(root);
+
+  function initDrag(root) {
+    var body = root.querySelector('.column-body[data-status="todo"]');
+    if (!body) return;
+    var dragged = null;
+
+    function cardAfter(y) {
+      var best = null, bestOffset = Number.NEGATIVE_INFINITY;
+      Array.prototype.forEach.call(body.querySelectorAll('.card:not(.dragging)'), function (c) {
+        var box = c.getBoundingClientRect();
+        var offset = y - box.top - box.height / 2;
+        if (offset < 0 && offset > bestOffset) { bestOffset = offset; best = c; }
+      });
+      return best;
+    }
+
+    root.addEventListener('dragstart', function (e) {
+      var card = e.target.closest && e.target.closest('.card[draggable="true"]');
+      if (!card || card.parentNode !== body) return;
+      dragged = card;
+      card.classList.add('dragging');
+      root.boardState.dragging = true;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', card.getAttribute('data-key'));
+    });
+    body.addEventListener('dragover', function (e) {
+      if (!dragged) return;
+      e.preventDefault();
+      var next = cardAfter(e.clientY);
+      if (next === null) body.appendChild(dragged); else body.insertBefore(dragged, next);
+    });
+    root.addEventListener('dragend', function () {
+      if (!dragged) return;
+      var card = dragged;
+      dragged = null;
+      card.classList.remove('dragging');
+      var position = Array.prototype.indexOf.call(body.children, card);
+      fetch('/tickets/' + encodeURIComponent(card.getAttribute('data-key')) + '/priority', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ position: position })
+      }).then(function (r) {
+        if (!r.ok) window.location.reload();
+      }).catch(function () { window.location.reload(); }).then(function () {
+        root.boardState.dragging = false;
+        root.boardState.flush();
+      });
+    });
+  }
 })();

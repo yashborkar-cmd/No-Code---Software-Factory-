@@ -266,3 +266,37 @@ def resume_run(ctx: Ctx, run_id: str) -> AnswerOutcome:
         out.errors["run"] = "This run is not paused by a provider failure."
         return out
     return answer_alert(ctx, pending[0].id, {"answer": "retry"}, mask=True)
+
+
+# ---- priority (drag and drop within To do) -------------------------------------------
+
+class PriorityError(ValueError):
+    """The move is not allowed; `status` is the HTTP status to answer with."""
+
+    def __init__(self, message: str, status: int) -> None:
+        super().__init__(message)
+        self.status = status
+
+
+def reorder_priority(ctx: Ctx, key: str, position: int) -> dict[str, int]:
+    """Move a To do ticket to `position` (0-based) among the To do tickets of its epic and
+    renumber their priorities. Only priority changes: status stays with the orchestrator."""
+    ticket = ctx.tickets.get(key)
+    if ticket is None:
+        raise PriorityError(f"Unknown ticket {key}", 404)
+    if ticket.type.value == "epic" or ticket.status.value != "todo":
+        raise PriorityError("Only tickets in To do can be reordered; status is owned by the "
+                            "orchestrator.", 409)
+    column = [t for t in ctx.tickets.list(ticket.project_id, status="todo",
+                                          epic_key=ticket.epic_key)
+              if t.type.value != "epic"]
+    others = [t for t in column if t.key != key]
+    others.insert(max(0, min(position, len(others))), ticket)
+    base = min(t.priority for t in column)
+    result: dict[str, int] = {}
+    with transaction(ctx.conn, immediate=True):
+        for offset, item in enumerate(others):
+            result[item.key] = base + offset
+            if item.priority != base + offset:
+                ctx.tickets.update(item.key, actor=ctx.user.id, priority=base + offset)
+    return result
