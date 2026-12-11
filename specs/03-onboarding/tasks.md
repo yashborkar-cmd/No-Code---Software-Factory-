@@ -26,4 +26,4 @@
 
 ## Done when
 
-- [ ] All AC-M03 tests pass; `specs/README.md` status updated
+- [x] All AC-M03 tests pass; `specs/README.md` status updated. 139 M03 tests (136 unit, 3 docker-marked); full suite `pytest` on Windows with Python 3.14 and Docker 29.10: 935 passed, 9 skipped, 0 failed; `ruff check factory tests` clean. Every AC-M03-01 to AC-M03-12 has a `test_ac_m03_NN_*` test. Skipped here, with reasons: the 6 tree-sitter index variants (this host's Application Control policy blocks the `tree_sitter` native binding) and the live Postgres test (SQLAlchemy's C extension is blocked and psycopg is not installed); both sets passed in `python:3.12-slim` containers. Open: contract change request `TestReport.passed_ids` (until then `BaselineResult.passed` is empty). Found while testing, not fixed here (M00 owns it): `core/redaction.py` does not flag an assignment whose name is exactly `password`, `secret` or `token` (the name pattern needs a character before the keyword); M03 tests use prefixed names

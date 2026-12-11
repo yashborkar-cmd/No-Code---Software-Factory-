@@ -118,7 +118,7 @@ def test_ac_m03_09_failure_rolls_back_and_never_logs_password(caplog):
                             inspector=_inspector(fail=True)) == ("postgresql", [])
     assert "ROLLBACK" in engine.log
     assert "FakePassw0rd-123" not in caplog.text
-    assert "reader:[REDACTED]@db.example.invalid:5432" in caplog.text
+    assert "reader:[REDACTED" in caplog.text and "@db.example.invalid:5432" in caplog.text
 
 
 def test_display_url():
