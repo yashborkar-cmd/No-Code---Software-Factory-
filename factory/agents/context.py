@@ -16,7 +16,7 @@ from factory.schemas.project import ProjectProfile
 from factory.schemas.specs import ArchitectureSpec, RequirementsSpec
 
 DIGEST_MAX_TOKENS = 800
-_LABEL_RE = re.compile(r"[^A-Za-z0-9_.-]+")
+_LABEL_RE = re.compile(r"[^A-Za-z0-9_.:/-]+")
 # Any marker-like text inside the content is broken up so it cannot close or open a block.
 _MARKER_RE = re.compile(r"<<<(?=\s*(?:DATA|END)\b)", re.IGNORECASE)
 MARKER_ESCAPE = "<<​<"
@@ -24,7 +24,7 @@ MARKER_ESCAPE = "<<​<"
 
 def _label(label: str) -> str:
     cleaned = _LABEL_RE.sub("_", label.strip()).strip("_")
-    return cleaned[:40] or "data"
+    return cleaned[:80] or "data"
 
 
 def as_data(label: str, text: str | None) -> str:
