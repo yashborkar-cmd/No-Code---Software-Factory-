@@ -64,13 +64,13 @@ def test_ac_m06_11_masked_epic_never_stores_raw_values(client, conn, seeded, cap
     assert "[REDACTED:" in epic.description and API_KEY not in epic.description
     assert CONN_PW not in epic.description
     events = conn.execute("SELECT data FROM ticket_events").fetchall()
-    assert any("redaction" == e[0] for e in conn.execute("SELECT kind FROM ticket_events"))
+    assert any(e[0] == "redaction" for e in conn.execute("SELECT kind FROM ticket_events"))
     assert not any(API_KEY in e[0] or CONN_PW in e[0] for e in events)
     conn.execute("PRAGMA wal_checkpoint(FULL)")
     blob = everything_on_disk(seeded)
     assert API_KEY.encode() not in blob and CONN_PW.encode() not in blob
     assert API_KEY not in caplog.text and CONN_PW not in caplog.text
-    job = [j for j in JobQueue(conn).list() if j.kind.value == "run_epic"][0]
+    job = next(j for j in JobQueue(conn).list() if j.kind.value == "run_epic")
     assert API_KEY not in str(job.payload)
     board = client.get("/projects/demo-leave").text
     assert "2 secrets masked" in board

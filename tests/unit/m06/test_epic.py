@@ -36,9 +36,10 @@ def test_ac_m06_02_create_epic_creates_ticket_run_and_job(client, conn):
 
 def test_defaults_are_balanced_and_parallel_without_branch(client, conn):
     client.post(POST, data={"request": "Fix overlapping leave"}, follow_redirects=False)
-    run = [x for x in RunRepo(conn).list_for_project("demo-leave") if x.epic_key == "LM-11"][0]
+    run = next(x for x in RunRepo(conn).list_for_project("demo-leave")
+               if x.epic_key == "LM-11")
     assert (run.strategy.value, run.preset.value) == ("parallel", "balanced")
-    job = [j for j in JobQueue(conn).list() if j.kind.value == "run_epic"][0]
+    job = next(j for j in JobQueue(conn).list() if j.kind.value == "run_epic")
     assert job.payload == {"run_id": run.id}
 
 

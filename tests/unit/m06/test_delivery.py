@@ -43,14 +43,16 @@ def delivered(seeded, conn):
     for root in (base, main):
         (root / "src").mkdir(parents=True)
     (base / "src" / "app.py").write_text("print('one')\nprint('same')\n", encoding="utf-8")
-    (main / "src" / "app.py").write_text("print('two')\nprint('same')\n<script>alert(1)</script>\n", encoding="utf-8")
+    (main / "src" / "app.py").write_text(
+        "print('two')\nprint('same')\n<script>alert(1)</script>\n", encoding="utf-8")
     (main / "src" / "new.py").write_text("x = 1\n", encoding="utf-8")
     (base / "src" / "same.py").write_text("y = 2\n", encoding="utf-8")
     (main / "src" / "same.py").write_text("y = 2\n", encoding="utf-8")
     (main / "src" / "blob.bin").write_bytes(b"\xff\xfe\x00\x01")
     (main / ".env").write_text("SECRET=never-shown", encoding="utf-8")
     DeliveryRepo(conn).save(Delivery(
-        run_id="demo-run-1", preview_url="http://localhost:8123", zip_path=str(folder / "project.zip"),
+        run_id="demo-run-1", preview_url="http://localhost:8123",
+        zip_path=str(folder / "project.zip"),
         report_path=str(folder / "report.md"), pass_rate=2 / 3,
         labels=["needs_review", "unsafe", "partial", "unverified"], branch="factory/lm",
         pr_url="https://github.com/o/r/pull/7"))

@@ -27,7 +27,8 @@ def test_comments_are_split_into_handoff_failures_and_comments(client):
     failures = html9.split('id="failures"')[1].split('id="comments"')[0]
     assert "409 expected" in failures
     html10 = client.get("/tickets/LM-10").text
-    assert "Parked after 2 fix attempts" in html10.split('id="failures"')[1].split('id="comments"')[0]
+    parked = html10.split('id="failures"')[1].split('id="comments"')[0]
+    assert "Parked after 2 fix attempts" in parked
     html4 = client.get("/tickets/LM-4").text
     assert "Merged after full test run" in html4.split('id="comments"')[1].split('id="history"')[0]
 

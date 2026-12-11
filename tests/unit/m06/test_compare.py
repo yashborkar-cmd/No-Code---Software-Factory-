@@ -78,7 +78,8 @@ def test_ac_m06_08_refuses_to_mix_estimated_with_measured(make, seeded):
     assert "lowest tokens" not in html                            # nothing is ranked
     summary = html.split('id="summary"')[1].split("</section>")[0]
     parallel = re.search(r'<tr data-strategy="parallel".*?</tr>', summary, re.S).group(0)
-    assert "1,000" in parallel and "200" in parallel              # 700+300 estimated, 100+100 measured
+    # 700+300 estimated, 100+100 measured
+    assert "1,000" in parallel and "200" in parallel
     assert "1,200" not in parallel                                # never added together
     assert parallel.count("badge-amber") >= 1 and parallel.count("badge-green") >= 1
 

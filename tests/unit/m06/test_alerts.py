@@ -57,7 +57,8 @@ def test_answered_alert_cannot_be_answered_twice(client, conn):
     r = client.post(ALERT + "/answer", data={"answer": "exclude_reason"})
     assert r.status_code == 422 and "already answered" in r.text
     assert len(JobQueue(conn).list()) == 1
-    assert "include_reason" in client.get(ALERT).text and "Your answer" not in client.get(ALERT).text
+    page = client.get(ALERT).text
+    assert "include_reason" in page and "Your answer" not in page
 
 
 def test_unknown_alert_is_404(client):
@@ -80,7 +81,7 @@ def test_free_text_answer_with_secret_warns_then_stores_masked(client, conn):
     assert r.status_code == 303
     stored = AlertRepo(conn).get("free-1").answer
     assert "[REDACTED:" in stored and KEY not in stored and "Sup3rS3cretPw99" not in stored
-    job = [j for j in JobQueue(conn).list() if j.payload.get("alert_id") == "free-1"][0]
+    job = next(j for j in JobQueue(conn).list() if j.payload.get("alert_id") == "free-1")
     assert KEY not in str(job.payload) and "Sup3rS3cretPw99" not in str(job.payload)
     assert "secrets masked" in client.get("/projects/demo-leave").text
 

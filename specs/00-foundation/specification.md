@@ -145,7 +145,7 @@ Optional fields added to other schemas for this (defaults keep old data valid): 
 
 - `RunStatus`: `queued`, `running`, `waiting_human`, `done`, `partial`, `failed`
 - `Run`: `id`, `project_id`, `epic_key`, `strategy`, `preset`, `status`, `stop_reason: str | None`, `started_at`, `finished_at: datetime | None`
-- `JobKind`: `onboard`, `run_epic`, `resume` (answer to an alert or a retry after alert 4), `preview`, `cleanup`
+- `JobKind`: `onboard`, `run_epic`, `resume` (answer to an alert or a retry after alert 4), `preview`, `cleanup`. Added for M06 (backward-compatible): `push_branch` (payload `{run_id, open_pr}`) and `write_back` (payload `{run_id, confirm: true}`), enqueued by the delivery page's opt-in actions and executed by M07.
 - `Job`: `id`, `kind`, `payload: dict`, `status: Literal["queued", "running", "done", "failed"]`, `attempts`, `locked_by: str | None`, `created_at`, `updated_at`
 - `DeliveryLabel`: `needs_review`, `unsafe`, `partial`, `unverified`
 - `Delivery`: `run_id`, `preview_url: str | None`, `zip_path: str | None`, `report_path`, `pass_rate: float | None`, `labels: list[DeliveryLabel]`, `branch: str | None`, `pr_url: str | None`

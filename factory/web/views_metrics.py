@@ -4,10 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from factory.schemas.common import AgentName, Route
+from factory.schemas.common import AgentName, Route, utcnow
 from factory.schemas.llm import UsageRecord
 from factory.schemas.runs import Run, RunStatus
-from factory.schemas.common import utcnow
 from factory.web.deps import Ctx
 from factory.web.usage_view import UsageSummary, summarize
 

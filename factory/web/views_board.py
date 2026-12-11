@@ -62,7 +62,8 @@ class BoardView:
         return ", ".join(f"{kind}: {n}" for kind, n in sorted(self.masked.items()))
 
 
-def pick_epic(ctx: Ctx, project_id: str, requested: str | None) -> tuple[list[Ticket], Ticket | None]:
+def pick_epic(ctx: Ctx, project_id: str,
+              requested: str | None) -> tuple[list[Ticket], Ticket | None]:
     epics = ctx.tickets.list(project_id, type="epic")
     by_key = {e.key: e for e in epics}
     if requested and requested in by_key:

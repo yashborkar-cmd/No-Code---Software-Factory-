@@ -26,7 +26,7 @@
 
 - [x] T06-13 Drag and drop priority in To do (`features.drag_drop`) (AC-M06-05) — proof: tests/unit/m06/test_drag.py (test_ac_m06_05_*); native HTML5 drag and drop, SortableJS not vendored (see static/vendor/README.md)
 - [x] T06-14 Strategy comparison page (`features.strategy_comparison`) (AC-M06-08) — proof: tests/unit/m06/test_compare.py (test_ac_m06_08_*); results-file shape documented in factory/web/views_compare.py
-- [ ] T06-15 Delivery page actions for branch/PR and write-back (`features.github_pr`, `features.local_writeback`)
+- [x] T06-15 Delivery page actions for branch/PR and write-back (`features.github_pr`, `features.local_writeback`) — proof: tests/unit/m06/test_actions.py; contract change request logged in specs/00-foundation/tasks.md (JobKind.push_branch, write_back)
 
 ## Done when
 

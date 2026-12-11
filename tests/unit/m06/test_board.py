@@ -27,7 +27,8 @@ def test_board_groups_tickets_into_the_five_columns(client):
     assert sorted(cols["in_progress"]) == ["LM-6", "LM-9"]
     assert cols["in_review"] == ["LM-5"] and cols["closed"] == ["LM-4"]
     assert sorted(cols["resolved"]) == ["LM-2", "LM-3"]
-    assert "LM-1" not in sum(cols.values(), [])           # the epic is the header, not a card
+    shown = [key for keys in cols.values() for key in keys]
+    assert "LM-1" not in shown                            # the epic is the header, not a card
     for name in ("To do", "In progress", "In review", "Resolved", "Closed"):
         assert name in html
 

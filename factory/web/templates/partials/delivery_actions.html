@@ -1,1 +1,30 @@
-{# Branch push, pull request and write-back actions (T06-15). #}
+{# Opt-in outward actions. Each needs its feature flag; the web app only enqueues a job. #}
+{% set features = request.app.state.policy_store.get().features %}
+{% set finished = v.run.status.value in ("done", "partial") %}
+{% if features.github_pr and v.project and v.project.source.kind.value == "github" %}
+<form method="post" action="/runs/{{ v.run.id }}/push-branch" class="panel" id="push-branch">
+  <h3>Branch and pull request</h3>
+  <p class="muted small">Pushes a new branch <code>factory/&lt;epic&gt;</code> to {{ v.project.source.url }}. Never the default branch, never a force-push, never a merge.</p>
+  {% if v.delivery.pr_url %}<p>Pull request: <a href="{{ v.delivery.pr_url }}" rel="noopener">{{ v.delivery.pr_url }}</a></p>
+  {% elif "push_branch" in v.pending_actions %}<p class="muted">A push is queued.</p>
+  {% elif v.unsafe %}<p class="error">Labelled unsafe: pushing is blocked.</p>
+  {% elif not finished %}<p class="muted">Available when the run has finished.</p>
+  {% else %}
+  <label><input type="checkbox" name="open_pr" value="1" checked> Also open a draft pull request</label>
+  <button class="primary" type="submit">Push branch</button>
+  {% endif %}
+</form>
+{% endif %}
+{% if features.local_writeback and v.project and v.project.source.kind.value == "local" %}
+<form method="post" action="/runs/{{ v.run.id }}/write-back" class="panel" id="write-back">
+  <h3>Write back to your local folder</h3>
+  <p class="muted small">Applies the result to <code>{{ v.project.source.path }}</code> on a new branch (git folders) or after making backups (plain folders). It refuses when the folder has uncommitted changes.</p>
+  {% if "write_back" in v.pending_actions %}<p class="muted">A write-back is queued.</p>
+  {% elif v.unsafe %}<p class="error">Labelled unsafe: write-back is blocked.</p>
+  {% elif not finished %}<p class="muted">Available when the run has finished.</p>
+  {% else %}
+  <label><input type="checkbox" name="confirm" value="yes"> I understand this changes files in my original folder.</label>
+  <button class="primary" type="submit">Write back</button>
+  {% endif %}
+</form>
+{% endif %}

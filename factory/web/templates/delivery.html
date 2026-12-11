@@ -11,6 +11,8 @@
   {% if v.masked %}{{ badge(v.masked_total ~ " secrets masked", "amber", v.masked_title) }}{% endif %}
 </div>
 
+{% if notice %}<div class="warning" role="status">{{ notice }}</div>{% endif %}
+{% if error %}<div class="warning" role="alert"><span class="error">{{ error }}</span></div>{% endif %}
 {% if not d %}
 <section class="panel"><p>There is no delivery for this run yet{% if v.run.status.value in ("queued", "running", "waiting_human") %} (the run is {{ v.run.status|label|lower }}){% endif %}.</p></section>
 {% else %}

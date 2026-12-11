@@ -82,11 +82,13 @@ def parse_cell(raw: dict[str, Any]) -> Cell:
     measured, estimated = raw.get("measured") or {}, raw.get("estimated") or {}
     tin = tout = None
     basis, cost = "unknown", None
-    if _int(measured.get("tokens_in")) is not None or _int(measured.get("tokens_out")) is not None:
-        basis, tin, tout = "measured", _int(measured.get("tokens_in")), _int(measured.get("tokens_out"))
+    m_in, m_out = _int(measured.get("tokens_in")), _int(measured.get("tokens_out"))
+    e_in, e_out = _int(estimated.get("tokens_in")), _int(estimated.get("tokens_out"))
+    if m_in is not None or m_out is not None:
+        basis, tin, tout = "measured", m_in, m_out
         cost = _num(measured.get("cost_usd"))
-    elif _int(estimated.get("tokens_in")) is not None or _int(estimated.get("tokens_out")) is not None:
-        basis, tin, tout = "estimated", _int(estimated.get("tokens_in")), _int(estimated.get("tokens_out"))
+    elif e_in is not None or e_out is not None:
+        basis, tin, tout = "estimated", e_in, e_out
     elif _int(raw.get("tokens_in")) is not None or _int(raw.get("tokens_out")) is not None:
         basis = "measured" if raw.get("tokens_source") == "provider" else (
             "estimated" if raw.get("tokens_source") == "estimated" else "unknown")

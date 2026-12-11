@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from factory.schemas.project import Project
 from factory.schemas.runs import Delivery, Run
 from factory.storage.db import str_to_dt
 from factory.web import queries
@@ -44,6 +45,12 @@ class DeliveryView:
     has_report: bool = False
     masked: dict[str, int] = field(default_factory=dict)
     reduced_isolation: bool = False
+    project: Project | None = None
+    pending_actions: set[str] = field(default_factory=set)   # push_branch / write_back queued
+
+    @property
+    def unsafe(self) -> bool:
+        return bool(self.delivery and any(lb.value == "unsafe" for lb in self.delivery.labels))
 
     @property
     def masked_total(self) -> int:
@@ -138,12 +145,20 @@ def changed_files(base: Path, main: Path) -> tuple[list[FileDiff], int]:
     return diffs, total
 
 
+def pending_actions(ctx: Ctx, run_id: str) -> set[str]:
+    """Outward actions already requested for this run and not yet finished."""
+    return {j.kind.value for j in ctx.jobs.list()
+            if j.kind.value in ("push_branch", "write_back") and j.status in ("queued", "running")
+            and j.payload.get("run_id") == run_id}
+
+
 def build_delivery(ctx: Ctx, run_id: str) -> DeliveryView | None:
     run = ctx.runs.get(run_id)
     if run is None:
         return None
     delivery = ctx.deliveries.get(run_id)
-    view = DeliveryView(run=run, delivery=delivery,
+    view = DeliveryView(run=run, delivery=delivery, project=ctx.projects.get(run.project_id),
+                        pending_actions=pending_actions(ctx, run_id),
                         masked=queries.redaction_counts(ctx.conn, run.project_id, run_id),
                         reduced_isolation=queries.reduced_isolation(ctx.conn, run.project_id,
                                                                     run_id))
@@ -163,8 +178,9 @@ def build_delivery(ctx: Ctx, run_id: str) -> DeliveryView | None:
     try:
         from factory.core.paths import workspace_dir
 
-        main = workspace_dir(run.project_id, run_id, root=ctx.settings.factory_workspaces_dir) / "main"
-        base = workspace_dir(run.project_id, root=ctx.settings.factory_workspaces_dir) / "base"
+        root = ctx.settings.factory_workspaces_dir
+        main = workspace_dir(run.project_id, run_id, root=root) / "main"
+        base = workspace_dir(run.project_id, root=root) / "base"
     except Exception:                                           # unsafe ids: show no diff
         main = base = Path("")
     if main.is_dir():

@@ -300,3 +300,65 @@ def reorder_priority(ctx: Ctx, key: str, position: int) -> dict[str, int]:
             if item.priority != base + offset:
                 ctx.tickets.update(item.key, actor=ctx.user.id, priority=base + offset)
     return result
+
+
+# ---- outward delivery actions (opt-in, behind feature flags) -------------------------
+
+FINISHED_RUNS = ("done", "partial")
+
+
+class ActionError(ValueError):
+    def __init__(self, message: str, status: int = 409) -> None:
+        super().__init__(message)
+        self.status = status
+
+
+def _deliverable(ctx: Ctx, run_id: str):
+    run = ctx.runs.get(run_id)
+    if run is None:
+        raise ActionError(f"Unknown run {run_id}", 404)
+    delivery = ctx.deliveries.get(run_id)
+    if delivery is None or run.status.value not in FINISHED_RUNS:
+        raise ActionError("The run has no finished delivery yet.")
+    if any(lb.value == "unsafe" for lb in delivery.labels):
+        raise ActionError("This delivery is labelled unsafe: nothing is pushed or written back "
+                          "until the flagged secrets are resolved.")
+    project = ctx.projects.get(run.project_id)
+    assert project is not None
+    return run, delivery, project
+
+
+def _already(ctx: Ctx, kind: str, run_id: str) -> bool:
+    return any(j.kind.value == kind and j.status in ("queued", "running")
+               and j.payload.get("run_id") == run_id for j in ctx.jobs.list())
+
+
+def request_push_branch(ctx: Ctx, run_id: str, *, open_pr: bool) -> str:
+    """Enqueue `push_branch` for a GitHub project (flag `features.github_pr`)."""
+    if not ctx.features.github_pr:
+        raise ActionError("Pushing a branch is turned off (features.github_pr).", 404)
+    _run, delivery, project = _deliverable(ctx, run_id)
+    if project.source.kind.value != "github":
+        raise ActionError("Only projects imported from GitHub can push a branch.")
+    if delivery.branch and (delivery.pr_url or not open_pr):
+        raise ActionError("A branch has already been pushed for this run.")
+    if _already(ctx, "push_branch", run_id):
+        raise ActionError("A push is already queued for this run.")
+    return ctx.jobs.enqueue(JobKind.push_branch, {"run_id": run_id, "open_pr": open_pr}).id
+
+
+def request_write_back(ctx: Ctx, run_id: str, *, confirmed: bool) -> str:
+    """Enqueue `write_back` to the original local folder (flag `features.local_writeback`).
+    Needs an explicit confirmation and re-checks that the folder is still an allowed root."""
+    if not ctx.features.local_writeback:
+        raise ActionError("Write-back is turned off (features.local_writeback).", 404)
+    _run, _delivery, project = _deliverable(ctx, run_id)
+    if project.source.kind.value != "local" or not project.source.path:
+        raise ActionError("Only projects imported from a local folder can be written back.")
+    if not confirmed:
+        raise ActionError("Tick the confirmation to write the result back to your folder.", 422)
+    if not _allowed_local(ctx, project.source.path):
+        raise ActionError("The source folder is no longer inside the allowed roots.")
+    if _already(ctx, "write_back", run_id):
+        raise ActionError("A write-back is already queued for this run.")
+    return ctx.jobs.enqueue(JobKind.write_back, {"run_id": run_id, "confirm": True}).id

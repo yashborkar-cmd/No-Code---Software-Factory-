@@ -72,7 +72,8 @@ def test_ac_m06_09_post_epic_masks_and_reports_findings(client, conn):
                           "strategy": "sequential"})
     assert r.status_code == 201
     body = r.json()
-    assert Ticket.model_validate(body["epic"]).description == "Export leave using [REDACTED:api_key_1]"
+    epic = Ticket.model_validate(body["epic"])
+    assert epic.description == "Export leave using [REDACTED:api_key_1]"
     assert Run.model_validate(body["run"]).preset.value == "lean"
     assert body["secrets_masked"] == 1 and body["findings"][0]["kind"] == "api_key"
     assert KEY not in r.text
