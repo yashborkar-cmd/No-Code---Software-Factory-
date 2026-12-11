@@ -33,3 +33,11 @@ def reduced_isolation(conn: sqlite3.Connection, project_id: str,
         if data.get("isolation") == "subprocess" and run_id in (None, data.get("run_id")):
             return True
     return False
+
+
+def preview_for_run(conn: sqlite3.Connection, run_id: str) -> dict | None:
+    """The latest preview record of a run: url, expiry and status (running or stopped)."""
+    row = conn.execute("SELECT url, expires_at, status FROM previews WHERE run_id = ? "
+                       "ORDER BY created_at DESC LIMIT 1", (run_id,)).fetchone()
+    return None if row is None else {"url": row["url"], "expires_at": row["expires_at"],
+                                     "status": row["status"]}

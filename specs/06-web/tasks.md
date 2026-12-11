@@ -13,7 +13,7 @@
 - [x] T06-06 Create epic form (AC-M06-02) — proof: tests/unit/m06/test_epic.py (test_ac_m06_02_*)
 - [x] T06-06a Sensitive-data warning on Create epic and alert answers, `/scan` endpoint, redacted storage, "secrets masked" badge (AC-M06-11) — proof: tests/unit/m06/test_sensitive.py::test_ac_m06_11_masked_epic_never_stores_raw_values and tests/unit/m06/test_alerts.py::test_free_text_answer_with_secret_warns_then_stores_masked (alert answer box)
 - [x] T06-07 Alert page and answer flow (AC-M06-06) — proof: tests/unit/m06/test_alerts.py::test_ac_m06_06_answer_enqueues_resume_and_leaves_needs_you_lane
-- [ ] T06-08 Delivery page with labels, preview, criteria table, diff, downloads
+- [x] T06-08 Delivery page with labels, preview, criteria table, diff, downloads — proof: tests/unit/m06/test_delivery.py (actions for branch/PR/write-back come in T06-15)
 - [ ] T06-09 Metrics pages with honest labels (AC-M06-07)
 - [ ] T06-10 JSON API (AC-M06-09)
 

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import badge, table %}
+{% block title %}Delivery · run {{ v.run.id[:8] }}{% endblock %}
+{% block content %}
+{% set d = v.delivery %}
+<p class="small"><a href="/projects/{{ v.run.project_id }}">&larr; Board</a> &middot; <a href="/runs/{{ v.run.id }}/metrics">Metrics</a></p>
+<div class="row"><h1>Delivery</h1>
+  {{ badge(v.run.status|label, "grey") }}
+  {% if d %}{% for lb in d.labels %}{{ badge(lb|label, "red" if lb.value in ("unsafe", "partial") else "amber") }}{% endfor %}{% endif %}
+  {% if v.reduced_isolation %}{{ badge("reduced isolation", "red", "Checks ran in a subprocess, not in Docker") }}{% endif %}
+  {% if v.masked %}{{ badge(v.masked_total ~ " secrets masked", "amber", v.masked_title) }}{% endif %}
+</div>
+
+{% if not d %}
+<section class="panel"><p>There is no delivery for this run yet{% if v.run.status.value in ("queued", "running", "waiting_human") %} (the run is {{ v.run.status|label|lower }}){% endif %}.</p></section>
+{% else %}
+<div class="tiles">
+  <div class="tile"><div class="tile-title">Criteria pass rate</div><div class="tile-value">{{ d.pass_rate|percent }}</div></div>
+  <div class="tile"><div class="tile-title">Preview</div>
+    <div class="tile-value" style="font-size:15px">{% if v.preview_url %}<a href="{{ v.preview_url }}" rel="noopener">{{ v.preview_url }}</a>{% else %}none{% endif %}</div>
+    {% if v.preview_expires %}<div class="tile-note">{% if v.preview_status == "running" %}expires {{ v.preview_expires|until }}{% else %}stopped{% endif %}</div>{% endif %}</div>
+  <div class="tile"><div class="tile-title">Branch</div><div class="tile-value" style="font-size:15px">{{ d.branch or "none" }}</div></div>
+  <div class="tile"><div class="tile-title">Pull request</div><div class="tile-value" style="font-size:15px">{% if d.pr_url %}<a href="{{ d.pr_url }}" rel="noopener">open</a>{% else %}none{% endif %}</div></div>
+</div>
+
+<section class="panel" id="downloads"><h2>Downloads</h2>
+  <div class="row">
+    {% if v.has_zip %}<a class="btn" href="/runs/{{ v.run.id }}/download/zip">Download zip</a>{% else %}<span class="muted">No zip.</span>{% endif %}
+    {% if v.has_report %}<a class="btn" href="/runs/{{ v.run.id }}/download/report">Download report</a>{% else %}<span class="muted">No report file.</span>{% endif %}
+  </div>
+  {% include "partials/delivery_actions.html" %}
+</section>
+
+<section class="panel" id="criteria"><h2>Acceptance criteria to tests</h2>
+  {% set rows = [] %}
+  {% for c, r in v.criteria %}{% set _ = rows.append((c, badge(r, "green" if r == "pass" else "red" if r == "fail" else "grey"))) %}{% endfor %}
+  {{ table(["Criterion", "Result"], rows) }}
+</section>
+
+<section class="panel" id="assumptions"><h2>Assumptions</h2>
+  <ul>{% for a in v.assumptions %}<li>{{ a }}</li>{% else %}<li class="muted">None recorded.</li>{% endfor %}</ul>
+</section>
+
+<section class="panel" id="changes"><h2>Changed files</h2>
+  {% if v.diff_note %}<p class="muted">{{ v.diff_note }}</p>{% endif %}
+  {% for f in v.diffs %}
+  <details><summary><code>{{ f.path }}</code> {{ badge(f.status, "grey") }}</summary>
+    {% if f.status == "binary" %}<p class="muted">Binary or large file changed.</p>{% else %}<div class="table-wrap">{{ f.html|safe }}</div>{% endif %}
+  </details>
+  {% else %}{% if not v.diff_note %}<p class="muted">No changed files.</p>{% endif %}{% endfor %}
+</section>
+
+{% if v.report_text %}
+<section class="panel"><details><summary>Report</summary><pre>{{ v.report_text }}</pre></details></section>
+{% endif %}
+{% endif %}
+{% endblock %}
