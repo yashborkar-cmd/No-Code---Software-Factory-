@@ -65,7 +65,7 @@ def test_needs_you_lane_lists_open_alert(client):
     html = client.get(BOARD).text
     assert 'id="needs-you"' in html
     assert "Alert 7" in html and "/alerts/demo-alert-1" in html
-    assert 'id="needs-you" class="panel lane hidden"' not in html
+    assert 'class="panel lane hidden" id="needs-you"' not in html
 
 
 def test_onboarding_progress_shows_while_the_job_is_pending(client, conn):

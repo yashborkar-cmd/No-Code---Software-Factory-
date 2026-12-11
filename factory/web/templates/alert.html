@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import badge %}
+{% block title %}Alert {{ alert.id }}{% endblock %}
+{% block content %}
+{% set number = {"provider_failure": 4, "high_impact_ambiguity": 7, "low_pass_rate": 10}[alert.kind.value] %}
+<p class="small"><a href="/projects/{{ run.project_id if run else '' }}">&larr; Board</a></p>
+<div class="row"><h1>Alert {{ number }}: {{ alert.kind|label }}</h1>
+  {{ badge(alert.severity.value, "red") }} {{ badge(alert.status|label, "green" if alert.status != "open" else "amber") }}</div>
+
+<section class="panel">
+  <h2>Question</h2>
+  <p>{{ alert.question }}</p>
+  <h3>Evidence</h3>
+  <p>{{ alert.evidence }}</p>
+  <p class="muted">{% if alert.ticket_key %}Ticket <a href="/tickets/{{ alert.ticket_key }}">{{ alert.ticket_key }}</a> &middot;{% endif %}
+    {% if run %}run {{ run.status|label }}{% endif %}</p>
+  <p>Safe default: <strong>{{ alert.default_option }}</strong>.
+    {% if alert.status == "open" %}Applied automatically
+      <span data-deadline="{{ alert.deadline.isoformat() }}" id="countdown">{{ alert.deadline|until }}</span>
+      if nobody answers.{% endif %}</p>
+</section>
+
+{% if alert.status == "open" %}
+<form method="post" action="/alerts/{{ alert.id }}/answer" class="panel" novalidate data-scan-form>
+  <h2>Your answer</h2>
+  {% if errors.alert %}<div class="error">{{ errors.alert }}</div>{% endif %}
+  {% if alert.options %}
+  <div class="field">
+    {% for option in alert.options %}
+    <label><input type="radio" name="answer" value="{{ option }}"{% if form.get("answer", alert.default_option) == option %} checked{% endif %}>
+      {{ option }}{% if option == alert.default_option %} <span class="muted">(default)</span>{% endif %}</label>
+    {% endfor %}
+    {% if errors.answer %}<div class="error">{{ errors.answer }}</div>{% endif %}
+  </div>
+  <div class="field"><label for="note">Note (optional)</label>
+    <textarea id="note" name="note" data-scan-source>{{ form.get("note", "") }}</textarea>
+    {% if errors.note %}<div class="error">{{ errors.note }}</div>{% endif %}</div>
+  {% else %}
+  <div class="field"><label for="answer">Answer</label>
+    <textarea id="answer" name="answer" data-scan-source>{{ form.get("answer", "") }}</textarea>
+    {% if errors.answer %}<div class="error">{{ errors.answer }}</div>{% endif %}</div>
+  {% endif %}
+  <div data-scan-target>{% include "partials/scan_warning.html" %}</div>
+  <button class="primary" type="submit">Send answer</button>
+</form>
+{% else %}
+<section class="panel"><h2>Answer</h2>
+  {% if errors.alert %}<div class="error">{{ errors.alert }}</div>{% endif %}
+  <p>{{ alert.answer }}</p></section>
+{% endif %}
+{% endblock %}

@@ -17,11 +17,12 @@ from factory.core.errors import ContractError
 from factory.core.ids import is_project_key, new_id, suggest_project_key
 from factory.core.paths import is_allowed_source
 from factory.core.redaction import redact
+from factory.schemas.alerts import Alert, AlertKind
 from factory.schemas.common import BudgetPreset, Strategy, utcnow
 from factory.schemas.project import Project, ProjectSource
 from factory.schemas.runs import JobKind, Run
 from factory.schemas.security import SecretFinding
-from factory.schemas.tickets import Ticket
+from factory.schemas.tickets import Ticket, TicketMarker
 from factory.storage.db import transaction
 from factory.web.deps import Ctx
 
@@ -158,3 +159,102 @@ def create_epic(ctx: Ctx, project_id: str, data: Mapping[str, str | None], *,
     log.info("epic created", extra={"run_id": out.run.id, "ticket_key": key,
                                     "fields": {"secrets_masked": len(redacted.findings)}})
     return out
+
+
+# ---- alerts --------------------------------------------------------------------------
+
+@dataclass
+class AnswerOutcome:
+    alert: Alert | None = None
+    findings: list[SecretFinding] = field(default_factory=list)
+    errors: dict[str, str] = field(default_factory=dict)
+    needs_confirmation: bool = False
+    job_id: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.alert is not None and not self.errors and not self.needs_confirmation
+
+
+def _tickets_of(alert: Alert) -> list[str]:
+    return [alert.ticket_key] if alert.ticket_key else []
+
+
+def answer_alert(ctx: Ctx, alert_id: str, data: Mapping[str, str | None], *,
+                 mask: bool) -> AnswerOutcome:
+    """Answer an open alert: close it, record the answer and enqueue the resume job.
+
+    An alert with options takes one of them (plus an optional free-text note, kept as a
+    comment). An alert without options takes free text as the answer. Free text is
+    redacted before it is stored or sent on; the raw text is never kept.
+    """
+    out = AnswerOutcome(alert=ctx.alerts.get(alert_id))
+    alert = out.alert
+    if alert is None:
+        out.errors["alert"] = "Unknown alert."
+        return out
+    if alert.status != "open":
+        out.errors["alert"] = f"This alert is already {alert.status}."
+        return out
+    answer = (data.get("answer") or "").strip()
+    note = (data.get("note") or "").strip()
+    if alert.options:
+        if answer not in alert.options:
+            out.errors["answer"] = "Choose one of the options."
+    elif not answer:
+        out.errors["answer"] = "Type your answer."
+    if len(answer) > MAX_REQUEST_CHARS or len(note) > MAX_REQUEST_CHARS:
+        out.errors["note"] = f"At most {MAX_REQUEST_CHARS} characters."
+    if out.errors:
+        return out
+    free_text = {} if alert.options else {"answer": answer}
+    if note:
+        free_text["note"] = note
+    cleaned: dict[str, str] = {}
+    mapping: dict[str, str] = {}
+    for name, text in free_text.items():
+        result = redact(text, "request", policy=ctx.policy.redaction, mapping=mapping)
+        cleaned[name] = result.text
+        out.findings += result.findings
+    if out.findings and not mask:
+        out.needs_confirmation = True
+        return out
+    final = answer if alert.options else cleaned["answer"]
+    run = ctx.runs.get(alert.run_id)
+    project_id = run.project_id if run else None
+    with transaction(ctx.conn, immediate=True):
+        out.alert = ctx.alerts.answer(alert.id, final)
+        if project_id:
+            for finding in out.findings:
+                ctx.events.append(project_id, alert.ticket_key, "redaction", {
+                    "kind": finding.kind.value, "placeholder": finding.placeholder,
+                    "location": "request", "run_id": alert.run_id}, ctx.user.id)
+            ctx.events.append(project_id, run.epic_key, "alert_answered", {
+                "alert_id": alert.id, "kind": alert.kind.value, "run_id": alert.run_id,
+                "answer": final}, ctx.user.id)
+        for key in _tickets_of(alert):
+            if not any(key in _tickets_of(a) for a in ctx.alerts.list_open()):
+                ctx.tickets.mark(key, TicketMarker.escalated, on=False, actor=ctx.user.id)
+        if cleaned.get("note") and alert.ticket_key:
+            ctx.tickets.comment(alert.ticket_key, ctx.user.id,
+                                f"Answer note for alert {alert.id}: {cleaned['note']}")
+        if alert.kind != AlertKind.low_pass_rate:      # alert 10 is a notification only
+            job = ctx.jobs.enqueue(JobKind.resume, {"run_id": alert.run_id,
+                                                    "alert_id": alert.id, "answer": final})
+            out.job_id = job.id
+    return out
+
+
+def resume_run(ctx: Ctx, run_id: str) -> AnswerOutcome:
+    """Retry a run paused by alert 4: answer its open provider-failure alert with `retry`."""
+    run = ctx.runs.get(run_id)
+    out = AnswerOutcome()
+    if run is None:
+        out.errors["run"] = "Unknown run."
+        return out
+    pending = [a for a in ctx.alerts.list_open(run_id)
+               if a.kind == AlertKind.provider_failure]
+    if not pending:
+        out.errors["run"] = "This run is not paused by a provider failure."
+        return out
+    return answer_alert(ctx, pending[0].id, {"answer": "retry"}, mask=True)
