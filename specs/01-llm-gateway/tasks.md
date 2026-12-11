@@ -4,7 +4,7 @@
 
 - [x] T01-01 `tokens.estimate` and `CostCalculator` (AC-M01-07). Proved by `tests/unit/m01/test_tokens_cost.py` (`test_ac_m01_07_*`). Decisions: `models.yaml` is read by `factory/llm/models.py` (`ModelsConfig`; prices are per 1M tokens); the default model is the cheap tier; estimated tokens give `cost_usd=None` with the estimate kept apart as `estimated_cost_usd`
 - [x] T01-02 `parsing.extract_json` + `repair_prompt` (AC-M01-09). Proved by `tests/unit/m01/test_parsing_json.py` (`test_ac_m01_09_*`). Decisions: failures raise `JSONParseError`, a `ParseError` subclass carrying `errors` (field paths and messages only, never input values); a fenced block wins over earlier braces
-- [ ] T01-03 File and edit block parsers with path checks (AC-M01-10)
+- [x] T01-03 File and edit block parsers with path checks (AC-M01-10). Proved by `tests/unit/m01/test_parsing_blocks.py` (`test_ac_m01_10_*`). Decisions: unsafe paths raise `ParseError` (checked with `paths.is_safe_relative`, backslashes normalised); a code fence wrapping a whole block body is dropped; one EDIT block may hold several SEARCH/REPLACE pairs, each giving one `EditBlock`; unterminated or malformed blocks raise `ParseError`
 - [ ] T01-04 `is_truncated` + continuation helper (AC-M01-11)
 
 ## Providers

@@ -10,6 +10,8 @@ from typing import TypeVar
 from pydantic import BaseModel, ValidationError
 
 from factory.core.errors import ParseError
+from factory.core.paths import is_safe_relative
+from factory.schemas.code import EditBlock, FileBlock
 from factory.schemas.llm import Message
 
 M = TypeVar("M", bound=BaseModel)
@@ -132,3 +134,103 @@ def repair_prompt(errors: list[str] | str, schema_hint: str) -> list[Message]:
         f"Problems:\n{listed}\n"
         f"Expected JSON shape:\n{schema_hint}\n"
         "Reply with the corrected JSON object only, in one ```json block, nothing else."))]
+
+
+# ---- file and edit blocks -----------------------------------------------------------
+
+_FILE_RE = re.compile(r"^###[ \t]*FILE:[ \t]*(?P<path>.+?)[ \t]*$")
+_EDIT_RE = re.compile(r"^###[ \t]*EDIT:[ \t]*(?P<path>.+?)[ \t]*$")
+_END_RE = re.compile(r"^###[ \t]*END[ \t]*$")
+_SEARCH, _DIVIDER, _REPLACE = "<<<<<<< SEARCH", "=======", ">>>>>>> REPLACE"
+
+
+def _check_block_path(raw: str) -> str:
+    path = raw.strip().strip("`\"'")
+    if not is_safe_relative(path):
+        raise ParseError(f"unsafe path in block (must be relative, no '..'): {path[:200]!r}")
+    return path.replace("\\", "/")
+
+
+def _strip_fence(lines: list[str]) -> list[str]:
+    """Models often wrap block content in a code fence; drop it when it wraps everything."""
+    if len(lines) >= 2 and lines[0].lstrip().startswith("```") and lines[-1].strip() == "```":
+        return lines[1:-1]
+    return lines
+
+
+def _join(lines: list[str]) -> str:
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
+def parse_file_blocks(text: str) -> list[FileBlock]:
+    """Blocks of `### FILE: <path>` ... `### END`. Paths must be clean relative paths."""
+    blocks: list[FileBlock] = []
+    lines = text.replace("\r\n", "\n").split("\n")
+    i = 0
+    while i < len(lines):
+        match = _FILE_RE.match(lines[i])
+        if not match:
+            i += 1
+            continue
+        path = _check_block_path(match.group("path"))
+        body: list[str] = []
+        i += 1
+        while i < len(lines) and not _END_RE.match(lines[i]):
+            if _FILE_RE.match(lines[i]):
+                raise ParseError(f"file block for {path!r} has no '### END'")
+            body.append(lines[i])
+            i += 1
+        if i >= len(lines):
+            raise ParseError(f"file block for {path!r} has no '### END'")
+        blocks.append(FileBlock(path=path, content=_join(_strip_fence(body))))
+        i += 1
+    return blocks
+
+
+def parse_edit_blocks(text: str) -> list[EditBlock]:
+    """Blocks of `### EDIT: <path>` / `<<<<<<< SEARCH` / `=======` / `>>>>>>> REPLACE` /
+    `### END`. One EDIT block may hold several SEARCH/REPLACE pairs."""
+    edits: list[EditBlock] = []
+    lines = text.replace("\r\n", "\n").split("\n")
+    i = 0
+    while i < len(lines):
+        match = _EDIT_RE.match(lines[i])
+        if not match:
+            i += 1
+            continue
+        path = _check_block_path(match.group("path"))
+        i += 1
+        pairs = 0
+        while True:
+            while i < len(lines) and not lines[i].strip():
+                i += 1
+            if i >= len(lines):
+                raise ParseError(f"edit block for {path!r} has no '### END'")
+            line = lines[i].strip()
+            if _END_RE.match(line):
+                i += 1
+                break
+            if line.startswith("```"):
+                i += 1
+                continue
+            if line != _SEARCH:
+                raise ParseError(f"edit block for {path!r}: expected '{_SEARCH}'")
+            search, replace = [], []
+            i += 1
+            while i < len(lines) and lines[i].strip() != _DIVIDER:
+                search.append(lines[i])
+                i += 1
+            i += 1
+            while i < len(lines) and lines[i].strip() != _REPLACE:
+                replace.append(lines[i])
+                i += 1
+            if i >= len(lines):
+                raise ParseError(f"edit block for {path!r}: missing '{_REPLACE}'")
+            i += 1
+            if not search:
+                raise ParseError(f"edit block for {path!r}: empty SEARCH section")
+            edits.append(EditBlock(path=path, search=_join(search), replace=_join(replace)))
+            pairs += 1
+        if pairs == 0:
+            raise ParseError(f"edit block for {path!r} has no SEARCH/REPLACE pair")
+    return edits
