@@ -13,7 +13,7 @@ Tick each task when its tests pass. Note the proving test after the task.
 
 ## Execution
 
-- [ ] T02-07 Runner protocol and subprocess runner with scrubbed env and timeouts (AC-M02-08)
+- [x] T02-07 Runner protocol and subprocess runner with scrubbed env and timeouts (AC-M02-08). Proved by `tests/unit/m02/test_subprocess_runner.py` (`test_ac_m02_08_*`: output and exit code, cwd, scrubbed env with `LLM_API_KEY`/`GITHUB_TOKEN` absent, HOME and temp inside the workspace, total and stall timeouts raise `SandboxViolation`, child processes killed). The end-to-end part of AC-M02-08 (Python and Node samples through `LocalSandbox`) is in T02-12. Decisions: `Runner.run(RunSpec, workspace, out_dir) -> RunResult`, where `RunSpec` holds the command, env, image, network, timeouts, labels and cache volume; the environment starts empty (PATH is only the profile tools' folders plus system folders, and on Windows the handful of variables programs need to start); `python` resolves to the factory's own interpreter; Windows runs commands through `cmd.exe`, POSIX through `sh` with its own session, CPU/memory/file-size rlimits and a process-group kill; a stall (no output for `sandbox_stall_s`) counts as a time limit and raises `SandboxViolation`; output keeps the last 256 KB
 - [ ] T02-08 Validation ladder (AC-M02-05)
 - [ ] T02-09 Docker runner: limits, no network, stall timeout, labels (AC-M02-06)
 - [ ] T02-10 Install step with cache, proxy or open-network fallback
