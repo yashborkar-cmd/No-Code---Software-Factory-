@@ -28,6 +28,7 @@ from factory.llm.limiter import CallLimiter
 from factory.llm.models import ModelsConfig
 from factory.llm.providers.base import BaseLLMProvider, ProviderRequest
 from factory.llm.router import ModelRouter
+from factory.llm.scrub import scrub_setting_values
 from factory.llm.tokens import estimate, estimate_messages
 from factory.llm.usage import Cost, CostCalculator, usage_record
 from factory.schemas.common import BudgetPreset, CostSource, TokenSource
@@ -146,13 +147,8 @@ class Gateway:
                        rpolicy: RedactionPolicy) -> LLMResponse:
         """Replace any value of the factory's own secret settings in a response."""
         mapping = self._mappings.setdefault(request.run_id or "", {})
-        content = resp.content
-        for value in self._secret_values():
-            if len(value) < rpolicy.min_secret_len or value not in content:
-                continue
-            placeholder = redact(value, "response", mapping=mapping, policy=rpolicy,
-                                 secret_values=[value]).text
-            content = content.replace(value, placeholder)
+        content = scrub_setting_values(resp.content, self._secret_values(), mapping=mapping,
+                                       policy=rpolicy)
         if content == resp.content:
             return resp
         return resp.model_copy(update={"content": content})

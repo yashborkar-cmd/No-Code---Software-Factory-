@@ -8,12 +8,14 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from factory.core.errors import ConfigError
 from factory.core.policy import Policy, PolicyStore
 from factory.core.settings import Settings, get_settings
 from factory.llm.cache import ResponseCache
 from factory.llm.gateway import Gateway
 from factory.llm.models import load_models
 from factory.llm.providers.base import BaseLLMProvider
+from factory.llm.providers.recording import RecordingProvider, ReplayProvider
 from factory.llm.providers.registry import load_provider
 from factory.llm.router import ModelRouter
 from factory.storage.repos import CacheRepo, EventLog, RunRepo, TicketRepo, UsageRepo
@@ -44,6 +46,19 @@ def _ticket_attempts(tickets: TicketRepo | None) -> Callable[[str], int] | None:
     return attempts
 
 
+def _record_replay(provider: BaseLLMProvider, policy: Policy,
+                   settings: Settings) -> BaseLLMProvider:
+    """With `features.record_replay` on, record every exchange unless replaying."""
+    if not policy.features.record_replay:
+        if isinstance(provider, ReplayProvider):
+            raise ConfigError("the replay provider needs features.record_replay")
+        return provider
+    if isinstance(provider, ReplayProvider | RecordingProvider):
+        return provider
+    return RecordingProvider(provider, settings.factory_data_dir / "recordings",
+                             settings.secret_values)
+
+
 def build_gateway(settings: Settings | None = None,
                   policy: Policy | PolicyStore | None = None,
                   repos: GatewayRepos | sqlite3.Connection | None = None, *,
@@ -65,6 +80,7 @@ def build_gateway(settings: Settings | None = None,
     models = load_models(config_dir / "models.yaml")
     if provider is None:
         provider = load_provider(settings=settings, config_dir=config_dir)
+    provider = _record_replay(provider, get_policy(), settings)
     router = ModelRouter(models, get_policy, _ticket_attempts(repos.tickets))
     extra = {"clock": clock} if clock is not None else {}
     return Gateway(provider, policy=get_policy, models=models, router=router,

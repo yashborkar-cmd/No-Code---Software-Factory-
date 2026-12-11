@@ -33,7 +33,7 @@
 ## Flagged extras
 
 - [x] T01-18 Model router with tier rules (`features.model_routing`) (AC-M01-13). Proved by `tests/unit/m01/test_router.py` (`test_ac_m01_13_*`, routing off always gives the default model). Decisions: with the flag on, an explicit `model_tier="strong"` on the request is honoured too; developer retries are detected from the ticket's `attempts` through `TicketRepo` (wired by `build_gateway`)
-- [ ] T01-19 Recording and replay providers (`features.record_replay`) (AC-M01-14)
+- [x] T01-19 Recording and replay providers (`features.record_replay`) (AC-M01-14). Proved by `tests/unit/m01/test_record_replay.py` (`test_ac_m01_14_*`: three recorded calls replay with zero provider calls, a miss raises `ProviderFatal`; `test_ac_m01_16_recordings_hold_no_raw_secrets`). Decisions: with the flag on, `build_gateway` wraps the active provider in `RecordingProvider` (successful calls only); replay is a provider kind (`config/providers/replay.yaml`, `LLM_PROVIDER=replay`, `source` = recorded provider) and refuses to load with the flag off; the hash covers model, normalised messages, `max_tokens` and `temperature` (not the provider name, so a replay matches its source); secret-setting values are scrubbed again in recordings through `factory/llm/scrub.py`, which the gateway also uses
 
 ## Done when
 

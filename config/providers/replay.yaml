@@ -1,0 +1,6 @@
+# Replays recorded responses (needs features.record_replay). Select with LLM_PROVIDER=replay.
+# A request without a recording raises ProviderFatal, so replayed runs never reach a provider.
+name: replay
+kind: replay
+source: mock          # which provider's recordings to serve (data/recordings/<source>/)
+capabilities: {system_role: true, json_mode: false, max_context: 32000, streaming: false}
