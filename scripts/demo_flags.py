@@ -1,6 +1,6 @@
 """Turn the demo feature flags in config/policy.yaml on or off (the file is hot-reloaded).
 
-    python scripts/demo_flags.py on     sse, drag_drop, strategy_comparison, record_replay stays as is
+    python scripts/demo_flags.py on     sse, drag_drop, strategy_comparison and bisect on
     python scripts/demo_flags.py off    back to the defaults (everything off)
     python scripts/demo_flags.py show
 

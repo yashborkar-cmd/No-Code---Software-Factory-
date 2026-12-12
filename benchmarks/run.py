@@ -46,6 +46,7 @@ def build_setup(args: argparse.Namespace) -> Setup:
     latency = DEMO_LATENCY_MS if args.latency == "demo" else 0
     return Setup(provider=args.provider, sandbox=sandbox, preset=args.preset,
                  latency_ms=latency, seed=args.seed,
+                 config_dir=Path(args.config_dir) if args.config_dir else None,
                  record_to=Path(args.record_to) if args.record_to else None)
 
 
@@ -94,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--latency", choices=("none", "demo"), default="none")
     parser.add_argument("--preset", choices=("lean", "balanced", "thorough"), default="balanced")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--config-dir", default=None,
+                        help="config folder (default: the settings, ./config)")
     parser.add_argument("--record-to", default=None, metavar="DIR",
                         help="keep every LLM exchange in DIR/<provider>/ (the backup run)")
     parser.add_argument("--output-dir", default=None)

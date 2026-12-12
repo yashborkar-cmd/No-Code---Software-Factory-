@@ -36,10 +36,11 @@ class Setup:
 
     def __init__(self, provider: str = "mock", sandbox: str = "fake", preset: str = "balanced",
                  latency_ms: int | tuple[int, int] = 0, seed: int = 0,
-                 record_to: Path | None = None) -> None:
+                 record_to: Path | None = None, config_dir: Path | None = None) -> None:
         self.provider, self.sandbox, self.preset = provider, sandbox, preset
         self.latency_ms, self.seed = latency_ms, seed
         self.record_to = Path(record_to) if record_to else None    # keep each exchange here
+        self.config_dir = Path(config_dir) if config_dir else CONFIG_DIR
 
     def replays(self) -> bool:
         """True when `provider` is a replay config (it answers from recordings only)."""
@@ -47,7 +48,7 @@ class Setup:
             return False
         from factory.llm.providers.registry import load_provider_config
 
-        return load_provider_config(self.provider, CONFIG_DIR).get("kind") == "replay"
+        return load_provider_config(self.provider, self.config_dir).get("kind") == "replay"
 
 
 def build_deps(root: Path, setup: Setup, policy: Policy | None = None) -> Deps:
@@ -58,13 +59,14 @@ def build_deps(root: Path, setup: Setup, policy: Policy | None = None) -> Deps:
     root = Path(root)
     data_dir = root / "data"
     conn = open_database(data_dir / "factory.db")
-    policy = policy or load_policy(CONFIG_DIR / "policy.yaml")
+    policy = policy or load_policy(setup.config_dir / "policy.yaml")
     if setup.record_to or setup.replays():           # record_replay is a feature flag
         policy = policy.model_copy(update={
             "features": policy.features.model_copy(update={"record_replay": True})})
     settings: Settings = get_settings().model_copy(update={
         "llm_provider": setup.provider, "factory_data_dir": data_dir,
-        "factory_workspaces_dir": root / "workspaces", "factory_config_dir": CONFIG_DIR})
+        "factory_workspaces_dir": root / "workspaces",
+        "factory_config_dir": setup.config_dir})
     provider = None
     if setup.provider == "mock":
         from factory.llm.providers.mock import MockConfig, MockProvider
@@ -72,11 +74,12 @@ def build_deps(root: Path, setup: Setup, policy: Policy | None = None) -> Deps:
         provider = MockProvider(MockConfig(fixtures_dir=str(MOCK_FIXTURES),
                                            latency_ms=setup.latency_ms, seed=setup.seed),
                                 base_dir=ROOT)
-    gateway = build_gateway(settings, policy, conn, provider=provider, config_dir=CONFIG_DIR)
+    gateway = build_gateway(settings, policy, conn, provider=provider,
+                            config_dir=setup.config_dir)
     if setup.sandbox == "docker":
         from factory.sandbox.local import LocalSandbox
 
-        sandbox: Any = LocalSandbox(policy=policy, config_dir=CONFIG_DIR,
+        sandbox: Any = LocalSandbox(policy=policy, config_dir=setup.config_dir,
                                     workspaces_root=root / "workspaces")
     else:
         sandbox = FakeSandbox()

@@ -33,7 +33,8 @@ def test_the_shipped_recording_replays_all_four_tasks():
 
 
 def test_a_request_with_no_recording_fails_loudly_instead_of_calling_anything():
-    """The sequential strategy makes other calls (a separate analyst and architect) than the recorded parallel run: no recording, no answer."""
+    """The sequential strategy makes other calls than the recorded parallel run (a separate
+    analyst and architect): no recording, no answer."""
     row = asyncio.run(run_cell(TASKS["feature-node-summary"], "sequential",
                                Setup(provider="replay_demo")))
     assert row["status"] != "done" and not row["validated"]
