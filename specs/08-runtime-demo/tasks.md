@@ -2,7 +2,7 @@
 
 ## Setup
 
-- [ ] T08-01 `scripts/setup.ps1` and `setup.sh` with prerequisite checks (AC-M08-04)
+- [x] T08-01 `scripts/setup.ps1` and `setup.sh` with prerequisite checks (AC-M08-04). Proved by `tests/integration/m08/test_setup_scripts.py` (`test_ac_m08_04_setup_sh_reports_each_missing_prerequisite`, `test_ac_m08_04_setup_ps1_reports_each_missing_prerequisite`; the scripts run with an empty PATH). `--check` / `-Check` only checks prerequisites.
 - [ ] T08-02 README quick start and development commands
 
 ## Runtime
