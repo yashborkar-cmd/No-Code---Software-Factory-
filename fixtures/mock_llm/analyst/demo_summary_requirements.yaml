@@ -1,0 +1,47 @@
+# Demo summary: requirements only, for the sequential strategy.
+regex: "(?s)\\A(?!.*; framework:).*leave summary"
+response: |
+  ```json
+  {
+   "problem": "Managers want leave totals without opening every request.",
+   "functional": [
+    {
+     "id": "FR-1",
+     "text": "Count leave requests by status"
+    }
+   ],
+   "non_functional": [],
+   "stories": [
+    {
+     "id": "US-1",
+     "as_a": "manager",
+     "i_want": "leave counts by status",
+     "so_that": "I see the workload at a glance",
+     "criteria_ids": [
+      "AC-1",
+      "AC-2"
+     ]
+    }
+   ],
+   "criteria": [
+    {
+     "id": "AC-1",
+     "story_id": "US-1",
+     "given": "any leave data",
+     "when": "I GET /summary",
+     "then": "I get a count for each status: pending, approved and rejected"
+    },
+    {
+     "id": "AC-2",
+     "story_id": "US-1",
+     "given": "two new leave requests",
+     "when": "I GET /summary",
+     "then": "the pending count is two higher"
+    }
+   ],
+   "assumptions": [
+    "Only the three statuses pending, approved and rejected exist."
+   ],
+   "questions": []
+  }
+  ```

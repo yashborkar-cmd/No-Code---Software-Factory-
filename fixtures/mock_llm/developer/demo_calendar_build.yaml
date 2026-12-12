@@ -1,0 +1,42 @@
+# Demo calendar, task T1: wrong on purpose and it stays wrong: the response is plain text, not
+# text/calendar. The fix (demo_calendar_fix) does not change that, the same failure repeats and
+# the orchestrator parks the task (the "parked task" moment; delivery is then labelled
+# needs_review and alert 10 asks what to do).
+match: "TASK T1 [backend]: Module calendar"
+response: |
+  ### FILE: app/routers/calendar.py
+  """Approved leave as an iCalendar feed."""
+
+  from fastapi import APIRouter
+  from fastapi.responses import PlainTextResponse
+
+  from app.routers.leaves import _requests
+
+  router = APIRouter(tags=["calendar"])
+
+
+  @router.get("/calendar/leaves.ics", response_class=PlainTextResponse)
+  def leaves_calendar() -> PlainTextResponse:
+      lines = ["BEGIN:VCALENDAR", "VERSION:2.0"]
+      for leave in _requests.values():
+          if leave["status"] == "approved":
+              lines += ["BEGIN:VEVENT", f"UID:leave-{leave['id']}", f"DTSTART:{leave['start']}",
+                        f"DTEND:{leave['end']}", "END:VEVENT"]
+      lines.append("END:VCALENDAR")
+      return PlainTextResponse("\r\n".join(lines))
+  ### END
+  ### EDIT: app/main.py
+  <<<<<<< SEARCH
+  from app.routers import leaves
+  =======
+  from app.routers import calendar, leaves
+  >>>>>>> REPLACE
+  <<<<<<< SEARCH
+  app.include_router(leaves.router)
+  =======
+  app.include_router(leaves.router)
+  app.include_router(calendar.router)
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - GET /calendar/leaves.ics returns the approved leave as VEVENTs

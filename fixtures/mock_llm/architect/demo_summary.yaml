@@ -1,0 +1,42 @@
+# Demo summary: architecture only, for the sequential strategy.
+match: "Problem: Managers want leave totals without opening every request."
+response: |
+  ```json
+  {
+   "stack": "FastAPI (existing)",
+   "modules": [
+    {
+     "name": "summary",
+     "files": [
+      "app/routers/summary.py",
+      "app/main.py"
+     ],
+     "depends_on": []
+    }
+   ],
+   "tables": [],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/summary",
+     "request_schema": null,
+     "response_schema": {
+      "type": "object"
+     },
+     "status_codes": [
+      200
+     ],
+     "criteria_ids": [
+      "AC-1",
+      "AC-2"
+     ]
+    }
+   ],
+   "file_layout": [
+    "app/routers/summary.py",
+    "app/main.py",
+    "tests/"
+   ],
+   "security_notes": []
+  }
+  ```

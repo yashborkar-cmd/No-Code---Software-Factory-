@@ -1,0 +1,14 @@
+# Demo calendar, task T1, fix mode: a cosmetic change that leaves the failure as it was.
+match: "test_ac_1_calendar_is_text_calendar"
+response: |
+  ### EDIT: app/routers/calendar.py
+  <<<<<<< SEARCH
+      lines.append("END:VCALENDAR")
+      return PlainTextResponse("\r\n".join(lines))
+  =======
+      lines.append("END:VCALENDAR")
+      return PlainTextResponse("\r\n".join(lines) + "\r\n")
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - end the file with a line break

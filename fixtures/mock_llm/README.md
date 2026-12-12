@@ -47,11 +47,14 @@ so they never shadow the to-do app fixtures (`todo_t1_models`, ...), which sort 
 
 ## Demo fixtures (M08)
 
-`demo_*.yaml` serve the request "Add leave insights: an endpoint GET /summary ... and an endpoint
-GET /calendar/leaves.ics ..." on `fixtures/repos/python_fastapi` (select `LLM_PROVIDER=mock_demo`
-for realistic latency). Two tasks run side by side:
+`demo_*.yaml` serve two requests on `fixtures/repos/python_fastapi` (select
+`LLM_PROVIDER=mock_demo` for realistic latency):
 
-- **T1 (summary)**: the first answer is wrong on purpose (an empty store gives `{}`), the criteria
-  test fails, the fix loop runs once and `demo_insights_t1_fix` repairs it: the fix-loop round trip.
-- **T2 (calendar)**: the answer returns plain text instead of `text/calendar`; the fix does not
-  change that, the same failure repeats and the task is **parked** (run `partial`).
+- **"Add leave summary: ..."** (`demo_summary*`): the first developer answer is wrong on purpose
+  (an empty store gives `{}`), QA's criteria test fails at the integration check, a bug ticket
+  appears, the fix loop runs once and `developer/demo_summary_fix` repairs it: the **fix-loop
+  round trip**. The run is `done`, pass rate 100%.
+- **"Add a leave calendar: ..."** (`demo_calendar*`): the answer returns plain text instead of
+  `text/calendar`; the fix changes nothing that matters, the same failure repeats and the task is
+  **parked**. Nothing could be merged, so the run is `failed`, the delivery is labelled
+  `needs_review` and `partial`, and alert 10 (pass rate 0%) asks what to do.

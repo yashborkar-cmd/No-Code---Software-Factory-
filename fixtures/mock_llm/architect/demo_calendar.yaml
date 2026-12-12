@@ -1,0 +1,39 @@
+# Demo calendar: architecture only, for the sequential strategy.
+match: "Problem: Managers want approved leave in their calendar."
+response: |
+  ```json
+  {
+   "stack": "FastAPI (existing)",
+   "modules": [
+    {
+     "name": "calendar",
+     "files": [
+      "app/routers/calendar.py",
+      "app/main.py"
+     ],
+     "depends_on": []
+    }
+   ],
+   "tables": [],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/calendar/leaves.ics",
+     "request_schema": null,
+     "response_schema": null,
+     "status_codes": [
+      200
+     ],
+     "criteria_ids": [
+      "AC-1"
+     ]
+    }
+   ],
+   "file_layout": [
+    "app/routers/calendar.py",
+    "app/main.py",
+    "tests/"
+   ],
+   "security_notes": []
+  }
+  ```
