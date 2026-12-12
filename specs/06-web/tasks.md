@@ -31,3 +31,7 @@
 ## Done when
 
 - [x] All AC-M06 tests pass; manual check at 1280 px and 390 px; `specs/README.md` status updated — proof: `pytest -m "not docker"` 1315 passed, 1 skipped; browser check at 1280 px and 390 px, no horizontal scroll
+
+## Fixed by M08
+
+- The delivery page showed "Nothing yet." for the criteria table and "None recorded." for assumptions on every real delivery: `parse_report` expected a two-column table and a bare "Assumptions:" line, while M07's `report.md` has `## Assumptions` and a four-column table (Criterion, Text, Tests, Result). It reads both now. Proved by `tests/unit/m06/test_delivery.py::test_parse_report_reads_the_report_the_delivery_module_writes`; found in the compose rehearsal.
