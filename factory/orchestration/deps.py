@@ -161,9 +161,14 @@ def build_deps(conn: sqlite3.Connection | None = None) -> Deps:
     store = PolicyStore(settings.factory_config_dir / "policy.yaml")
     gateway = build_gateway(settings, store, conn)
     sandbox = LocalSandbox(policy=store.get())
+    notifier = None
+    if store.get().features.notifications:
+        from factory.delivery.notify import build_notifier
+
+        notifier = build_notifier(store.get(), settings)
     return Deps(conn=conn, gateway=gateway, sandbox=sandbox, policy_source=store,
                 workspaces_root=Path(settings.factory_workspaces_dir),
-                data_dir=Path(settings.factory_data_dir))
+                data_dir=Path(settings.factory_data_dir), notifier=notifier)
 
 
 __all__ = ["Agents", "BuildDelivery", "Deps", "Notifier", "Onboard", "SafetyScan",

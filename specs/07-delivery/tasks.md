@@ -27,3 +27,7 @@
 - The notifier is built with `factory.delivery.notify.build_notifier(policy)`; `build_deps` should assign it to `Deps.notifier` (alerts) when `features.notifications` is on. Delivery summaries use `deps.notifier` when it has a `delivery` method, else build one from the environment.
 - `FACTORY_BASE_URL` (optional, default `http://localhost:8000`) sets the link base in messages; `GITHUB_API_URL` (optional) points the PR call at GitHub Enterprise.
 
+
+## Wiring done by M08
+
+All three hand-offs above are wired (see "Integration gaps closed by M08" in `specs/05-orchestration/tasks.md`). `tests/unit/m07/test_wiring.py` proves `github_pr` (worker job, mocked GitHub API, local bare repository), `local_writeback` (worker job, confirmation required) and `notifications` (alert and delivery summary through a mocked Slack hook) end to end. `github_pr`, `local_writeback` and `notifications` can now be turned on.
