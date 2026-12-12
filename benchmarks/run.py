@@ -45,7 +45,8 @@ def build_setup(args: argparse.Namespace) -> Setup:
     sandbox = args.sandbox or ("fake" if args.provider == "mock" else "docker")
     latency = DEMO_LATENCY_MS if args.latency == "demo" else 0
     return Setup(provider=args.provider, sandbox=sandbox, preset=args.preset,
-                 latency_ms=latency, seed=args.seed)
+                 latency_ms=latency, seed=args.seed,
+                 record_to=Path(args.record_to) if args.record_to else None)
 
 
 def describe(setup: Setup) -> dict:
@@ -93,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--latency", choices=("none", "demo"), default="none")
     parser.add_argument("--preset", choices=("lean", "balanced", "thorough"), default="balanced")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--record-to", default=None, metavar="DIR",
+                        help="keep every LLM exchange in DIR/<provider>/ (the backup run)")
     parser.add_argument("--output-dir", default=None)
     args = parser.parse_args(argv)
 

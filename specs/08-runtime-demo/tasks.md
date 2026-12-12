@@ -22,7 +22,7 @@
 
 - [x] T08-10 Demo mode latency and the fix-loop and parked-task moments. `config/providers/mock_demo.yaml` (latency 250 to 900 ms, fixed seed 7) and `fixtures/mock_llm/*/demo_summary*.yaml` (fixed after one retry) and `demo_calendar*.yaml` (parked, run `failed`, alert 10). Proved by `tests/integration/m08/test_demo_mode.py` (fake sandbox with scripted failures, all three strategies) and by the live run against Docker (summary: done in about 100 s, calendar: parked with alert 10). A first design with both endpoints in one epic was dropped: the integration check blamed the wrong task when two tasks edit `app/main.py`.
 - [ ] T08-11 `docs/demo.md` and a full rehearsal under 5 minutes (AC-M08-07)
-- [ ] T08-12 Recorded backup run (`features.record_replay`)
+- [x] T08-12 Recorded backup run (`features.record_replay`). `config/providers/replay_demo.yaml`, `fixtures/recordings/mock/` (14 exchanges: the four tasks, strategy parallel; **recorded on the mock provider, not a real one**, see `fixtures/recordings/README.md`) and `python -m benchmarks.run --record-to DIR` to record a real run on competition day. Proved by `tests/integration/m08/test_record_replay.py`.
 - [ ] T08-13 `docs/competition-day.md` and a stub-server rehearsal (AC-M08-08)
 
 ## Done when

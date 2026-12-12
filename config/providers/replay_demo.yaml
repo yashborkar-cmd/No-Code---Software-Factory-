@@ -1,0 +1,14 @@
+# Backup for the demo and competition day: answers from recorded exchanges only (needs the
+# feature flag record_replay; the benchmark runner switches it on by itself). Select with
+# LLM_PROVIDER=replay_demo. A request with no recording fails loudly, so nothing ever reaches
+# a provider. `source` is the provider name the recordings were made with.
+#
+#   fixtures/recordings/mock/   recorded on the mock provider (shipped; see its README)
+#   recordings/<provider>/      yours: record a real run with
+#       python -m benchmarks.run --provider <name> --strategies parallel --tasks bug-fix-python \
+#              --record-to recordings   (this folder is git-ignored)
+name: replay_demo
+kind: replay
+source: mock
+recordings_dir: fixtures/recordings
+capabilities: {system_role: true, json_mode: false, max_context: 32000, streaming: false}

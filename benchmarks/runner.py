@@ -35,9 +35,19 @@ class Setup:
     """What a cell runs with: provider, sandbox kind, budget preset, latency, seed."""
 
     def __init__(self, provider: str = "mock", sandbox: str = "fake", preset: str = "balanced",
-                 latency_ms: int | tuple[int, int] = 0, seed: int = 0) -> None:
+                 latency_ms: int | tuple[int, int] = 0, seed: int = 0,
+                 record_to: Path | None = None) -> None:
         self.provider, self.sandbox, self.preset = provider, sandbox, preset
         self.latency_ms, self.seed = latency_ms, seed
+        self.record_to = Path(record_to) if record_to else None    # keep each exchange here
+
+    def replays(self) -> bool:
+        """True when `provider` is a replay config (it answers from recordings only)."""
+        if self.provider == "mock":
+            return False
+        from factory.llm.providers.registry import load_provider_config
+
+        return load_provider_config(self.provider, CONFIG_DIR).get("kind") == "replay"
 
 
 def build_deps(root: Path, setup: Setup, policy: Policy | None = None) -> Deps:
@@ -49,6 +59,9 @@ def build_deps(root: Path, setup: Setup, policy: Policy | None = None) -> Deps:
     data_dir = root / "data"
     conn = open_database(data_dir / "factory.db")
     policy = policy or load_policy(CONFIG_DIR / "policy.yaml")
+    if setup.record_to or setup.replays():           # record_replay is a feature flag
+        policy = policy.model_copy(update={
+            "features": policy.features.model_copy(update={"record_replay": True})})
     settings: Settings = get_settings().model_copy(update={
         "llm_provider": setup.provider, "factory_data_dir": data_dir,
         "factory_workspaces_dir": root / "workspaces", "factory_config_dir": CONFIG_DIR})
@@ -150,6 +163,17 @@ def run_validation_tests(task: Task, deps: Deps, workspace: RunWorkspace, run_id
             "isolation": report.isolation}
 
 
+def save_recordings(source: Path, target: Path) -> int:
+    """Copy the recorded exchanges (`<provider>/<hash>.json`) to `target`; returns how many."""
+    count = 0
+    for path in sorted(Path(source).glob("*/*.json")):
+        destination = target / path.parent.name / path.name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, destination)
+        count += 1
+    return count
+
+
 async def run_cell(task: Task, strategy: str, setup: Setup, *, keep: bool = False) -> dict:
     """Run `task` under `strategy` and return one result row."""
     from factory.delivery.collect import metrics
@@ -186,5 +210,7 @@ async def run_cell(task: Task, strategy: str, setup: Setup, *, keep: bool = Fals
         }
     finally:
         deps.conn.close()
+        if setup.record_to:
+            save_recordings(root / "data" / "recordings", setup.record_to)
         if not keep:
             shutil.rmtree(root, ignore_errors=True)
