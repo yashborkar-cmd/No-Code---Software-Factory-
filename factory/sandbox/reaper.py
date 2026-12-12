@@ -94,15 +94,20 @@ class Reaper:
             if kind not in REAPED_KINDS or state(container.labels.get("factory.run", "")) \
                     == "active":
                 continue
-            if container.status in {"created", "running", "restarting"} and kind != "preview":
-                age = moment.timestamp() - _created(self.broker.inspect(container.id))
-                if age < self.grace_s:
+            try:
+                if container.status in {"created", "running", "restarting"} and kind != "preview":
+                    age = moment.timestamp() - _created(self.broker.inspect(container.id))
+                    if age < self.grace_s:
+                        continue
+                preview_id = container.labels.get("factory.preview_id", "")
+                if kind == "preview" and preview_id.startswith("pv-"):
+                    self.previews.stop(preview_id, container_id=container.id)
+                else:
+                    self.broker.remove(container.id)
+            except Exception as exc:
+                if type(exc).__name__ == "NotFound":     # removed by its owner since the listing
                     continue
-            preview_id = container.labels.get("factory.preview_id", "")
-            if kind == "preview" and preview_id.startswith("pv-"):
-                self.previews.stop(preview_id, container_id=container.id)
-            else:
-                self.broker.remove(container.id)
+                raise
             report.containers_removed.append(container.id)
 
         alive = {c.labels.get("factory.preview_id") for c in self.broker.list(kind="preview")}

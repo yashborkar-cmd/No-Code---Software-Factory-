@@ -33,6 +33,7 @@ from factory.sandbox.broker import ContainerConfig, ContainerInfo, DockerBroker
 from factory.sandbox.commands import CommandBuilder, Target, image_for
 from factory.sandbox.profiles import LanguageProfile, LanguageRegistry
 from factory.sandbox.runners.docker_runner import PROXY_NETWORK, proxy_env
+from factory.sandbox.smoke import connect_base
 from factory.schemas.project import ProjectProfile
 
 log = logging.getLogger(__name__)
@@ -164,6 +165,7 @@ class PreviewManager:
                              expires_at=expires)
 
     def _wait_healthy(self, container_id: str, url: str, paths: list[str]) -> None:
+        url = connect_base(url)          # inside the compose broker, 127.0.0.1 is not the host
         deadline = time.monotonic() + self.health_timeout_s
         with httpx.Client(timeout=2.0, follow_redirects=False, trust_env=False) as client:
             while time.monotonic() < deadline:

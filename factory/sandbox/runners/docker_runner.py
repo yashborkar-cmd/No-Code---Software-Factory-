@@ -12,6 +12,7 @@ A run killed for memory, process count or time, or one that writes outside `/wor
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import re
 import threading
@@ -107,6 +108,9 @@ class DockerRunner:
         workspace = Path(workspace).resolve()
         out_dir = Path(out_dir).resolve()
         out_dir.mkdir(parents=True, exist_ok=True)
+        with contextlib.suppress(OSError):
+            # the broker may run as root while the test container runs as another user
+            out_dir.chmod(0o777)
         config, network = self._config(spec, workspace, out_dir)
         started = time.monotonic()
         if spec.cache_volume:

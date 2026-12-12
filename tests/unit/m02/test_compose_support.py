@@ -166,6 +166,8 @@ def test_build_deps_uses_the_broker_when_a_url_is_configured(tmp_path, monkeypat
     from factory.orchestration.deps import build_deps
 
     monkeypatch.setenv("FACTORY_BROKER_URL", "http://broker:8765")
+    monkeypatch.setenv("FACTORY_CONFIG_DIR", str(CONFIG_DIR))
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
     monkeypatch.setenv("FACTORY_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("FACTORY_WORKSPACES_DIR", str(tmp_path / "ws"))
     get_settings.cache_clear()
@@ -199,3 +201,33 @@ def test_smoke_connects_through_the_configured_host_but_only_for_localhost_urls(
         "http://host.docker.internal:18080")
     with pytest.raises(SandboxError):                       # the localhost-only rule still holds
         _check_url("http://example.com:18080")
+
+
+def test_preview_health_check_connects_through_the_configured_host(monkeypatch):
+    """Inside the compose broker the preview is published on the Docker host, not on the
+    broker's own 127.0.0.1."""
+    import httpx
+
+    from factory.core.policy import load_policy
+    from factory.sandbox import preview as preview_module
+    from factory.sandbox.preview import PreviewManager
+
+    seen = []
+
+    def handler(request):
+        seen.append(str(request.url))
+        return httpx.Response(200)
+
+    real_client = httpx.Client
+    monkeypatch.setattr(preview_module.httpx, "Client", lambda **kw: real_client(
+        transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setenv("FACTORY_PREVIEW_CONNECT_HOST", "host.docker.internal")
+
+    class Broker:
+        def status(self, container_id):
+            return "running", None, False
+
+    manager = PreviewManager(Broker(), LanguageRegistry(CONFIG_DIR),
+                             load_policy(CONFIG_DIR / "policy.yaml"))
+    manager._wait_healthy("c1", "http://127.0.0.1:18080", ["/health"])
+    assert seen == ["http://host.docker.internal:18080/health"]

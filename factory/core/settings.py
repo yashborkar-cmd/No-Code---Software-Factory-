@@ -18,6 +18,8 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
+        # `.env.example` lists every variable, most of them empty: an empty value is "not set"
+        env_ignore_empty=True,
     )
 
     llm_provider: str = "mock"

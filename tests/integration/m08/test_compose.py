@@ -62,6 +62,7 @@ def test_ac_m08_02_the_reaper_has_no_volumes_and_talks_to_the_broker():
 def test_every_service_drops_capabilities_and_blocks_privilege_escalation():
     for name, svc in SERVICES.items():
         assert svc["cap_drop"] == ["ALL"], name
+        assert svc.get("cap_add", []) == ([] if name != "broker" else ["DAC_OVERRIDE"]), name
         assert "no-new-privileges:true" in svc["security_opt"], name
 
 

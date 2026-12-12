@@ -25,9 +25,13 @@ x-factory: &factory
     FACTORY_CONFIG_DIR: /app/config
     FACTORY_BROKER_URL: http://broker:8765
     FACTORY_BASE_URL: http://127.0.0.1:8000
+    # local-folder projects are read only from here (the demo repositories ship in the image)
+    FACTORY_ALLOWED_ROOTS: ${FACTORY_ALLOWED_ROOTS:-/app/fixtures/repos}
   volumes:
     - factory-data:/data
     - factory-workspaces:/workspaces
+    # policy, provider and model settings are edited on the host and hot-reloaded
+    - ./config:/app/config:ro
   networks: [factory]
   restart: unless-stopped
   cap_drop: [ALL]
@@ -65,6 +69,8 @@ services:
     # has it. Capabilities stay dropped. The port is not published: only the factory network
     # can reach it.
     user: "0:0"
+    # root without DAC_OVERRIDE cannot write into volumes owned by the factory user
+    cap_add: [DAC_OVERRIDE]
     environment:
       <<: *factory-env
       # sandbox containers are started by the Docker daemon, which cannot see this
