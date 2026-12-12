@@ -1,0 +1,41 @@
+# Benchmark 2: criteria tests (jest, no extra dependencies: the app is started on a free port).
+match: "AC-1: Given no orders exist"
+response: |
+  ### FILE: test/summary.test.js
+  const { start } = require("../src/server");
+
+  let server;
+  let base;
+
+  beforeAll((done) => {
+    server = start(0);
+    server.on("listening", () => {
+      base = `http://127.0.0.1:${server.address().port}`;
+      done();
+    });
+  });
+
+  afterAll((done) => server.close(done));
+
+  const post = (items) =>
+    fetch(`${base}/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    });
+
+  test("AC-1: the summary is zero when there are no orders", async () => {
+    const body = await (await fetch(`${base}/orders/summary`)).json();
+    expect(body).toEqual({ count: 0, total: 0 });
+  });
+
+  test("AC-2: the summary counts orders and adds up their totals", async () => {
+    await post([{ price: 10, quantity: 2 }]);
+    await post([{ price: 5, quantity: 1 }]);
+    const body = await (await fetch(`${base}/orders/summary`)).json();
+    expect(body.count).toBe(2);
+    expect(body.total).toBe(30);
+  });
+  ### END
+  ### HANDOFF
+  AC-1 and AC-2 covered.

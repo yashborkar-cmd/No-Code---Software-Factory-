@@ -1,0 +1,29 @@
+# Benchmark 3 (new app from the template): "Employee leave management".
+match: "employee leave management app"
+response: |
+  ```json
+  {"problem": "Employees need to request leave and managers need to decide on it.",
+   "functional": [{"id": "FR-1", "text": "Request leave for a date range"},
+                  {"id": "FR-2", "text": "Approve or reject a request"},
+                  {"id": "FR-3", "text": "Show the remaining leave days out of 20"}],
+   "non_functional": [{"id": "NFR-1", "text": "Responses under 500 ms"}],
+   "stories": [{"id": "US-1", "as_a": "employee", "i_want": "to request leave",
+                "so_that": "my manager can decide", "criteria_ids": ["AC-1", "AC-2"]},
+               {"id": "US-2", "as_a": "manager", "i_want": "to approve or reject requests",
+                "so_that": "leave is planned", "criteria_ids": ["AC-3"]},
+               {"id": "US-3", "as_a": "employee", "i_want": "to see my remaining days",
+                "so_that": "I know what I can still take", "criteria_ids": ["AC-4"]}],
+   "criteria": [{"id": "AC-1", "story_id": "US-1", "given": "no requests",
+                 "when": "I POST /leaves for a Monday to a Wednesday",
+                 "then": "I get 201, status pending and 3 days"},
+                {"id": "AC-2", "story_id": "US-1", "given": "a request",
+                 "when": "the end date is before the start date", "then": "I get 422"},
+                {"id": "AC-3", "story_id": "US-2", "given": "a pending request",
+                 "when": "I POST /leaves/{id}/decision with approved",
+                 "then": "the status is approved"},
+                {"id": "AC-4", "story_id": "US-3", "given": "an approved 3 day request",
+                 "when": "I GET /leaves/balance/{employee}", "then": "remaining is 17"}],
+   "assumptions": ["Allowance is 20 days a year.", "Only working days (Monday to Friday) count.",
+                   "No login is needed."],
+   "questions": []}
+  ```

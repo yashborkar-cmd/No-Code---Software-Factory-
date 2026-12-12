@@ -1,0 +1,97 @@
+# Benchmark 4 (python database feature): architecture only, for the sequential strategy (matched on the requirements digest).
+match: "Problem: Remaining leave days are recomputed by hand; they should be stored per employee."
+response: |
+  ```json
+  {
+   "stack": "FastAPI and SQLAlchemy (existing)",
+   "modules": [
+    {
+     "name": "models",
+     "files": [
+      "app/models.py"
+     ],
+     "depends_on": []
+    },
+    {
+     "name": "balances",
+     "files": [
+      "app/routers/balances.py",
+      "app/main.py"
+     ],
+     "depends_on": [
+      "models"
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "name": "leave_balances",
+     "primary_key": [
+      "employee_id"
+     ],
+     "columns": [
+      {
+       "name": "employee_id",
+       "type": "INTEGER",
+       "nullable": false
+      },
+      {
+       "name": "days_used",
+       "type": "INTEGER",
+       "nullable": false
+      }
+     ]
+    }
+   ],
+   "endpoints": [
+    {
+     "method": "PUT",
+     "path": "/balances/{employee_id}",
+     "request_schema": {
+      "type": "object",
+      "properties": {
+       "days_used": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "days_used"
+      ]
+     },
+     "response_schema": {
+      "type": "object"
+     },
+     "status_codes": [
+      200,
+      422
+     ],
+     "criteria_ids": [
+      "AC-1"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/balances/{employee_id}",
+     "request_schema": null,
+     "response_schema": {
+      "type": "object"
+     },
+     "status_codes": [
+      200,
+      404
+     ],
+     "criteria_ids": [
+      "AC-1",
+      "AC-2"
+     ]
+    }
+   ],
+   "file_layout": [
+    "app/models.py",
+    "app/routers/balances.py",
+    "app/main.py",
+    "tests/"
+   ],
+   "security_notes": []
+  }
+  ```

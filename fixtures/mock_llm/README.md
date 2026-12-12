@@ -26,3 +26,21 @@ Matched on text the agents put in their prompts, so the default demo flows run o
 The classifier and planner decide these flows by rules (no fixture needed);
 `classifier/classify` and `planner/edges` answer their LLM fallbacks.
 `tests/unit/m04/test_flows.py` runs each flow and the generated tests.
+
+## Benchmark fixtures (M08)
+
+`benchmark_*.yaml` in the agent folders make the four tasks of `benchmarks/tasks.yaml` pass on the
+mock provider under every strategy. The request text in `tasks.yaml` is what they match on.
+
+| Task | Request starts | Fixtures |
+|---|---|---|
+| `bug-fix-python` | "The leave balance goes negative ..." | the existing `developer/balance_fix` (build mode) |
+| `feature-node-summary` | "Add an endpoint GET /orders/summary ..." | `analyst/benchmark_orders_summary` (combined call), `analyst/benchmark_orders_summary_requirements` and `architect/benchmark_orders_summary` (separate calls, sequential strategy), `developer/benchmark_orders_summary`, `qa/benchmark_orders_summary` |
+| `new-app-leave-management` | "Build an employee leave management app ..." | `analyst/benchmark_leave_app`, `architect/benchmark_leave_app`, `developer/benchmark_leave_t1_models`, `_t2_router`, `_t3_page`, `qa/benchmark_leave_app` |
+| `feature-python-table` | "Add a leave_balances table ..." | `analyst/benchmark_balances_table` (+ `_requirements`), `architect/benchmark_balances_table`, `developer/benchmark_balances_t1_model`, `_t2_router`, `qa/benchmark_balances_table` |
+
+The combined spec call (adaptive, parallel) and the separate analyst call (sequential) use the
+same agent folder. The combined prompt carries a `Language: ...; framework: ...` line and the
+separate one does not, so the two fixtures use opposite regexes and never both match. Task
+fixtures for the new-app flow match with a regex on the task heading and a word from the task,
+so they never shadow the to-do app fixtures (`todo_t1_models`, ...), which sort after them.

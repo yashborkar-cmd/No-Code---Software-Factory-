@@ -1,0 +1,19 @@
+# Benchmark 4, task T1: the leave_balances table.
+regex: "TASK T1 \\[migration\\][\\s\\S]*leave_balances"
+response: |
+  ### EDIT: app/models.py
+  <<<<<<< SEARCH
+      status = Column(String(20), default="pending")
+  =======
+      status = Column(String(20), default="pending")
+
+
+  class LeaveBalance(Base):
+      __tablename__ = "leave_balances"
+
+      employee_id = Column(Integer, primary_key=True)
+      days_used = Column(Integer, nullable=False, default=0)
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - table leave_balances(employee_id primary key, days_used) as model LeaveBalance in app/models.py

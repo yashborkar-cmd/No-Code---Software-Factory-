@@ -1,0 +1,51 @@
+# Benchmark 4 (python database feature): requirements only, for the sequential strategy (separate analyst call).
+regex: "(?s)\\A(?!.*; framework:).*leave_balances\\ table"
+response: |
+  ```json
+  {
+   "problem": "Remaining leave days are recomputed by hand; they should be stored per employee.",
+   "functional": [
+    {
+     "id": "FR-1",
+     "text": "Store the days used per employee"
+    },
+    {
+     "id": "FR-2",
+     "text": "Report days used and days remaining"
+    }
+   ],
+   "non_functional": [],
+   "stories": [
+    {
+     "id": "US-1",
+     "as_a": "manager",
+     "i_want": "to record and read an employee's days used",
+     "so_that": "the balance is always known",
+     "criteria_ids": [
+      "AC-1",
+      "AC-2"
+     ]
+    }
+   ],
+   "criteria": [
+    {
+     "id": "AC-1",
+     "story_id": "US-1",
+     "given": "an employee with 5 days used",
+     "when": "I PUT /balances/7 with days_used 5 and then GET /balances/7",
+     "then": "I get days_used 5 and remaining 15"
+    },
+    {
+     "id": "AC-2",
+     "story_id": "US-1",
+     "given": "an employee with no balance row",
+     "when": "I GET /balances/999",
+     "then": "I get 404"
+    }
+   ],
+   "assumptions": [
+    "The yearly allowance is 20 days."
+   ],
+   "questions": []
+  }
+  ```

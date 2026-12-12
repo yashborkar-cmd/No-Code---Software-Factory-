@@ -1,0 +1,47 @@
+# Benchmark 2 (node feature): requirements only, for the sequential strategy (separate analyst call).
+regex: "(?s)\\A(?!.*; framework:).*GET\\ /orders/summary"
+response: |
+  ```json
+  {
+   "problem": "Staff need totals of all orders without reading each one.",
+   "functional": [
+    {
+     "id": "FR-1",
+     "text": "Report the number of orders and their total value"
+    }
+   ],
+   "non_functional": [],
+   "stories": [
+    {
+     "id": "US-1",
+     "as_a": "shop owner",
+     "i_want": "an order summary",
+     "so_that": "I see how much was sold",
+     "criteria_ids": [
+      "AC-1",
+      "AC-2"
+     ]
+    }
+   ],
+   "criteria": [
+    {
+     "id": "AC-1",
+     "story_id": "US-1",
+     "given": "no orders exist",
+     "when": "I GET /orders/summary",
+     "then": "I get count 0 and total 0"
+    },
+    {
+     "id": "AC-2",
+     "story_id": "US-1",
+     "given": "two orders exist",
+     "when": "I GET /orders/summary",
+     "then": "I get their count and the sum of their totals"
+    }
+   ],
+   "assumptions": [
+    "The total is the sum of each order's total (tax included)."
+   ],
+   "questions": []
+  }
+  ```
