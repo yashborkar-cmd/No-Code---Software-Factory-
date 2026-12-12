@@ -27,25 +27,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = "Reply with the word OK"
-MODELS = ("mock-cheap", "mock-strong")          # the model names the recordings were made with
 
 
-def load_index(folder: Path) -> dict[str, str]:
-    """hash -> recorded answer text."""
-    index = {}
+class Index(dict):
+    """hash -> recorded answer text, plus the model names the recordings were made with (a
+    recording is keyed by model, but the stub answers whatever model name the caller uses)."""
+
+    models: tuple[str, ...] = ()
+
+
+def load_index(folder: Path) -> Index:
+    index, models = Index(), set()
     for path in sorted(Path(folder).glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         index[data["hash"]] = data["response"]["content"]
+        models.add(data["request"]["model"])
+    index.models = tuple(sorted(models))
     return index
 
 
-def lookup(index: dict[str, str], payload: dict) -> str | None:
+def lookup(index: Index, payload: dict) -> str | None:
     from factory.llm.providers.base import ProviderRequest
     from factory.llm.providers.recording import request_hash
     from factory.schemas.llm import Message
 
     messages = [Message(role=m["role"], content=m["content"]) for m in payload["messages"]]
-    for model in MODELS:
+    for model in index.models:
         req = ProviderRequest(model=model, messages=messages, agent=None,
                               max_tokens=int(payload.get("max_tokens") or 0),
                               temperature=float(payload.get("temperature") or 0))
@@ -67,7 +74,7 @@ def completion(payload: dict, text: str, usage: bool) -> dict:
 
 
 class StubServer:
-    def __init__(self, index: dict[str, str], key: str, *, usage: bool = True,
+    def __init__(self, index: Index, key: str, *, usage: bool = True,
                  port: int = 0) -> None:
         self.index, self.key, self.usage = index, key, usage
         self.requests = 0

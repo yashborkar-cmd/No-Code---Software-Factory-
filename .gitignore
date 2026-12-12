@@ -4,7 +4,8 @@
 # Runtime data
 /data/
 workspaces/
-/recordings/
+recordings/
+!/fixtures/recordings/
 
 # Python
 __pycache__/
