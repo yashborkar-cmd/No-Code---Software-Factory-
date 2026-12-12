@@ -1,0 +1,53 @@
+# Benchmark tasks: fixed sources, fixed requests, fixed validation (M08).
+#
+# The same task runs under every strategy with the same budget preset, the cache off and a
+# fresh workspace, so differences in the results come from the strategy only.
+#
+# source.kind: local = copy of a folder in this repository; new = the project template.
+# expect.*: deterministic checks on the finished workspace (nothing here is judged by an LLM).
+#   route          the route the classifier rules must pick
+#   changed        files that must differ from the original project (new projects: must exist)
+#   contains       text that must appear in a file of the finished project
+# Mock responses for these requests are in fixtures/mock_llm/*/benchmark_*.yaml (and the
+# existing balance_fix, leaves_csv fixtures for the bug fix).
+tasks:
+  - id: bug-fix-python
+    title: Simple bug fix (seeded bug)
+    complexity: simple
+    source: {kind: local, path: fixtures/repos/python_fastapi}
+    request: "The leave balance goes negative when more days are used than the allowance; it should stop at zero. Fix it."
+    expect:
+      route: bug_fix
+      changed: [app/services.py]
+      contains: {app/services.py: ["max(allowance - used, 0)"]}
+    validation_tests: benchmarks/validation/bug-fix-python
+
+  - id: feature-node-summary
+    title: Medium feature on Node (endpoint with two criteria)
+    complexity: medium
+    source: {kind: local, path: fixtures/repos/node_express}
+    request: "Add an endpoint GET /orders/summary that returns the number of orders and their total value. When there are no orders it returns count 0 and total 0."
+    expect:
+      route: feature
+      changed: [src/routes/orders.js]
+      contains: {src/routes/orders.js: ["/summary"]}
+
+  - id: new-app-leave-management
+    title: Complex new app from the template (Employee leave management)
+    complexity: complex
+    source: {kind: new}
+    request: "Build an employee leave management app: employees request leave for a date range, managers approve or reject requests, and each employee can see their remaining leave days out of 20."
+    expect:
+      route: new_app
+      changed: [app/routers/leaves.py, app/models.py, static/index.html]
+      contains: {app/routers/leaves.py: ["/decision", "/leaves/balance/"]}
+
+  - id: feature-python-table
+    title: Medium feature touching the database (new table and endpoint)
+    complexity: medium
+    source: {kind: local, path: fixtures/repos/python_fastapi}
+    request: "Add a leave_balances table that stores each employee's days used and endpoints PUT and GET /balances/{employee_id} that write and read it; GET returns 404 when the employee has no row."
+    expect:
+      route: feature
+      changed: [app/models.py, app/routers/balances.py, app/main.py]
+      contains: {app/models.py: ["leave_balances"]}
