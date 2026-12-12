@@ -14,9 +14,9 @@
 
 ## Benchmarks
 
-- [ ] T08-07 Benchmark tasks and fixture repositories with seeded bugs and features
-- [ ] T08-08 Mock fixtures so all tasks pass on the mock provider (AC-M08-05)
-- [ ] T08-09 Strategy comparison runner and results file (AC-M08-06)
+- [x] T08-07 Benchmark tasks and fixture repositories with seeded bugs and features. `benchmarks/tasks.yaml` (four tasks with fixed sources, requests and validation: route, changed files, required text; the bug fix also has a test that fails on the seeded bug) and `benchmarks/tasks.py`. Proved by `tests/integration/m08/test_benchmarks.py::test_at_least_four_tasks_with_the_specified_sources_and_validation` and `::test_the_seeded_bug_has_a_failing_test_before_the_fix`. The shared `fixtures/repos/` projects were not changed (M03 to M05 tests depend on them).
+- [x] T08-08 Mock fixtures so all tasks pass on the mock provider (AC-M08-05). `fixtures/mock_llm/*/benchmark_*.yaml` (see the table in `fixtures/mock_llm/README.md`). Proved by `test_benchmarks.py::test_ac_m08_05_all_four_tasks_pass_under_all_three_strategies` (12 runs, all `done` and validated).
+- [x] T08-09 Strategy comparison runner and results file (AC-M08-06). `benchmarks/run.py` (`python -m benchmarks.run`), `benchmarks/runner.py`. Cache off for every strategy (`NoCacheGateway`), same preset, fresh workspace and database per cell, fixed mock seed, factory commit recorded. Measured and estimated tokens in separate fields; an unknown cost is `null`. Proved by `test_benchmarks.py::test_ac_m08_06_the_comparison_page_renders_the_results` and the token and cost tests above it. With the fake sandbox the file says no test was executed.
 
 ## Demo and competition day
 
