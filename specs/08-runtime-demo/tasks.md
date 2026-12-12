@@ -10,7 +10,7 @@
 - [x] T08-03 Factory Dockerfile. Proved by `tests/integration/m08/test_dockerfile.py`; `docker build --target dev` verified on Docker 29.10 (the `dev` target is what the rehearsal uses to run pytest.)
 - [x] T08-04 Compose stack with networks and volumes; socket only on the broker (AC-M08-01, AC-M08-02). Proved by `tests/integration/m08/test_compose.py` (compose parsed: socket only on the broker, networks, volumes, health checks, loopback-only port) and `tests/unit/m02/test_compose_support.py` (broker-side changes the stack needs: named-volume mounts, `/reap`, broker-backed `build_deps`). The live `docker compose up` run is in the rehearsal.
 - [x] T08-05 Egress proxy with allowlist (AC-M08-03). Proved by `tests/integration/m08/test_compose.py::test_ac_m08_03_*` (docker-marked, real tinyproxy image: `pypi.org` reachable through it, `example.com` refused, no way out of the internal network without it) and `test_compose_support.py::test_ac_m08_03_install_steps_are_pointed_at_the_proxy`.
-- [ ] T08-06 Image pre-pull for enabled language profiles
+- [x] T08-06 Image pre-pull for enabled language profiles. `scripts/pull_images.py` (called by both setup scripts; `--list` needs no Docker). Proved by `tests/integration/m08/test_pull_images.py`.
 
 ## Benchmarks
 
