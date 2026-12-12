@@ -7,7 +7,7 @@
 
 ## Runtime
 
-- [ ] T08-03 Factory Dockerfile
+- [x] T08-03 Factory Dockerfile. Proved by `tests/integration/m08/test_dockerfile.py`; `docker build --target dev` verified on Docker 29.10 (the `dev` target is what the rehearsal uses to run pytest.)
 - [ ] T08-04 Compose stack with networks and volumes; socket only on the broker (AC-M08-01, AC-M08-02)
 - [ ] T08-05 Egress proxy with allowlist (AC-M08-03)
 - [ ] T08-06 Image pre-pull for enabled language profiles
