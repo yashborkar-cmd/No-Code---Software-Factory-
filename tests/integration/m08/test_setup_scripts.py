@@ -18,8 +18,6 @@ EMPTY = "C:\\nonexistent-bin" if os.name == "nt" else "/nonexistent-bin"
 def run(cmd: list[str], path: str = EMPTY) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if k.upper() not in {"PATH"}}
     env["PATH"] = path
-    if os.name == "nt":
-        env.setdefault("SystemRoot", os.environ.get("SystemRoot", "C:\\Windows"))
     return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env, timeout=120)
 
 
@@ -40,7 +38,7 @@ def test_ac_m08_04_setup_sh_reports_each_missing_prerequisite():
 
 @pytest.mark.skipif(os.name != "nt", reason="PowerShell script, checked on Windows")
 def test_ac_m08_04_setup_ps1_reports_each_missing_prerequisite():
-    powershell = Path(os.environ.get("SystemRoot", "C:\\Windows")) / (
+    powershell = Path(os.environ.get("SYSTEMROOT", "C:\\Windows")) / (
         "System32/WindowsPowerShell/v1.0/powershell.exe")
     result = run([str(powershell), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                   "scripts/setup.ps1", "-Check"])
