@@ -6,7 +6,10 @@ Claims jobs from the SQLite `JobQueue` and runs them as asyncio tasks:
 - `run_epic` -> start the run's LangGraph thread;
 - `resume`   -> resume the thread with the alert answer (or a plain retry after alert 4);
 - `preview`  -> start a local preview of the run's `main/` (M02);
-- `cleanup`  -> remove task workspaces of a finished run.
+- `cleanup`  -> remove task workspaces of a finished run;
+- `push_branch`, `write_back` -> M07 `handle_job` (opt-in delivery actions).
+
+An unknown job kind fails the job instead of marking it done.
 
 At most `concurrency.max_epics` runs at once. A sweeper applies alert defaults after their
 deadlines (and answers alert 4 with `retry` once `provider_check` passes). On start-up,
@@ -180,7 +183,7 @@ class Worker:
         try:
             await self.handle(job)
         except Exception as exc:
-            log.exception("job %s failed", job.kind.value)
+            log.exception("job %s failed", getattr(job.kind, "value", job.kind))
             self.deps.jobs.fail(job.id, self.worker_id,
                                 payload={**job.payload, "error": type(exc).__name__})
             return
@@ -205,6 +208,14 @@ class Worker:
             await self._preview(payload["run_id"])
         elif job.kind == JobKind.cleanup:
             self._cleanup(payload["run_id"])
+        elif job.kind in (JobKind.push_branch, JobKind.write_back):
+            # M07 owns these; database writes stay on this (event-loop) thread
+            from factory.delivery.jobs import handle_job
+
+            if not handle_job(job, self.deps):
+                raise ValueError(f"delivery job not handled: {job.kind.value}")
+        else:
+            raise ValueError(f"unknown job kind: {job.kind}")
 
     async def _resume(self, run_id: str, answer: str | None) -> None:
         restore_budget(self.deps, run_id)

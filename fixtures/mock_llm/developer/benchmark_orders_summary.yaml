@@ -1,0 +1,19 @@
+# Benchmark 2, task T1: the summary route, declared before "/:id" so "summary" is not an id.
+match: "TASK T1 [backend]: Module orders"
+response: |
+  ### EDIT: src/routes/orders.js
+  <<<<<<< SEARCH
+  router.get("/:id", (req, res) => {
+  =======
+  router.get("/summary", (req, res) => {
+    const all = [...orders.values()];
+    const total = all.reduce((sum, order) => sum + order.total, 0);
+    res.json({ count: all.length, total: Math.round(total * 100) / 100 });
+  });
+
+  router.get("/:id", (req, res) => {
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - GET /orders/summary returns {count, total}; zero and zero when there are no orders
+  - declared before /orders/:id

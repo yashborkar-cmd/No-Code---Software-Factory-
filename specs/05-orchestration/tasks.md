@@ -47,3 +47,8 @@
 - A task blamed after its merge (integration or review) keeps its merged code when the fix loop stops (ledger `done`, comment on the ticket); only a task whose patch was discarded in the merge queue is parked.
 - With `features.bisect` on, queued tasks merge together and are checked once; bisect runs only on failure.
 - No contract change was needed.
+
+## Integration gaps closed by M08
+
+- The worker (`factory/orchestration/worker.py`) now dispatches `JobKind.push_branch` and `JobKind.write_back` to `factory.delivery.jobs.handle_job`, and raises (so the job is marked `failed`) for any job kind it does not know instead of marking it done. Proved by `tests/unit/m07/test_wiring.py::test_worker_runs_a_push_branch_job_and_opens_the_pr`, `::test_worker_runs_a_write_back_job_only_when_confirmed` and `::test_worker_fails_an_unknown_job_kind_instead_of_marking_it_done`.
+- `build_deps` sets `Deps.notifier` from `factory.delivery.notify.build_notifier(policy, settings)` when `features.notifications` is on (`::test_build_deps_sets_the_notifier_only_when_the_flag_is_on`).

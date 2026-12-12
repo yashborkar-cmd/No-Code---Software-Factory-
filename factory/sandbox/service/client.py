@@ -78,6 +78,10 @@ class BrokerClient:
                 "endpoints": [e.model_dump(mode="json") for e in endpoints]}
         return TestReport.model_validate(self._send("POST", "/smoke", body).json())
 
+    def reap(self) -> dict:
+        """One reaper pass in the broker (it holds the Docker socket and the run states)."""
+        return self._send("POST", "/reap").json()
+
     def health(self) -> dict:
         return self._send("GET", "/health").json()
 

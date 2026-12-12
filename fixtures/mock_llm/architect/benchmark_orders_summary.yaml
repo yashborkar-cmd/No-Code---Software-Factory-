@@ -1,0 +1,40 @@
+# Benchmark 2 (node feature): architecture only, for the sequential strategy (matched on the requirements digest).
+match: "Problem: Staff need totals of all orders without reading each one."
+response: |
+  ```json
+  {
+   "stack": "Express (existing)",
+   "modules": [
+    {
+     "name": "orders",
+     "files": [
+      "src/routes/orders.js"
+     ],
+     "depends_on": []
+    }
+   ],
+   "tables": [],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/orders/summary",
+     "request_schema": null,
+     "response_schema": {
+      "type": "object"
+     },
+     "status_codes": [
+      200
+     ],
+     "criteria_ids": [
+      "AC-1",
+      "AC-2"
+     ]
+    }
+   ],
+   "file_layout": [
+    "src/routes/orders.js",
+    "test/"
+   ],
+   "security_notes": []
+  }
+  ```

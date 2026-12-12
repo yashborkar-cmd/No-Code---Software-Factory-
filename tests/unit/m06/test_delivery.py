@@ -118,3 +118,22 @@ def test_download_outside_the_data_folder_is_refused(delivered, client, conn, tm
                                      preview_url=None, branch=None, pr_url=None))
     assert client.get("/runs/demo-run-1/download/report").status_code == 404
     assert "top secret" not in client.get(PAGE).text
+
+
+def test_parse_report_reads_the_report_the_delivery_module_writes():
+    """M07's `report.md`: `##` headings and a four-column criteria table."""
+    from factory.web.views_delivery import parse_report
+
+    text = (
+        "# Delivery report: LM-1: Add a summary\n\n## Criteria and tests\n\n"
+        "| Criterion | Text | Tests | Result |\n|---|---|---|---|\n"
+        "| AC-1 | Given any data, when I GET /summary, then I get counts | "
+        "tests.test_a::test_ac_1, tests.test_c::test_contract | pass |\n"
+        "| AC-2 | Given two requests, then pending is higher | tests.test_a::test_ac_2 | fail |\n\n"
+        "## Assumptions\n\n- Only three statuses exist.\n- Days are whole.\n\n## Architecture\n\n"
+        "- Stack: FastAPI\n")
+    criteria, assumptions = parse_report(text)
+    assert criteria == [
+        ("AC-1: Given any data, when I GET /summary, then I get counts", "pass"),
+        ("AC-2: Given two requests, then pending is higher", "fail")]
+    assert assumptions == ["Only three statuses exist.", "Days are whole."]

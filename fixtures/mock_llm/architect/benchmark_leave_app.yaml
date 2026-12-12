@@ -1,0 +1,42 @@
+# Benchmark 3: architecture (matched on the requirements digest).
+match: "Problem: Employees need to request leave and managers need to decide on it."
+response: |
+  ```json
+  {"stack": "FastAPI + SQLite + pytest",
+   "modules": [{"name": "models", "files": ["app/db.py", "app/models.py"], "depends_on": []},
+               {"name": "leaves", "files": ["app/routers/leaves.py", "app/main.py"],
+                "depends_on": ["models"]},
+               {"name": "ui", "files": ["static/index.html"], "depends_on": ["leaves"]}],
+   "tables": [{"name": "leave_requests", "primary_key": ["id"],
+               "columns": [{"name": "id", "type": "INTEGER", "nullable": false},
+                           {"name": "employee", "type": "TEXT", "nullable": false},
+                           {"name": "start_date", "type": "TEXT", "nullable": false},
+                           {"name": "end_date", "type": "TEXT", "nullable": false},
+                           {"name": "days", "type": "INTEGER", "nullable": false},
+                           {"name": "status", "type": "TEXT", "nullable": false}]}],
+   "endpoints": [
+     {"method": "GET", "path": "/leaves", "request_schema": null,
+      "response_schema": {"type": "array"}, "status_codes": [200], "criteria_ids": []},
+     {"method": "POST", "path": "/leaves",
+      "request_schema": {"type": "object",
+                         "properties": {"employee": {"type": "string"},
+                                        "start_date": {"type": "string", "format": "date"},
+                                        "end_date": {"type": "string", "format": "date"}},
+                         "required": ["employee", "start_date", "end_date"]},
+      "response_schema": {"type": "object"}, "status_codes": [201, 422],
+      "criteria_ids": ["AC-1", "AC-2"]},
+     {"method": "GET", "path": "/leaves/{leave_id}", "request_schema": null,
+      "response_schema": {"type": "object"}, "status_codes": [200, 404], "criteria_ids": []},
+     {"method": "POST", "path": "/leaves/{leave_id}/decision",
+      "request_schema": {"type": "object",
+                         "properties": {"decision": {"type": "string",
+                                                     "enum": ["approved", "rejected"]}},
+                         "required": ["decision"]},
+      "response_schema": {"type": "object"}, "status_codes": [200, 404, 409, 422],
+      "criteria_ids": ["AC-3"]},
+     {"method": "GET", "path": "/leaves/balance/{employee}", "request_schema": null,
+      "response_schema": {"type": "object"}, "status_codes": [200], "criteria_ids": ["AC-4"]}],
+   "file_layout": ["app/main.py", "app/db.py", "app/models.py", "app/routers/leaves.py",
+                   "static/index.html", "tests/test_leaves.py"],
+   "security_notes": ["Names are stored as text and rendered with textContent."]}
+  ```

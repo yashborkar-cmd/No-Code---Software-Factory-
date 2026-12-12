@@ -94,15 +94,20 @@ class Reaper:
             if kind not in REAPED_KINDS or state(container.labels.get("factory.run", "")) \
                     == "active":
                 continue
-            if container.status in {"created", "running", "restarting"} and kind != "preview":
-                age = moment.timestamp() - _created(self.broker.inspect(container.id))
-                if age < self.grace_s:
+            try:
+                if container.status in {"created", "running", "restarting"} and kind != "preview":
+                    age = moment.timestamp() - _created(self.broker.inspect(container.id))
+                    if age < self.grace_s:
+                        continue
+                preview_id = container.labels.get("factory.preview_id", "")
+                if kind == "preview" and preview_id.startswith("pv-"):
+                    self.previews.stop(preview_id, container_id=container.id)
+                else:
+                    self.broker.remove(container.id)
+            except Exception as exc:
+                if type(exc).__name__ == "NotFound":     # removed by its owner since the listing
                     continue
-            preview_id = container.labels.get("factory.preview_id", "")
-            if kind == "preview" and preview_id.startswith("pv-"):
-                self.previews.stop(preview_id, container_id=container.id)
-            else:
-                self.broker.remove(container.id)
+                raise
             report.containers_removed.append(container.id)
 
         alive = {c.labels.get("factory.preview_id") for c in self.broker.list(kind="preview")}
@@ -145,6 +150,17 @@ class Reaper:
             stop.wait(interval_s)
 
 
+def remote_loop(client, stop: threading.Event, interval_s: float = 60) -> None:
+    """The compose reaper: ask the broker to run a pass every `interval_s` seconds. This
+    process has no Docker socket; the broker does the cleaning."""
+    while not stop.is_set():
+        try:
+            client.reap()
+        except Exception as exc:        # broker down or restarting: retry on the next tick
+            log.warning("reaper pass via the broker failed: %s", type(exc).__name__)
+        stop.wait(interval_s)
+
+
 def main() -> None:  # pragma: no cover - process entry point (M08's compose reaper)
     from factory.core.logging import setup_logging
     from factory.core.policy import PolicyStore
@@ -152,6 +168,12 @@ def main() -> None:  # pragma: no cover - process entry point (M08's compose rea
 
     setup_logging()
     settings = get_settings()
+    if settings.factory_broker_url:
+        from factory.sandbox.service.client import BrokerClient
+
+        remote_loop(BrokerClient(settings.factory_broker_url, settings.factory_workspaces_dir),
+                    threading.Event())
+        return
     policy = PolicyStore(settings.factory_config_dir / "policy.yaml").get()
     broker = DockerBroker()
     from factory.sandbox.profiles import LanguageRegistry

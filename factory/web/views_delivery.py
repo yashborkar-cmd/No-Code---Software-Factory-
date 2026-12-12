@@ -20,6 +20,8 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "bu
 MAX_DIFF_FILES = 40
 MAX_FILE_BYTES = 200_000
 ROW_RE = re.compile(r"^\|\s*(?P<c>[^|]+?)\s*\|\s*(?P<r>[^|]+?)\s*\|$")
+# the M07 report has four columns: Criterion | Text | Tests | Result
+ROW4_RE = re.compile(r"^\|\s*(?P<c>[^|]+?)\s*\|\s*(?P<t>[^|]+?)\s*\|[^|]*\|\s*(?P<r>[^|]+?)\s*\|$")
 
 
 @dataclass
@@ -80,10 +82,12 @@ def parse_report(text: str) -> tuple[list[tuple[str, str]], list[str]]:
     in_assumptions = False
     for line in text.splitlines():
         stripped = line.strip()
-        match = ROW_RE.match(stripped)
+        four = ROW4_RE.match(stripped)
+        match = four or ROW_RE.match(stripped)
         if match and not set(match["c"]) <= {"-", " ", ":"} and match["c"].lower() != "criterion":
-            criteria.append((match["c"], match["r"]))
-        if stripped.lower().startswith("assumptions"):
+            label = f"{match['c']}: {four['t']}" if four else match["c"]
+            criteria.append((label, match["r"]))
+        if stripped.lstrip("# ").lower().startswith("assumptions"):
             in_assumptions = True
             continue
         if in_assumptions:

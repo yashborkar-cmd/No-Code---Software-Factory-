@@ -1,0 +1,25 @@
+# Demo summary: criteria tests.
+match: "AC-1: Given any leave data"
+response: |
+  ### FILE: tests/test_summary_criteria.py
+  from fastapi.testclient import TestClient
+
+  from app.main import app
+
+  client = TestClient(app)
+
+
+  def test_ac_1_summary_lists_all_statuses():
+      body = client.get("/summary").json()
+      assert set(body) == {"pending", "approved", "rejected"}
+
+
+  def test_ac_2_summary_counts_new_requests():
+      before = client.get("/summary").json()["pending"]
+      for employee in (9001, 9002):
+          client.post("/leaves", json={"employee_id": employee, "start": "2026-03-02",
+                                       "end": "2026-03-03"})
+      assert client.get("/summary").json()["pending"] == before + 2
+  ### END
+  ### HANDOFF
+  AC-1 and AC-2 covered.

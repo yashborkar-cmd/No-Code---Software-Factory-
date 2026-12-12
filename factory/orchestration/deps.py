@@ -160,10 +160,21 @@ def build_deps(conn: sqlite3.Connection | None = None) -> Deps:
     conn = conn or open_database()
     store = PolicyStore(settings.factory_config_dir / "policy.yaml")
     gateway = build_gateway(settings, store, conn)
-    sandbox = LocalSandbox(policy=store.get())
+    sandbox: SandboxClient
+    if settings.factory_broker_url:          # compose: only the broker holds the Docker socket
+        from factory.sandbox.service.client import BrokerClient
+
+        sandbox = BrokerClient(settings.factory_broker_url, Path(settings.factory_workspaces_dir))
+    else:
+        sandbox = LocalSandbox(policy=store.get())
+    notifier = None
+    if store.get().features.notifications:
+        from factory.delivery.notify import build_notifier
+
+        notifier = build_notifier(store.get(), settings)
     return Deps(conn=conn, gateway=gateway, sandbox=sandbox, policy_source=store,
                 workspaces_root=Path(settings.factory_workspaces_dir),
-                data_dir=Path(settings.factory_data_dir))
+                data_dir=Path(settings.factory_data_dir), notifier=notifier)
 
 
 __all__ = ["Agents", "BuildDelivery", "Deps", "Notifier", "Onboard", "SafetyScan",

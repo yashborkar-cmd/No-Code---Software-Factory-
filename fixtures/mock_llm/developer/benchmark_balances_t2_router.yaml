@@ -1,0 +1,67 @@
+# Benchmark 4, task T2: the balances router, registered in app/main.py.
+match: "TASK T2 [backend]: Module balances"
+response: |
+  ### FILE: app/routers/balances.py
+  """Leave balance endpoints backed by the leave_balances table."""
+
+  from fastapi import APIRouter, HTTPException
+  from pydantic import BaseModel, Field
+  from sqlalchemy import create_engine
+  from sqlalchemy.orm import Session
+  from sqlalchemy.pool import StaticPool
+
+  from app.models import Base, LeaveBalance
+  from app.services import calculate_balance
+
+  ALLOWANCE = 20
+  engine = create_engine("sqlite://", connect_args={"check_same_thread": False},
+                         poolclass=StaticPool)
+  Base.metadata.create_all(engine)
+  router = APIRouter(tags=["balances"])
+
+
+  class BalanceIn(BaseModel):
+      days_used: int = Field(ge=0)
+
+
+  def _view(employee_id: int, days_used: int) -> dict:
+      return {"employee_id": employee_id, "days_used": days_used,
+              "remaining": calculate_balance(ALLOWANCE, days_used)}
+
+
+  @router.put("/balances/{employee_id}")
+  def put_balance(employee_id: int, body: BalanceIn) -> dict:
+      with Session(engine) as session:
+          row = session.get(LeaveBalance, employee_id)
+          if row is None:
+              session.add(LeaveBalance(employee_id=employee_id, days_used=body.days_used))
+          else:
+              row.days_used = body.days_used
+          session.commit()
+      return _view(employee_id, body.days_used)
+
+
+  @router.get("/balances/{employee_id}")
+  def get_balance(employee_id: int) -> dict:
+      with Session(engine) as session:
+          row = session.get(LeaveBalance, employee_id)
+          if row is None:
+              raise HTTPException(status_code=404, detail="no balance for this employee")
+          return _view(employee_id, row.days_used)
+  ### END
+  ### EDIT: app/main.py
+  <<<<<<< SEARCH
+  from app.routers import leaves
+  =======
+  from app.routers import balances, leaves
+  >>>>>>> REPLACE
+  <<<<<<< SEARCH
+  app.include_router(leaves.router)
+  =======
+  app.include_router(leaves.router)
+  app.include_router(balances.router)
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - PUT and GET /balances/{employee_id}; 404 when the employee has no row; remaining = 20 - days used
+  - router registered in app/main.py

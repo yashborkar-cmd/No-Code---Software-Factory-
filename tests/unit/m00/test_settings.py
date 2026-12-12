@@ -68,3 +68,15 @@ def test_secret_values_lists_only_set_secrets(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv("LLM_API_KEY", FAKE_KEY)
     s = Settings(_env_file=None)
     assert s.secret_values() == [FAKE_KEY]
+
+
+def test_the_shipped_env_example_loads_with_every_empty_variable_unset(tmp_path: Path) -> None:
+    """`.env.example` lists optional variables with no value (for example the SMTP port,
+    an integer); copying it to `.env` must not break start-up."""
+    root = Path(__file__).resolve().parents[3]
+    env_file = tmp_path / ".env"
+    env_file.write_text((root / ".env.example").read_text(encoding="utf-8"), encoding="utf-8")
+    s = Settings(_env_file=env_file)
+    assert s.llm_provider == "mock"
+    assert s.alert_email_smtp_port is None and s.slack_webhook_url is None
+    assert s.llm_api_key is None and s.github_token is None

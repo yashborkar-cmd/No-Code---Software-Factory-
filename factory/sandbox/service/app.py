@@ -47,8 +47,10 @@ def stub_profile(project_id: str, language: str) -> ProjectProfile:
         symbol_index_path="", database=None, baseline=None, mode="full", created_at=utcnow())
 
 
-def create_app(sandbox: Any, workspaces_root: Path) -> FastAPI:
-    """`sandbox` is a LocalSandbox (or anything with its methods and a `registry`)."""
+def create_app(sandbox: Any, workspaces_root: Path, reaper: Any | None = None) -> FastAPI:
+    """`sandbox` is a LocalSandbox (or anything with its methods and a `registry`).
+    `reaper` (a `factory.sandbox.reaper.Reaper`) enables `POST /reap`: the reaper service
+    calls it every minute, so it needs no Docker socket of its own."""
     root = Path(workspaces_root).resolve()
     app = FastAPI(title="factory sandbox broker", docs_url=None, redoc_url=None)
 
@@ -95,11 +97,30 @@ def create_app(sandbox: Any, workspaces_root: Path) -> FastAPI:
         sandbox.stop_preview(check_id(preview_id, "preview id"))
         return Response(status_code=204)
 
+    @app.post("/reap")
+    def reap() -> dict:
+        if reaper is None:
+            return JSONResponse({"error": "sandbox", "detail": "reaper not configured"},
+                                status_code=501)
+        return {k: list(v) for k, v in vars(reaper.reap()).items()}
+
     @app.post("/smoke", response_model=TestReport)
     def smoke(body: SmokeRequest) -> TestReport:
         return sandbox.run_smoke(body.handle, body.endpoints)
 
     return app
+
+
+def _build_reaper(sandbox: Any, root: Path) -> Any | None:  # pragma: no cover - wiring
+    """The reaper pass the reaper service triggers; it needs the run states (database)."""
+    try:
+        from factory.sandbox.reaper import Reaper, run_state_from_db
+
+        return Reaper(sandbox.broker, sandbox._preview_manager(), run_state_from_db(),
+                      workspaces_root=root,
+                      grace_s=sandbox.policy.timeouts.sandbox_total_s + 60)
+    except Exception:
+        return None
 
 
 def serve(argv: list[str] | None = None) -> None:  # pragma: no cover - process entry point
@@ -116,4 +137,5 @@ def serve(argv: list[str] | None = None) -> None:  # pragma: no cover - process 
     setup_logging()
     root = get_settings().factory_workspaces_dir
     sandbox = LocalSandbox(workspaces_root=root)
-    uvicorn.run(create_app(sandbox, root), host=args.host, port=args.port)
+    uvicorn.run(create_app(sandbox, root, _build_reaper(sandbox, root)), host=args.host,
+                port=args.port)

@@ -1,0 +1,8 @@
+^registry\.npmjs\.org$
+^pypi\.org$
+^files\.pythonhosted\.org$
+^repo\.maven\.apache\.org$
+^repo1\.maven\.org$
+^api\.nuget\.org$
+^github\.com$
+^objects\.githubusercontent\.com$

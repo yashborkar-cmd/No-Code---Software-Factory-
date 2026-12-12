@@ -1,0 +1,40 @@
+# Benchmark 4 (python database feature): ONE combined requirements + architecture call (strategies adaptive and
+# parallel). Its prompt has the profile line "Language: ...; framework: ..."; the separate
+# analyst call of the sequential strategy does not, so the two fixtures never both match.
+regex: "(?s)leave_balances\\ table.*; framework:"
+response: |
+  ```json
+  {"requirements": {
+     "problem": "Remaining leave days are recomputed by hand; they should be stored per employee.",
+     "functional": [{"id": "FR-1", "text": "Store the days used per employee"},
+                    {"id": "FR-2", "text": "Report days used and days remaining"}],
+     "non_functional": [],
+     "stories": [{"id": "US-1", "as_a": "manager", "i_want": "to record and read an employee's days used",
+                  "so_that": "the balance is always known", "criteria_ids": ["AC-1", "AC-2"]}],
+     "criteria": [{"id": "AC-1", "story_id": "US-1", "given": "an employee with 5 days used",
+                   "when": "I PUT /balances/7 with days_used 5 and then GET /balances/7",
+                   "then": "I get days_used 5 and remaining 15"},
+                  {"id": "AC-2", "story_id": "US-1", "given": "an employee with no balance row",
+                   "when": "I GET /balances/999", "then": "I get 404"}],
+     "assumptions": ["The yearly allowance is 20 days."],
+     "questions": []},
+   "architecture": {
+     "stack": "FastAPI and SQLAlchemy (existing)",
+     "modules": [{"name": "models", "files": ["app/models.py"], "depends_on": []},
+                 {"name": "balances", "files": ["app/routers/balances.py", "app/main.py"],
+                  "depends_on": ["models"]}],
+     "tables": [{"name": "leave_balances", "primary_key": ["employee_id"],
+                 "columns": [{"name": "employee_id", "type": "INTEGER", "nullable": false},
+                             {"name": "days_used", "type": "INTEGER", "nullable": false}]}],
+     "endpoints": [
+       {"method": "PUT", "path": "/balances/{employee_id}",
+        "request_schema": {"type": "object", "properties": {"days_used": {"type": "integer"}},
+                           "required": ["days_used"]},
+        "response_schema": {"type": "object"}, "status_codes": [200, 422],
+        "criteria_ids": ["AC-1"]},
+       {"method": "GET", "path": "/balances/{employee_id}", "request_schema": null,
+        "response_schema": {"type": "object"}, "status_codes": [200, 404],
+        "criteria_ids": ["AC-1", "AC-2"]}],
+     "file_layout": ["app/models.py", "app/routers/balances.py", "app/main.py", "tests/"],
+     "security_notes": []}}
+  ```

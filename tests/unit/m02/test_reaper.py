@@ -151,3 +151,18 @@ def test_scope_limits_what_is_reaped():
                          _c("other", "test", "r-done", **{"factory.project": "p2"})])
     report = _reaper(broker, scope={"factory.project": "p1"}).reap(NOW)
     assert report.containers_removed == ["mine"]
+
+
+def test_a_container_that_vanishes_during_the_pass_is_skipped_not_fatal():
+    """A step ends and removes its own container between the listing and the inspect."""
+    class NotFound(Exception):
+        pass
+
+    class Gone(FakeBroker):
+        def inspect(self, container_id):
+            raise NotFound("No such container")
+
+    broker = Gone([ContainerInfo(id="c1", labels={"factory.kind": "test", "factory.run": "r1"},
+                                 status="running", ports={})])
+    reaper = Reaper(broker, FakePreviews(broker), lambda run_id: "finished", grace_s=60)
+    assert reaper.reap(NOW).containers_removed == []

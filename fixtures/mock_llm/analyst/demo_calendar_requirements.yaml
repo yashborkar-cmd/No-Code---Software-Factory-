@@ -1,0 +1,39 @@
+# Demo calendar: requirements only, for the sequential strategy.
+regex: "(?s)\\A(?!.*; framework:).*leave calendar"
+response: |
+  ```json
+  {
+   "problem": "Managers want approved leave in their calendar.",
+   "functional": [
+    {
+     "id": "FR-1",
+     "text": "Export approved leave as an iCalendar file"
+    }
+   ],
+   "non_functional": [],
+   "stories": [
+    {
+     "id": "US-1",
+     "as_a": "manager",
+     "i_want": "a calendar feed of leave",
+     "so_that": "it shows in my calendar",
+     "criteria_ids": [
+      "AC-1"
+     ]
+    }
+   ],
+   "criteria": [
+    {
+     "id": "AC-1",
+     "story_id": "US-1",
+     "given": "leave requests",
+     "when": "I GET /calendar/leaves.ics",
+     "then": "I get a text/calendar file between BEGIN:VCALENDAR and END:VCALENDAR"
+    }
+   ],
+   "assumptions": [
+    "Only approved leave is exported."
+   ],
+   "questions": []
+  }
+  ```
