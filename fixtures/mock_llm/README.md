@@ -44,3 +44,14 @@ same agent folder. The combined prompt carries a `Language: ...; framework: ...`
 separate one does not, so the two fixtures use opposite regexes and never both match. Task
 fixtures for the new-app flow match with a regex on the task heading and a word from the task,
 so they never shadow the to-do app fixtures (`todo_t1_models`, ...), which sort after them.
+
+## Demo fixtures (M08)
+
+`demo_*.yaml` serve the request "Add leave insights: an endpoint GET /summary ... and an endpoint
+GET /calendar/leaves.ics ..." on `fixtures/repos/python_fastapi` (select `LLM_PROVIDER=mock_demo`
+for realistic latency). Two tasks run side by side:
+
+- **T1 (summary)**: the first answer is wrong on purpose (an empty store gives `{}`), the criteria
+  test fails, the fix loop runs once and `demo_insights_t1_fix` repairs it: the fix-loop round trip.
+- **T2 (calendar)**: the answer returns plain text instead of `text/calendar`; the fix does not
+  change that, the same failure repeats and the task is **parked** (run `partial`).

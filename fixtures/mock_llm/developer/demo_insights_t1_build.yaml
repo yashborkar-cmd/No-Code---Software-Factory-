@@ -1,0 +1,36 @@
+# Demo, task T1 (summary): the first answer is wrong on purpose: it only counts statuses that
+# exist, so an empty store gives {}. QA's criteria test fails, the fix loop runs once and
+# the fix below makes it pass (the "fix-loop round trip").
+match: "TASK T1 [backend]: Module summary"
+response: |
+  ### FILE: app/routers/summary.py
+  """Leave counts by status."""
+
+  from collections import Counter
+
+  from fastapi import APIRouter
+
+  from app.routers.leaves import _requests
+
+  router = APIRouter(tags=["summary"])
+
+
+  @router.get("/summary")
+  def summary() -> dict:
+      return dict(Counter(leave["status"] for leave in _requests.values()))
+  ### END
+  ### EDIT: app/main.py
+  <<<<<<< SEARCH
+  from app.routers import leaves
+  =======
+  from app.routers import leaves, summary
+  >>>>>>> REPLACE
+  <<<<<<< SEARCH
+  app.include_router(leaves.router)
+  =======
+  app.include_router(leaves.router)
+  app.include_router(summary.router)
+  >>>>>>> REPLACE
+  ### END
+  ### HANDOFF
+  - GET /summary returns counts per status

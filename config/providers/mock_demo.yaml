@@ -1,0 +1,14 @@
+# Demo mode: the mock provider with realistic latency, so the live board shows work happening
+# (a call takes a quarter second to just under a second, the same every run). Select with
+# LLM_PROVIDER=mock_demo. Same fixtures as `mock`; the demo requests in docs/demo.md include
+# one fix-loop round trip and one parked task (fixtures/mock_llm/*/demo_*.yaml).
+name: mock
+kind: mock
+fixtures_dir: fixtures/mock_llm
+report_usage: true
+latency_ms: [250, 900]
+seed: 7
+faults:
+  script: []
+  probabilities: {}
+capabilities: {system_role: true, json_mode: false, max_context: 32000, streaming: false}

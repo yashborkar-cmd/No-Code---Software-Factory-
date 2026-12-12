@@ -1,0 +1,63 @@
+# Demo: architecture only, for the sequential strategy.
+match: "Problem: Managers want leave totals and a calendar feed without opening every request."
+response: |
+  ```json
+  {
+   "stack": "FastAPI (existing)",
+   "modules": [
+    {
+     "name": "summary",
+     "files": [
+      "app/routers/summary.py",
+      "app/main.py"
+     ],
+     "depends_on": []
+    },
+    {
+     "name": "calendar",
+     "files": [
+      "app/routers/calendar.py",
+      "app/main.py"
+     ],
+     "depends_on": []
+    }
+   ],
+   "tables": [],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/summary",
+     "request_schema": null,
+     "response_schema": {
+      "type": "object"
+     },
+     "status_codes": [
+      200
+     ],
+     "criteria_ids": [
+      "AC-1",
+      "AC-2"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/calendar/leaves.ics",
+     "request_schema": null,
+     "response_schema": null,
+     "status_codes": [
+      200
+     ],
+     "criteria_ids": [
+      "AC-3"
+     ]
+    }
+   ],
+   "file_layout": [
+    "app/routers/summary.py",
+    "app/routers/calendar.py",
+    "app/main.py",
+    "tests/"
+   ],
+   "security_notes": []
+  }
+  ```

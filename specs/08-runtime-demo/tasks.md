@@ -20,7 +20,7 @@
 
 ## Demo and competition day
 
-- [ ] T08-10 Demo mode latency and the fix-loop and parked-task moments
+- [x] T08-10 Demo mode latency and the fix-loop and parked-task moments. `config/providers/mock_demo.yaml` (latency 250 to 900 ms, fixed seed 7) and `fixtures/mock_llm/*/demo_insights*.yaml` (T1 fixed after one retry, T2 parked). Proved by `tests/integration/m08/test_demo_mode.py` (fake sandbox with scripted failures, all three strategies, run ends `partial` with T2 `parked`). The same request against the real sandbox is part of the rehearsal.
 - [ ] T08-11 `docs/demo.md` and a full rehearsal under 5 minutes (AC-M08-07)
 - [ ] T08-12 Recorded backup run (`features.record_replay`)
 - [ ] T08-13 `docs/competition-day.md` and a stub-server rehearsal (AC-M08-08)
