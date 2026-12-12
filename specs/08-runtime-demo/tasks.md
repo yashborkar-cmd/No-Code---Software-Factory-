@@ -27,7 +27,20 @@
 
 ## Done when
 
-- [ ] All AC-M08 tests pass; rehearsal done; `specs/README.md` status updated
+- [x] All AC-M08 tests pass; rehearsal done; `specs/README.md` status updated
+
+| AC | Proved by |
+|---|---|
+| AC-M08-01 | The rehearsal (`docker compose up --build`: five services up, broker and web healthy, board at http://127.0.0.1:8000). No automated test: it would build images and take the ports. |
+| AC-M08-02 | `tests/integration/m08/test_compose.py::test_ac_m08_02_*` (the compose file is parsed: socket only on the broker, reaper without volumes) |
+| AC-M08-03 | `test_compose.py::test_ac_m08_03_*` (docker-marked, real proxy image: allowlisted host reachable through it, another refused, no way out without it) and `tests/unit/m02/test_compose_support.py::test_ac_m08_03_*` (install steps get the proxy environment) |
+| AC-M08-04 | `tests/integration/m08/test_setup_scripts.py::test_ac_m08_04_*` (both scripts, empty `PATH`) |
+| AC-M08-05 | `tests/integration/m08/test_benchmarks.py::test_ac_m08_05_*` (4 tasks x 3 strategies) |
+| AC-M08-06 | `test_benchmarks.py::test_ac_m08_06_*` and the token and cost tests beside it |
+| AC-M08-07 | The rehearsal log below (about 2.5 minutes of machine time for the six steps) and `test_docs.py` |
+| AC-M08-08 | `tests/integration/m08/test_competition_runbook.py::test_ac_m08_08_*` |
+
+Running the Docker-marked M02 tests while the compose stack is up fails three assertions that expect the install network to be `open` (the stack creates the `factory-egress` network, so installs use `proxy`, and they pass). Run them with `docker compose down` first.
 
 ## Rehearsal log (2026-12-12)
 
