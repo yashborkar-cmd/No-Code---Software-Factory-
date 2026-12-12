@@ -1,0 +1,125 @@
+# AI Software Factory: the full stack with one command.
+#
+#   docker compose up --build        then open http://127.0.0.1:8000
+#
+# Only the `broker` service holds the Docker socket. Everything else (web, worker, reaper)
+# reaches sandboxes through the broker's HTTP API. Sandbox containers are created by the
+# broker: tests run with no network; dependency installs use the internal `factory-egress`
+# network and can only leave through the allowlisting `egress-proxy`; previews are published
+# on 127.0.0.1 only. Settings come from `.env` (copy `.env.example`; LLM_PROVIDER=mock works
+# with no key).
+name: factory
+
+x-factory: &factory
+  image: factory:latest
+  build:
+    context: .
+    dockerfile: docker/factory.Dockerfile
+  env_file:
+    - path: .env
+      required: false
+  environment: &factory-env
+    # these win over .env, which holds host paths for running outside Docker
+    FACTORY_DATA_DIR: /data
+    FACTORY_WORKSPACES_DIR: /workspaces
+    FACTORY_CONFIG_DIR: /app/config
+    FACTORY_BROKER_URL: http://broker:8765
+    FACTORY_BASE_URL: http://127.0.0.1:8000
+  volumes:
+    - factory-data:/data
+    - factory-workspaces:/workspaces
+  networks: [factory]
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  web:
+    <<: *factory
+    command: ["python", "-m", "factory.web", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      broker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/state', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  worker:
+    <<: *factory
+    command: ["python", "-m", "factory.orchestration.worker"]
+    depends_on:
+      web:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
+
+  broker:
+    <<: *factory
+    command: ["python", "-m", "factory.sandbox.broker", "--host", "0.0.0.0", "--port", "8765"]
+    # Root inside the container so it can use the Docker socket; it is the only service that
+    # has it. Capabilities stay dropped. The port is not published: only the factory network
+    # can reach it.
+    user: "0:0"
+    environment:
+      <<: *factory-env
+      # sandbox containers are started by the Docker daemon, which cannot see this
+      # container's paths: mount the named volumes (with a subpath) instead of host paths
+      FACTORY_VOLUME_MAP: /workspaces=factory-workspaces;/data=factory-data
+      FACTORY_EGRESS_PROXY: http://egress-proxy:3128
+      # preview ports are published on the Docker host's 127.0.0.1; smoke tests reach them from here
+      FACTORY_PREVIEW_CONNECT_HOST: host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - factory-data:/data
+      - factory-workspaces:/workspaces
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8765/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  reaper:
+    <<: *factory
+    command: ["python", "-m", "factory.sandbox.reaper"]
+    # No Docker socket and no volumes: it asks the broker to run a cleanup pass every minute.
+    volumes: []
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  egress-proxy:
+    build:
+      context: docker/egress-proxy
+    image: factory-egress-proxy:latest
+    # `factory` gives it the internet; `factory-egress` is internal and is where install
+    # containers live. The proxy is the only thing on both.
+    networks:
+      factory: {}
+      sandbox-egress:
+        aliases: [egress-proxy]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp", "/var/log/tinyproxy", "/run"]
+
+networks:
+  factory:
+    name: factory
+  sandbox-egress:
+    name: factory-egress          # the name the sandbox runner looks for
+    internal: true
+
+volumes:
+  factory-data:
+    name: factory-data
+  factory-workspaces:
+    name: factory-workspaces

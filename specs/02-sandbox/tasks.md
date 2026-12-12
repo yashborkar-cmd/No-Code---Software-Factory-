@@ -38,3 +38,13 @@ Tick each task when its tests pass. Note the proving test after the task.
 ## Done when
 
 - [x] All AC-M02 tests pass (docker-marked ones on a machine with Docker); `specs/README.md` status updated. 235 M02 tests: 209 without Docker (2 skipped: Node.js is not installed on this host, so the Node subprocess-fallback cases skip; Node runs in Docker) and 26 docker-marked, all run for real once on Docker 29.10 (Docker Desktop, Windows). Whole suite without Docker: 777 passed, 2 skipped; `ruff check factory tests` clean. With `DOCKER_HOST` pointing nowhere, every docker test skips with "Docker daemon not available". Every AC-M02-01 to AC-M02-13 has at least one `test_ac_m02_NN_*` test. Found while running them: the reaper must not touch other runs on a shared daemon (its Docker test is scoped with the new `Reaper(scope=...)`) and `DockerBroker.remove` is idempotent when Docker reports a removal already in progress. Two runs on this laptop showed impossible durations (a step "over 600 s" in a run whose identical case takes 42 s): `time.monotonic()` counts sleep on Windows, so a machine sleep during a run looks like a time-limit violation; reruns passed. Not run on a Linux host yet
+
+## Runtime support added by M08
+
+Small, tested changes for running the sandbox under `docker compose` (proved by `tests/unit/m02/test_compose_support.py`):
+
+- `DockerBroker` takes a `volume_map` (`FACTORY_VOLUME_MAP`, `/workspaces=factory-workspaces;/data=factory-data`): mounts under a mapped prefix become named-volume mounts with a `subpath`, because inside the broker container a path like `/workspaces/p/runs/r/main` is not a host path. Unmapped paths stay host bind mounts.
+- Install steps and preview builds on the `factory-egress` network get `HTTP(S)_PROXY` (`FACTORY_EGRESS_PROXY`, default `http://egress-proxy:3128`), the only way out of that internal network.
+- The broker service has `POST /reap` (one reaper pass); the reaper process (`python -m factory.sandbox.reaper`) calls it every minute when `FACTORY_BROKER_URL` is set, so only the broker needs the Docker socket. `BrokerClient.reap()` added.
+- Smoke tests connect through `FACTORY_PREVIEW_CONNECT_HOST` (for example `host.docker.internal`) when set; the handle URL must still be a localhost URL.
+- New optional setting `FACTORY_BROKER_URL`; `build_deps` uses `BrokerClient` when it is set (see "Contract change requests" in `specs/00-foundation/tasks.md`).

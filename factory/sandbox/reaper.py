@@ -145,6 +145,17 @@ class Reaper:
             stop.wait(interval_s)
 
 
+def remote_loop(client, stop: threading.Event, interval_s: float = 60) -> None:
+    """The compose reaper: ask the broker to run a pass every `interval_s` seconds. This
+    process has no Docker socket; the broker does the cleaning."""
+    while not stop.is_set():
+        try:
+            client.reap()
+        except Exception as exc:        # broker down or restarting: retry on the next tick
+            log.warning("reaper pass via the broker failed: %s", type(exc).__name__)
+        stop.wait(interval_s)
+
+
 def main() -> None:  # pragma: no cover - process entry point (M08's compose reaper)
     from factory.core.logging import setup_logging
     from factory.core.policy import PolicyStore
@@ -152,6 +163,12 @@ def main() -> None:  # pragma: no cover - process entry point (M08's compose rea
 
     setup_logging()
     settings = get_settings()
+    if settings.factory_broker_url:
+        from factory.sandbox.service.client import BrokerClient
+
+        remote_loop(BrokerClient(settings.factory_broker_url, settings.factory_workspaces_dir),
+                    threading.Event())
+        return
     policy = PolicyStore(settings.factory_config_dir / "policy.yaml").get()
     broker = DockerBroker()
     from factory.sandbox.profiles import LanguageRegistry

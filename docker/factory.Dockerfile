@@ -14,7 +14,7 @@ ENV PYTHONUNBUFFERED=1 \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 10001 factory \
+    && useradd --create-home --uid 1000 factory \
     && mkdir -p /app /data /workspaces \
     && chown -R factory:factory /app /data /workspaces
 

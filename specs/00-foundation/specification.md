@@ -26,6 +26,7 @@ Out of scope: LLM calls, Docker, LangGraph, web pages.
 | `FACTORY_DATA_DIR` | `./data` | SQLite file and recordings |
 | `FACTORY_WORKSPACES_DIR` | `./workspaces` | Project copies |
 | `FACTORY_ALLOWED_ROOTS` | empty | Extra folders local projects may be read from (separator `;`) |
+| `FACTORY_BROKER_URL` | unset | Sandbox broker address for the worker and reaper (compose: `http://broker:8765`); unset uses the local sandbox |
 | `AUTH_MODE` | `none` | `none` or `potato` (later) |
 | `SLACK_WEBHOOK_URL`, `ALERT_EMAIL_*` | none | Notifications (M07) |
 | `DATABASE_URL_READONLY` | none | Optional live database for analysis (M03) |

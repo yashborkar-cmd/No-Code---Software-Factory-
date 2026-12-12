@@ -96,6 +96,20 @@ def _check_url(url: str) -> str:
     return url.rstrip("/")
 
 
+def connect_base(base: str) -> str:
+    """Inside the compose broker container, `127.0.0.1` is the container itself, not the
+    Docker host where the preview port is published. `FACTORY_PREVIEW_CONNECT_HOST` (for
+    example `host.docker.internal`) names where to connect instead. The handle's URL was
+    already checked to be localhost, so previews stay the only possible target."""
+    import os
+
+    host = os.environ.get("FACTORY_PREVIEW_CONNECT_HOST", "").strip()
+    if not host:
+        return base
+    parts = urlsplit(base)
+    return parts._replace(netloc=f"{host}:{parts.port}" if parts.port else host).geturl()
+
+
 def _fill_path(path: str, ids: dict[str, Any]) -> str:
     def value(match: re.Match[str]) -> str:
         name = match.group(1) or match.group(2)
@@ -112,7 +126,7 @@ def _failure(test_id: str, message: str, detail: str) -> TestFailure:
 
 def run_smoke(handle: PreviewHandle, endpoints: list[Endpoint], *,
               client: httpx.Client | None = None, timeout_s: float = 10) -> TestReport:
-    base = _check_url(handle.url)
+    base = connect_base(_check_url(handle.url))
     own = client is None
     http = client or httpx.Client(timeout=timeout_s, follow_redirects=False, trust_env=False)
     started = time.monotonic()

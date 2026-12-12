@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import io
 import logging
+import os
 import tarfile
 import threading
 from collections.abc import Callable, Iterator
@@ -58,6 +59,19 @@ class ContainerInfo:
     ports: dict[str, Any]
 
 
+def parse_volume_map(text: str | None) -> dict[str, str]:
+    """`FACTORY_VOLUME_MAP`: `/workspaces=factory-workspaces;/data=factory-data`. Inside a
+    container, paths like `/workspaces/p1/runs/r1/main` are not host paths, so a sandbox
+    container cannot bind-mount them. Mapped prefixes are mounted as the named volume with a
+    `subpath` instead (Docker Engine 26 or newer)."""
+    mapping: dict[str, str] = {}
+    for item in (text or "").replace(",", ";").split(";"):
+        prefix, _, volume = item.partition("=")
+        if prefix.strip() and volume.strip():
+            mapping[prefix.strip().rstrip("/") or "/"] = volume.strip()
+    return mapping
+
+
 def _check_labels(labels: dict[str, str]) -> None:
     if not labels.get("factory.kind"):
         raise SandboxError("every factory container needs a factory.kind label")
@@ -71,8 +85,10 @@ class DockerBroker:
     cannot be reached."""
 
     def __init__(self, client: Any | None = None, base_url: str | None = None,
-                 timeout_s: int = 60) -> None:
+                 timeout_s: int = 60, volume_map: dict[str, str] | None = None) -> None:
         self._client = client
+        self.volume_map = (volume_map if volume_map is not None
+                           else parse_volume_map(os.environ.get("FACTORY_VOLUME_MAP")))
         self._base_url = base_url
         self._timeout_s = timeout_s
         self._lock = threading.Lock()
@@ -138,7 +154,8 @@ class DockerBroker:
 
     def build_image(self, context_dir: Path, dockerfile_text: str, tag: str,
                     labels: dict[str, str], network: str | None = None,
-                    timeout_s: int = 600) -> tuple[str, str]:
+                    timeout_s: int = 600, buildargs: dict[str, str] | None = None
+                    ) -> tuple[str, str]:
         """Build `tag` from `context_dir` with the given Dockerfile text. Returns
         (image id, build log tail). Raises SandboxError with the log tail on failure."""
         import docker.errors
@@ -162,7 +179,7 @@ class DockerBroker:
             image, logs = self.client.images.build(
                 fileobj=archive, custom_context=True, dockerfile="Dockerfile.factory",
                 tag=tag, labels=labels, rm=True, forcerm=True, network_mode=network,
-                timeout=timeout_s)
+                timeout=timeout_s, buildargs=buildargs)
             for entry in logs:
                 if "stream" in entry:
                     lines.extend(entry["stream"].splitlines())
@@ -213,8 +230,16 @@ class DockerBroker:
     def start(self, config: ContainerConfig) -> str:
         """Create and start a container; returns its id."""
         _check_labels(config.labels)
-        volumes = {str(Path(host).resolve()): {"bind": target, "mode": "rw"}
-                   for host, target in config.mounts.items()}
+        volumes: dict[str, dict[str, str]] = {}
+        volume_mounts = []
+        for host, target in config.mounts.items():
+            mapped = self._mapped_volume(host)
+            if mapped is None:
+                volumes[str(Path(host).resolve())] = {"bind": target, "mode": "rw"}
+            else:
+                from docker.types import Mount
+
+                volume_mounts.append(Mount(target, mapped[0], type="volume", subpath=mapped[1]))
         volumes.update({name: {"bind": target, "mode": "rw"}
                         for name, target in config.volumes.items()})
         memory = f"{config.mem_limit_mb}m"
@@ -227,12 +252,24 @@ class DockerBroker:
             "mem_limit": memory, "memswap_limit": memory, "nano_cpus": config.nano_cpus,
             "pids_limit": config.pids_limit, "cap_drop": config.cap_drop,
             "cap_add": config.cap_add or None, "security_opt": config.security_opt,
+            "mounts": volume_mounts or None,
             "ports": config.ports or None, "detach": True, "stdin_open": False, "tty": False,
         }
         kwargs = {k: v for k, v in kwargs.items() if v is not None}
         self.ensure_image(config.image)
         container = self._call(lambda: self.client.containers.run(config.image, **kwargs))
         return container.id
+
+    def _mapped_volume(self, host: str) -> tuple[str, str | None] | None:
+        """(named volume, subpath) when `host` lies under a mapped prefix, else None."""
+        path = Path(host).as_posix()
+        for prefix, volume in self.volume_map.items():
+            if path == prefix or path.startswith(prefix.rstrip("/") + "/"):
+                rel = path[len(prefix):].strip("/")
+                if ".." in rel.split("/"):
+                    raise SandboxError("mount path escapes its volume")
+                return volume, rel or None
+        return None
 
     def _container(self, container_id: str) -> Any:
         return self._call(lambda: self.client.containers.get(container_id))

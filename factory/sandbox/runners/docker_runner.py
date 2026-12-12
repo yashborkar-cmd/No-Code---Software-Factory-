@@ -26,6 +26,17 @@ from factory.sandbox.runners.base import Network, OutputTail, RunResult, RunSpec
 log = logging.getLogger(__name__)
 
 PROXY_NETWORK = "factory-egress"
+DEFAULT_PROXY_URL = "http://egress-proxy:3128"
+
+
+def proxy_env() -> dict[str, str]:
+    """Environment that sends an install step through the egress proxy (the only way out of
+    the internal `factory-egress` network). `FACTORY_EGRESS_PROXY` overrides the address."""
+    import os
+
+    url = os.environ.get("FACTORY_EGRESS_PROXY") or DEFAULT_PROXY_URL
+    return {"HTTP_PROXY": url, "HTTPS_PROXY": url, "http_proxy": url, "https_proxy": url,
+            "NO_PROXY": "localhost,127.0.0.1", "no_proxy": "localhost,127.0.0.1"}
 _FORK_FAILURE = re.compile(r"fork: (?:retry: )?Resource temporarily unavailable|"
                            r"[Cc]an(?:'|no)t fork|BlockingIOError: \[Errno 11\]")
 _READ_ONLY = re.compile(r"Read-only file system")
@@ -88,6 +99,8 @@ class DockerRunner:
                 config.command = ["sh", "-c", f"({spec.command}); rc=$?; "
                                   f"chown -R {self.user} /work /out 2>/dev/null; exit $rc"]
             config.env = {**env, "HOME": "/root"}
+            if network == "proxy":
+                config.env.update(proxy_env())
         return config, network
 
     def run(self, spec: RunSpec, workspace: Path, out_dir: Path) -> RunResult:
